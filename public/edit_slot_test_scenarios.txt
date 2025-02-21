@@ -1,0 +1,25 @@
+Test Scenarios for edit API Endpoint:
+
+Positive Scenarios:
+//- Valid Input - Single Slot - Available Slot: Valid input for a user with a single slot, and the new slot is available.
+- Valid Input - Single Slot - Edge Cases:
+//    - Edit to the start/end of the day.
+//    - Edit with minimum/maximum slot duration.
+//- Valid Input - Multiple Slots - Valid Slot ID - Available Slot: Valid input with slotId for a user with multiple slots, and the new slot is available.
+
+Negative Scenarios:
+//- No Slot Found: User has no existing slots for the given 'phone' and 'groupId'.
+- Multiple Slots Found - No Slot ID: User has multiple slots, and 'slotId' is not provided.
+- Invalid Slot ID: 'slotId' is provided but does not belong to the given 'phone'.
+- Slot Not Editable (Time Constraint): Attempt to edit a slot outside the allowed editing time window (based on 'min_to_edit' from 'Fields' table).
+- New Slot Not Available (Checked by /api/check):
+    - New slot overlaps with existing bookings.
+    - New slot is fully booked.
+- /api/check Endpoint Errors:
+    - /api/check returns 400 with error messages.
+    - /api/check returns 500 (server error).
+- Database Errors:
+    - Database connection error.
+    - Database update error in `editSlot`.
+    - Database error in `checkIfSlotBelongsToThePhone`.
+    - Database error in `canEditd`.

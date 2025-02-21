@@ -1,0 +1,19 @@
+Test Scenarios for add_slot API Endpoint:
+
+Positive Scenarios:
+///- Valid Input - Available Slot: All required parameters are valid, and the requested time slot is available. API should return success message and status 200.
+///- Valid Input - Edge case: Start and End of Day: Book slots at the very beginning and end of the day.
+///- Valid Input - Minimum Slot Duration: Book with the smallest possible time difference between 'from' and 'to'.
+///- Valid Input - Maximum Slot Duration: Book with the largest possible time difference between 'from' and 'to' (if there's a limit).
+
+Negative Scenarios:
+
+- Time Slot Not Available (Checked by /api/check):
+    ///- Overlapping Slot: Request a slot that overlaps with an existing booking.
+    ///- Slot Fully Booked: Request a slot that is already fully booked.
+- /api/check Endpoint Errors:
+    - /api/check returns a 400 status with various error messages.
+    - /api/check returns a 500 status (server error).
+- Database Errors:
+    - Database connection error.
+    - Database insertion error (e.g., due to data constraints, unique key violations).

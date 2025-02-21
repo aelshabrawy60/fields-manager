@@ -1,0 +1,17 @@
+Test Scenarios for cancel API Endpoint:
+
+Positive Scenarios:
+/////- Valid Input - Single Slot - Successful Cancellation: Valid input for a user with a single slot, and cancellation is successful. API should return success message and status 200.
+/////- Valid Input - Multiple Slots - Valid Slot ID - Successful Cancellation: Valid input with slotId for a user with multiple slots, and cancellation is successful.
+
+Negative Scenarios:
+/////- No Slot Found: User has no existing slots for the given 'phone' and 'groupId'.
+////- Multiple Slots Found - No Slot ID: User has multiple slots, and 'slotId' is not provided.
+////- Invalid Slot ID: 'slotId' is provided but does not belong to the given 'phone'.
+////- Slot in the Past: Attempt to cancel a slot that is in the past relative to 'currentDate'.
+////- Cancellation Time Limit Exceeded: Attempt to cancel a slot outside the allowed cancellation time window (based on 'min_to_cancel' from 'Fields' table).
+- Database Errors:
+    - Database connection error.
+    - Database deletion error in `deleteSlot`.
+    - Database error in `checkIfSlotBelongsToThePhone`.
+    - Database error in `canCanceld`.

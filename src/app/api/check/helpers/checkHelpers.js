@@ -1,0 +1,219 @@
+
+export function isDateWithinBookingWindow(day, currentDate, availableDuration) {
+    if(availableDuration == null) {
+        return true
+    }
+    
+    const dayDate = dateStringtoObject(day)   
+    const to_date = new Date(currentDate)
+
+    to_date.setDate(to_date.getDate() + availableDuration)
+
+    return dayDate <= to_date
+}
+
+function dateStringtoObject(dateString) {
+    const [day, month, year] = dateString.split("-")
+    return new Date(year, month - 1, day)
+}
+
+export function convertInputsToSupabaseDate(day, from, to) {
+    const [dayPart, monthPart, yearPart] = day.split('-')
+    const formattedFromDate = `${yearPart}-${monthPart}-${dayPart}`
+    let formattedToDate = `${yearPart}-${monthPart}-${dayPart}`
+
+    if(convertTimeToMinutes(from) > convertTimeToMinutes(to)) {
+        const dateObject = new Date(formattedToDate)
+        dateObject.setDate(dateObject.getDate() + 1)
+        formattedToDate = dateObject.toISOString().slice(0, 10)
+    }
+
+    return {
+        fromTimestamp: `${formattedFromDate} ${from}:00`,
+        toTimestamp: `${formattedToDate} ${to}:00`
+    }
+}
+
+function convertToISOTime(timeString, day_) {
+    day_ = new Date(day_)
+    const year = day_.getFullYear()
+    const month = String(day_.getMonth() + 1).padStart(2, '0')
+    const day = String(day_.getDate()).padStart(2, '0')
+    return `${year}-${month}-${day}T${timeString}`
+}
+
+export async function isTimeSlotAvailable(dynamicSlots, staticSlots, checkRange, day) {
+    const slots = mergeStaticAndDynamicSlots(day, dynamicSlots, staticSlots)
+    const checkStart = new Date(checkRange.from)
+    const checkEnd = new Date(checkRange.to)
+  
+    for (const reservation of slots) {
+        const resStart = new Date(reservation.from)
+        const resEnd = new Date(reservation.to)
+  
+        if (!(checkEnd <= resStart || checkStart >= resEnd)) {
+            return false
+        }
+    }
+  
+    return true
+}
+
+export function mergeStaticAndDynamicSlots(day, dynamicSlots, staticSlotsData) {
+    const slots = [...dynamicSlots]
+    const dayDate = dateStringtoObject(day)
+    const dayNum = dayDate.getDay()
+
+    staticSlotsData.forEach(slot => {
+        if(convertTimeToMinutes(slot.to) < convertTimeToMinutes(slot.from) && 
+           (slot.day == dayNum || slot.day == dayNum - 1)) {
+            if(slot.day == dayNum - 1) {
+                const prevDate = new Date(dayDate)
+                prevDate.setDate(prevDate.getDate() - 1)
+                slot.from = convertToISOTime(slot.from, prevDate)
+                slot.to = convertToISOTime(slot.to, dayDate)
+                slots.push(slot)
+            } else {
+                const nextDate = new Date(dayDate)
+                slot.from = convertToISOTime(slot.from, dayDate)
+                nextDate.setDate(nextDate.getDate() + 1)
+                slot.to = convertToISOTime(slot.to, nextDate)
+                slots.push(slot)
+            }
+        } else if(slot.day == dayNum) {
+            slot.from = convertToISOTime(slot.from, dayDate)
+            slot.to = convertToISOTime(slot.to, dayDate)
+            slots.push(slot)
+        }
+    })
+    
+    return slots
+}
+
+export function isWithinOperatingHours(from, to, workingFrom, workingTo) {
+    const fromMin = convertTimeToMinutes(from)
+    const toMin = convertTimeToMinutes(to)
+    const workingFromMin = convertTimeToMinutes(workingFrom)
+    const workingToMin = convertTimeToMinutes(workingTo)
+
+    if ([fromMin, toMin, workingFromMin, workingToMin].some(time => time === undefined)) {
+        throw new Error('Invalid time format')
+    }
+
+    if (workingToMin < workingFromMin) {
+        return (fromMin >= workingFromMin && toMin <= 1440) || 
+               (fromMin >= 0 && toMin <= workingToMin)
+    }
+
+    return fromMin >= workingFromMin && toMin <= workingToMin
+}
+
+function convertTimeToMinutes(timeString) {
+    const [hours, minutes] = timeString.split(':').map(Number)
+    return hours * 60 + minutes
+}
+
+
+export function isSlotLargerThanMinCharge(diffInMinutes, minCharge){
+
+    if(diffInMinutes < minCharge){
+        return false
+    }
+
+    else return true
+}
+
+export function isSlotMatchesTheMinUnitRole(diffInMinutes , minUnit){
+
+    if(diffInMinutes % minUnit == 0){
+        return true
+    }
+
+    return false
+}
+
+export function isSlotLesserThanMaxCharge(diffInMinutes, maxCharge){
+
+    if(diffInMinutes <= maxCharge){
+        return true
+    }
+
+    return false
+}
+
+export function isReservationTimeAllowed(from, to, minCharge, maxCharge, minUnit){
+    const fromDate = new Date(from)
+    const toDate = new Date(to)
+    const diffInMs = toDate.getTime() - fromDate.getTime();
+    const diffInMinutes = Math.floor(diffInMs / (1000 * 60));
+
+    let result = {
+        "value": false,
+        "message": null
+    }
+
+    if(!isSlotLargerThanMinCharge(diffInMinutes, minCharge)){
+        result.message = `لا يمكنك حجز مدة اقل من ${minCharge} دقيقة`
+        return result
+    }
+
+    if(!isSlotMatchesTheMinUnitRole(diffInMinutes, minUnit)){
+        result.message = `اقل وحدة للحجز هي ${minUnit} دقيقة`
+        return result
+    }
+
+    if(!isSlotLesserThanMaxCharge(diffInMinutes, maxCharge)){
+        result.message =  `لا يمكنك حجز اكثر من ${maxCharge} دقيقة`
+        return result
+    }
+
+    result.value = true
+
+    return result
+}
+
+export function checkIfSlotInThePast(currentDate, slotDate){
+    const current = new Date(currentDate)
+    const slot = new Date(slotDate)
+
+    if(current >= slot ){
+        return true
+    }
+
+    return false
+}
+
+
+export function isSlotCanStillBeChanged(currentDate, slotDate, min_duration){
+
+
+    if(min_duration == 0){
+        return false
+    }
+
+    if(min_duration == null){
+        return true
+    }
+
+
+    const current = new Date(currentDate)
+    const slot = new Date(slotDate)
+
+    const diffMs = Math.abs(slot - current);
+    
+    // Convert milliseconds to hours
+    // (1000 ms * 60 sec * 60 min = 3600000 ms per hour)
+    const diffHours = diffMs / (1000 * 60 * 60);
+    
+    // Return hours with decimal points (fixed to 1 decimal place)
+    const diff = Number(diffHours.toFixed(1));
+
+    console.log(diff)
+    console.log(min_duration)
+
+    if(diff >= min_duration){
+        return true
+    }
+
+    return false
+}
