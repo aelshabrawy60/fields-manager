@@ -34,7 +34,7 @@ export async function POST(request) {
   // check if its avaliabel
 
   try{
-    const response = await fetch('http://localhost:3000/api/check', {
+    const response = await fetch('https://fields-manager-five.vercel.app/api/check', {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json'
