@@ -33,7 +33,6 @@ export async function POST(request) {
         if(result){
             return NextResponse.json(result)
         }
-        
         return NextResponse.json({messages: "error happend"}, {status: 400})
 }
 
@@ -44,5 +43,8 @@ async function getChat(phone, groupId) {
     if(error){
         return null
     }
-    return data[0].chat_history
+    if(data.length > 0){
+        return data[0].chat_history
+    }
+    return []
 }
