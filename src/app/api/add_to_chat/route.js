@@ -33,7 +33,7 @@ export async function POST(request) {
             return NextResponse.json({messages: "chat has stored"}, {status: 200})
         }
 
-        if(addMessagesToChat(body.phone, body.messages, payload.groupId)){
+        if(await addMessagesToChat(body.phone, body.messages, payload.groupId)){
             return NextResponse.json({messages: "chat has stored"}, {status: 200})
         }
         
