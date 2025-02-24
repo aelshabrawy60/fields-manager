@@ -60,6 +60,16 @@ export async function POST(request) {
 
     const {fromTimestamp, toTimestamp} = await fetchWorkingHours(fieldId, date)
 
+
+    // 
+
+    if(date == convertDateFormat(currentDate)){
+        if(convertTimeToMinutes(fromTimestamp) < convertTimeToMinutes(currentDate)){
+            fromTimestamp = currentDate + ":200"
+        }
+    }
+
+
     console.log("from", fromTimestamp)
     console.log("to", toTimestamp)
 
@@ -175,3 +185,34 @@ function findAvailableSlots(bookedSlots, workingFrom, workingTo) {
 
     return availableSlots;
 }
+
+
+function convertDateFormat(dateString) {
+    // Split the input string to separate date and time parts
+    const datePart = dateString.split(' ')[0];
+    
+    // Split the date by hyphen
+    const [year, month, day] = datePart.split('-');
+    
+    // Return the new format
+    return `${day}-${month}-${year}`;
+}
+
+
+function convertTimeToMinutes(dateString) {
+    // Extract the time part from the input string
+    const timePart = dateString.split(' ')[1];
+    
+    // If no time part exists, return 0 or null
+    if (!timePart) {
+      return 0; // or return null;
+    }
+    
+    // Split hours and minutes
+    const [hours, minutes] = timePart.split(':');
+    
+    // Convert to integers and calculate total minutes
+    const totalMinutes = (parseInt(hours) * 60) + parseInt(minutes);
+    
+    return totalMinutes;
+  }
