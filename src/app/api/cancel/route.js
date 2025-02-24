@@ -89,7 +89,7 @@ export async function POST(request) {
             return NextResponse.json({message : "تم الغاء الحجز"}, {status: 200})
         }
     }else{
-        return NextResponse.json({message: `يوجد اكثر من حجز لهذا الشخص ${JSON.stringify(data)}`})
+        return NextResponse.json({message: data}, {status: 407})
     }
     
     return NextResponse.json({message: "ss"})
