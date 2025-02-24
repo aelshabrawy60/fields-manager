@@ -74,7 +74,7 @@ export async function POST(request) {
 
         const response = await editSlot(payload.slotId, payload.newFrom, payload.newTo, payload.newDay, payload.newFieldId, payload.currentDate)
         if(response == true){
-            return NextResponse.json({message : `تم تغيير الحجز الي يوم ${payload.newDay} من ${payload.newFrom} الي ${payload.newTo}`}, {status: 200})
+            return NextResponse.json({message : `تم تغيير الحجز الي يوم ${getDayNameInArabic(payload.newDay)} ${payload.newDay} من ${convertTo12HourFormatArabic(payload.newFrom)} الي ${convertTo12HourFormatArabic(payload.newTo)}`}, {status: 200})
         }else{
             return NextResponse.json({message: response}, {status: 400})
         }
