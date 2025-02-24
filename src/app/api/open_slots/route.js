@@ -3,7 +3,7 @@
 // DAY , OR WEEK
 import { supabase } from '@/lib/supabase'
 import {convertInputsToSupabaseDate} from '../check/helpers/checkHelpers'
-import {mergeStaticAndDynamicSlots, checkIfSlotInThePast} from '../check/helpers/checkHelpers'
+import {checkIfSlotInThePast, mergeStaticAndDynamicSlotsForWorkingDayCustom} from '../check/helpers/checkHelpers'
 import { NextResponse } from 'next/server'
 
 // INPUTS (DATE, DAY OR WEEK, FIELD_ID, CURRENT_DATE)
