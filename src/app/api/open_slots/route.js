@@ -94,7 +94,7 @@ export async function POST(request) {
 
     const avslots = findAvailableSlots(slots, fromTimestamp, toTimestamp)
 
-    return NextResponse.json({ message: avslots})
+    return NextResponse.json({ message: avslots}, {status: 200})
     
 }
 
