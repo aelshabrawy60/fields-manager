@@ -58,17 +58,18 @@ export async function POST(request) {
 
     // fetch working hours
 
-    const {fromTimestamp, toTimestamp} = await fetchWorkingHours(fieldId, date)
+    let {fromTimestamp, toTimestamp} = await fetchWorkingHours(fieldId, date)
 
 
     // 
 
     if(date == convertDateFormat(currentDate)){
         if(convertTimeToMinutes(fromTimestamp) < convertTimeToMinutes(currentDate)){
-            fromTimestamp = currentDate + ":200"
+            fromTimestamp = currentDate + ":60"
         }
     }
 
+    console.log(fromTimestamp)
 
     console.log("from", fromTimestamp)
     console.log("to", toTimestamp)
@@ -90,7 +91,8 @@ export async function POST(request) {
     // Check for any database errors
     if (slotsData.error || staticSlotsData.error) {
         const totalEnd = performance.now()
-        console.log(`Total execution time: ${(totalEnd - totalStart).toFixed(2)}ms`)
+        console.log(slotsData.error)
+        console.log(staticSlotsData.error)
         return NextResponse.json({ 
             error: "Database error occurred",
             details: slotsData.error || staticSlotsData.error
