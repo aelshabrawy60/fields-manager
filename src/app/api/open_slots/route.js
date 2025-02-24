@@ -61,7 +61,7 @@ export async function POST(request) {
     let {fromTimestamp, toTimestamp} = await fetchWorkingHours(fieldId, date)
 
 
-    // 
+    // get the today slots without be in past
 
     if(date == convertDateFormat(currentDate)){
         if(convertTimeToMinutes(fromTimestamp) < convertTimeToMinutes(currentDate)){
@@ -111,7 +111,7 @@ export async function POST(request) {
 }
 
 function getSlots(day, slots, staticSlots) {
-    const slots_ = mergeStaticAndDynamicSlots(day, slots, staticSlots)
+    const slots_ = mergeStaticAndDynamicSlotsForWorkingDayCustom(day, slots, staticSlots, "12:00", "04:00")
     console.log(slots_)
     return slots_
 }

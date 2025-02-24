@@ -90,6 +90,109 @@ export function mergeStaticAndDynamicSlots(day, dynamicSlots, staticSlotsData) {
     return slots
 }
 
+export function mergeStaticAndDynamicSlotsForWorkingDayCustom(
+    day,
+    dynamicSlots,
+    staticSlotsData,
+    dayStart, // e.g. "12:00"
+    dayEnd    // e.g. "04:00"
+  ) {
+    // Start with a copy of your dynamic slots.
+    const slots = [...dynamicSlots];
+    const dayDate = dateStringtoObject(day);
+    const dayNum = dayDate.getDay();
+  
+    // Convert the custom boundaries to minutes.
+    const customStartMinutes = convertTimeToMinutes(dayStart);
+    const customEndMinutes = convertTimeToMinutes(dayEnd);
+    // If the end time is less than or equal to the start time,
+    // assume the working day crosses midnight.
+    const spansMidnight = customEndMinutes <= customStartMinutes;
+  
+    // Loop over every static slot.
+    staticSlotsData.forEach(originalSlot => {
+      // It’s a good idea to work on a copy so that if the same
+      // slot appears in more than one branch it won’t be modified twice.
+      const slot = { ...originalSlot };
+      const slotFromMinutes = convertTimeToMinutes(slot.from);
+      const slotToMinutes = convertTimeToMinutes(slot.to);
+      // Determine whether the static slot itself crosses midnight.
+      const slotCrosses = slotToMinutes < slotFromMinutes;
+  
+      if (spansMidnight) {
+        // ===== Working day runs from dayDate@dayStart to next day@dayEnd =====
+        // ─────────────────────────────────────────────────────────────
+        // CASE 1: Static slots defined on the current day.
+        if (slot.day === dayNum) {
+          if (!slotCrosses) {
+            // For a “normal” (non-crossing) slot on the current day,
+            // include it only if it starts at or after the custom start.
+            if (slotFromMinutes >= customStartMinutes) {
+              slot.from = convertToISOTime(slot.from, dayDate);
+              slot.to = convertToISOTime(slot.to, dayDate);
+              slots.push(slot);
+            }
+          } else {
+            // For a slot defined on the current day that itself spans midnight,
+            // we adjust so that “from” is on the current day and “to” is on the next.
+            if (slotFromMinutes >= customStartMinutes) {
+              slot.from = convertToISOTime(slot.from, dayDate);
+              const nextDate = new Date(dayDate);
+              nextDate.setDate(nextDate.getDate() + 1);
+              slot.to = convertToISOTime(slot.to, nextDate);
+              slots.push(slot);
+            }
+          }
+        }
+  
+        // ─────────────────────────────────────────────────────────────
+        // CASE 2: Static slots defined on the next day.
+        // For the working day’s early morning segment (up until dayEnd),
+        // include only slots from the next day that start before dayEnd.
+        if (slot.day === (dayNum + 1) % 7 && !slotCrosses) {
+          if (slotFromMinutes < customEndMinutes) {
+            const nextDate = new Date(dayDate);
+            nextDate.setDate(nextDate.getDate() + 1);
+            slot.from = convertToISOTime(slot.from, nextDate);
+            slot.to = convertToISOTime(slot.to, nextDate);
+            slots.push(slot);
+          }
+        }
+  
+        // ─────────────────────────────────────────────────────────────
+        // CASE 3: Static slots defined on the previous day that cross midnight.
+        // Sometimes a slot defined on (dayNum-1) runs into the current day.
+        // In that case we include it only if its “to” time falls before dayEnd.
+        const prevDayNum = (dayNum + 6) % 7;
+        if (slot.day === prevDayNum && slotCrosses) {
+          if (slotToMinutes < customEndMinutes) {
+            const prevDate = new Date(dayDate);
+            prevDate.setDate(prevDate.getDate() - 1);
+            slot.from = convertToISOTime(slot.from, prevDate);
+            slot.to = convertToISOTime(slot.to, dayDate);
+            slots.push(slot);
+          }
+        }
+      } else {
+        // ===== Working day is contained in one calendar day =====
+        // In that case, include only slots defined on dayDate
+        // whose times lie between dayStart and dayEnd.
+        if (!slotCrosses && slot.day === dayNum) {
+          if (slotFromMinutes >= customStartMinutes && slotToMinutes <= customEndMinutes) {
+            slot.from = convertToISOTime(slot.from, dayDate);
+            slot.to = convertToISOTime(slot.to, dayDate);
+            slots.push(slot);
+          }
+        }
+        // (If a slot crosses midnight but the working day does not,
+        // you might choose to ignore it or handle it differently.)
+      }
+    });
+  
+    return slots;
+}
+  
+
 export function isWithinOperatingHours(from, to, workingFrom, workingTo) {
     const fromMin = convertTimeToMinutes(from)
     const toMin = convertTimeToMinutes(to)
