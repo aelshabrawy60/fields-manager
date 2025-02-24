@@ -1,6 +1,6 @@
 import {supabase} from '../../../lib/supabase'
 import { NextResponse } from 'next/server'
-import {convertInputsToSupabaseDate, isSlotCanStillBeChanged} from '../check/helpers/checkHelpers'
+import {convertInputsToSupabaseDate, isSlotCanStillBeChanged, convertTo12HourFormatArabic, getDayNameInArabic} from '../check/helpers/checkHelpers'
 
 
 export async function POST(request) {
@@ -53,7 +53,7 @@ export async function POST(request) {
 
         const response = await editSlot(data[0].id, payload.newFrom, payload.newTo, payload.newDay, payload.newFieldId, payload.currentDate)
         if(response ==  true){
-            return NextResponse.json({message : `تم تغيير الحجز الي يوم ${payload.newDay} من ${payload.newFrom} الي ${payload.newTo}`}, {status: 200})
+            return NextResponse.json({message : `تم تغيير الحجز الي يوم ${getDayNameInArabic(payload.newDay)} من ${convertTo12HourFormatArabic(payload.newFrom)} الي ${convertTo12HourFormatArabic(payload.newTo)}`}, {status: 200})
         }else{
             return NextResponse.json({message: response}, {status: 400})
         }

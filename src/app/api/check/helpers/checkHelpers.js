@@ -217,3 +217,51 @@ export function isSlotCanStillBeChanged(currentDate, slotDate, min_duration){
 
     return false
 }
+
+
+export function getDayNameInArabic(dateStr) {
+    // Parse the date string
+    const [day, month, year] = dateStr.split('-').map(num => parseInt(num, 10));
+    
+    // Create a date object (month is 0-indexed in JavaScript)
+    const date = new Date(year, month - 1, day);
+    
+    // Get the day of the week (0-6, where 0 is Sunday)
+    const dayIndex = date.getDay();
+    
+    // Array of Arabic day names
+    const arabicDays = [
+      "الأحد",     // Sunday
+      "الإثنين",   // Monday
+      "الثلاثاء",  // Tuesday
+      "الأربعاء",  // Wednesday
+      "الخميس",    // Thursday
+      "الجمعة",    // Friday
+      "السبت"      // Saturday
+    ];
+    
+    // Return the Arabic day name
+    return arabicDays[dayIndex];
+}
+
+export function convertTo12HourFormatArabic(timeStr) {
+    // Parse the hours and minutes
+    const [hours, minutes] = timeStr.split(':').map(num => parseInt(num, 10));
+    
+    // Determine if it's AM or PM
+    const period = hours >= 12 ? 'م' : 'ص';
+    
+    // Convert to 12-hour format
+    let hours12 = hours % 12;
+    
+    // If hours is 0 (midnight), set it to 12
+    if (hours12 === 0) {
+      hours12 = 12;
+    }
+    
+    // Format the minutes with leading zero if needed
+    const formattedMinutes = minutes < 10 ? `0${minutes}` : minutes;
+    
+    // Return the formatted time with Arabic period indicator
+    return `${hours12}:${formattedMinutes} ${period}`;
+}

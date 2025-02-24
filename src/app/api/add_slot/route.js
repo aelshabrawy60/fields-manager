@@ -1,7 +1,7 @@
 // app/api/route.ts
 import { supabase } from '@/lib/supabase'
 import { NextResponse } from 'next/server'
-import {convertInputsToSupabaseDate} from '../check/helpers/checkHelpers'
+import {convertInputsToSupabaseDate, convertTo12HourFormatArabic, getDayNameInArabic} from '../check/helpers/checkHelpers'
 
 export async function POST(request) {
 
@@ -62,7 +62,7 @@ export async function POST(request) {
   // add slot
   
   await addSlot(payload.tableId, payload.name, payload.phone, payload.day, payload.from, payload.to, payload.groupId)
-  return NextResponse.json({ message: `تم اضافة الحجز بنجاح من ${payload.from} الي ${payload.to} يوم ${payload.day}` })
+  return NextResponse.json({ message: `تم اضافة الحجز بنجاح من ${convertTo12HourFormatArabic(payload.from)} الي ${convertTo12HourFormatArabic(payload.to)} يوم ${getDayNameInArabic(payload.day)} ${payload.day}` })
 }
 
 
