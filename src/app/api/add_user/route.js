@@ -33,6 +33,9 @@ export async function POST(request){
     if(!response){
         return NextResponse.json({ message: `حدث خطاء`}, {status: 400})
     }
+    if(response === 12){
+        return NextResponse.json({ message: `هذ الرقم مسجل بالفعل`}, {status: 402})
+    }
     return NextResponse.json({ message: `تم اضافة ${name}`}, {status: 200})
 
 }
@@ -41,8 +44,12 @@ async function addUser(phone, name, groupId) {
     const {data, error} = await supabase.from("Users").insert([{phone: phone, name: name, group_id: groupId}])
 
     if(error){
+        if(error.code == '23505'){
+            return 12
+        }
         console.log(error)
         return false
+        
     }
     console.log(data)
     return true

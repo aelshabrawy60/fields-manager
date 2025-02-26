@@ -1,6 +1,7 @@
 "use client"
 import React, { useState, useEffect } from 'react';
 import Player from '../Player/Player';
+import AddPlayerForm from './AddPlayerForm';
 
 interface PlayerData {
   id: number;
@@ -20,35 +21,36 @@ const Players: React.FC = () => {
   const [error, setError] = useState<string | null>(null);
   const [searchTerm, setSearchTerm] = useState('');
 
-  useEffect(() => {
-    const fetchPlayers = async () => {
-      try {
-        const response = await fetch('/api/users', {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-          },
-          body: JSON.stringify({ groupId: 1 }),
-        });
-        if (!response.ok) {
-          throw new Error(`HTTP error! status: ${response.status}`);
-        }
-        const responseData = await response.json();
-        const data: PlayerData[] = responseData.users.map((user: ApiPlayerData) => ({
-          id: user.id,
-          name: user.name,
-          phone: user.phone,
-        }));
-        setPlayers(data);
-        setLoading(false);
-      } catch (e: any) {
-        setError(e.message);
-        setLoading(false);
+  const fetchPlayers = async () => {
+    try {
+      const response = await fetch('/api/users', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ groupId: 1 }),
+      });
+      if (!response.ok) {
+        throw new Error(`HTTP error! status: ${response.status}`);
       }
-    };
+      const responseData = await response.json();
+      const data: PlayerData[] = responseData.users.map((user: ApiPlayerData) => ({
+        id: user.id,
+        name: user.name,
+        phone: user.phone,
+      }));
+      setPlayers(data);
+      setLoading(false);
+    } catch (e: any) {
+      setError(e.message);
+      setLoading(false);
+    }
+  };
 
+  useEffect(() => {
     fetchPlayers();
   }, []);
+
 
   const filteredPlayers = players.filter(player => 
     player.name.toLowerCase().includes(searchTerm.toLowerCase())
@@ -124,6 +126,10 @@ const Players: React.FC = () => {
         </div>
       )}
       
+      <div className="mt-6">
+        <AddPlayerForm onPlayerAdded={fetchPlayers} />
+      </div>
+
       <div className="mt-6 text-center text-sm text-gray-500">
         Showing {filteredPlayers.length} of {players.length} players
       </div>
