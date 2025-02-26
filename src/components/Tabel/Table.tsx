@@ -2,6 +2,10 @@
 
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
+import { convertTo12HourFormat, generateTimeSlots, formatDateForApi, formatCurrentDateForApi, isSlotClosed } from './tableHelpers';
+
+// Import the AppointmentModal component
+import AppointmentModal from '../add_slot/AddSlot'; // Adjust the path as needed
 
 interface ClosedSlot {
   from: string;
@@ -17,6 +21,7 @@ interface ApiResponse {
 interface ClosedSlotsTableProps {
   fieldId: string;
   selectedDate: Date;
+  minUnit?: number;  // Time increment in minutes for appointments
 }
 
 interface TimeSlot {
@@ -25,187 +30,130 @@ interface TimeSlot {
   isHalfHour?: boolean;
 }
 
-const ClosedSlotsTable: React.FC<ClosedSlotsTableProps> = ({ fieldId, selectedDate }) => {
-    const [closedSlots, setClosedSlots] = useState<ClosedSlot[]>([]);
-    const [loading, setLoading] = useState<boolean>(true);
-    const [error, setError] = useState<string | null>(null);
-    const [timeSlots, setTimeSlots] = useState<TimeSlot[]>([]);
-  
-    // Convert 24-hour format to Arabic AM/PM format
-    const convertTo12HourFormat = (hour: number, minutes: number = 0): string => {
-      const isPM = hour >= 12;
-      const hour12 = hour === 0 ? 12 : hour > 12 ? hour - 12 : hour;
-      const minutesStr = minutes === 0 ? '00' : minutes.toString();
-      
-      return `${hour12}:${minutesStr} ${isPM ? 'م' : 'ص'}`;
-    };
-  
-    // Generate time slots from 12 PM to 4 AM next day
-    const generateTimeSlots = (closedSlotsList: ClosedSlot[]): TimeSlot[] => {
-      const slots: TimeSlot[] = [];
-      const processedHalfHours = new Set<string>();
-      
-      // First, add all standard hourly slots
-      // Add afternoon slots (12 PM to 11 PM)
-      for (let hour = 12; hour <= 23; hour++) {
-        slots.push({
-          time24: `${hour}:00`,
-          time12: convertTo12HourFormat(hour)
-        });
-      }
-      
-      // Add early morning slots (12 AM to 4 AM)
-      for (let hour = 0; hour <= 4; hour++) {
-        slots.push({
-          time24: `${hour}:00`,
-          time12: convertTo12HourFormat(hour)
-        });
-      }
-      
-      // Now, add half-hour slots for bookings that end at half-hour marks
-      closedSlotsList.forEach(slot => {
-        const toTime = new Date(slot.to);
-        const minutes = toTime.getMinutes();
-        
-        if (minutes === 30) {
-          const hour = toTime.getHours();
-          const halfHourSlot = `${hour}:30`;
-          
-          // Only add if we haven't already added this half-hour slot
-          if (!processedHalfHours.has(halfHourSlot)) {
-            processedHalfHours.add(halfHourSlot);
-            
-            // Find where to insert the half-hour slot
-            const insertIndex = slots.findIndex(s => {
-              const [slotHour] = s.time24.split(':').map(Number);
-              return slotHour > hour || (slotHour === 0 && hour === 23);
-            });
-            
-            if (insertIndex !== -1) {
-              slots.splice(insertIndex, 0, {
-                time24: halfHourSlot,
-                time12: convertTo12HourFormat(hour, 30),
-                isHalfHour: true
-              });
-            } else {
-              // If we can't find a place to insert, add it to the end
-              slots.push({
-                time24: halfHourSlot,
-                time12: convertTo12HourFormat(hour, 30),
-                isHalfHour: true
-              });
-            }
-          }
-        }
-      });
-      
-      // Sort slots by time
-      return slots.sort((a, b) => {
-        const [hourA, minutesA] = a.time24.split(':').map(Number);
-        const [hourB, minutesB] = b.time24.split(':').map(Number);
-        
-        // Handle the day boundary (after midnight)
-        const valueA = (hourA >= 0 && hourA <= 4) ? hourA + 24 : hourA;
-        const valueB = (hourB >= 0 && hourB <= 4) ? hourB + 24 : hourB;
-        
-        if (valueA !== valueB) return valueA - valueB;
-        return minutesA - minutesB;
-      });
-    };
-  
-    // Format date for API request (DD-MM-YYYY)
-    const formatDateForApi = (date: Date): string => {
-        const day = String(date.getDate()).padStart(2, '0');
-        const month = String(date.getMonth() + 1).padStart(2, '0');
-        const year = date.getFullYear();
-        return `${day}-${month}-${year}`;
-    };
+interface SelectedSlotInfo {
+  date: string;
+  from: string;
+  to: string;
+}
 
-    // Format date and time for API request (YYYY-MM-DD HH:MM:SS)
-    const formatCurrentDateForApi = (date: Date): string => {
-        const year = date.getFullYear();
-        const month = String(date.getMonth() + 1).padStart(2, '0');
-        const day = String(date.getDate()).padStart(2, '0');
-        const hours = String(date.getHours()).padStart(2, '0');
-        const minutes = String(date.getMinutes()).padStart(2, '0');
-        const seconds = String(date.getSeconds()).padStart(2, '0');
-        return `${year}-${month}-${day} ${hours}:${minutes}:${seconds}`;
-    };
-  
-    // Check if a slot is closed
-    const isSlotClosed = (timeSlot: string): ClosedSlot | undefined => {
-      const [hourStr, minutesStr = '0'] = timeSlot.split(':');
-      const hour = parseInt(hourStr);
-      const minutes = parseInt(minutesStr);
-      
-      const slotDate = new Date(selectedDate);
-      slotDate.setHours(hour, minutes, 0, 0);
-      
-      if (hour >= 0 && hour <= 4) {
-        slotDate.setDate(slotDate.getDate() + 1);
-      }
-      
-      return closedSlots.find(slot => {
-        const fromTime = new Date(slot.from);
-        const toTime = new Date(slot.to);
-        return slotDate >= fromTime && slotDate < toTime;
-      });
-    };
-  
-    useEffect(() => {
-        const fetchClosedSlots = async () => {
-          try {
-            setLoading(true);
-            const response = await axios.post<ApiResponse>('/api/closed_slots', {
-              date: formatDateForApi(selectedDate),
-              fieldId: fieldId,
-              currentDate: formatCurrentDateForApi(new Date())
-            });
-            
-            const fetchedSlots = response.data.message;
-            setClosedSlots(fetchedSlots);
-            
-            // Generate time slots based on the closed slots
-            const generatedTimeSlots = generateTimeSlots(fetchedSlots);
-            setTimeSlots(generatedTimeSlots);
-            
-            setError(null);
-          } catch (err) {
-            setError('Failed to fetch closed slots. Please try again.');
-            console.error('Error fetching closed slots:', err);
-          } finally {
-            setLoading(false);
-          }
-        };
-    
-        fetchClosedSlots();
-      }, [fieldId, selectedDate]);
+const ClosedSlotsTable: React.FC<ClosedSlotsTableProps> = ({ fieldId, selectedDate, minUnit = 30 }) => {
+  const [closedSlots, setClosedSlots] = useState<ClosedSlot[]>([]);
+  const [loading, setLoading] = useState<boolean>(true);
+  const [error, setError] = useState<string | null>(null);
+  const [timeSlots, setTimeSlots] = useState<TimeSlot[]>([]);
 
-      if (loading) {
-        return (
-          <div className="flex justify-center items-center h-64">
-            <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-blue-500"></div>
-          </div>
-        );
-      }
-    
-      if (error) {
-        return (
-          <div className="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded relative" role="alert">
-            <strong className="font-bold">Error!</strong>
-            <span className="block sm:inline"> {error}</span>
-          </div>
-        );
-      }
-  
+  // State for the appointment modal
+  const [isModalOpen, setIsModalOpen] = useState<boolean>(false);
+  const [selectedSlot, setSelectedSlot] = useState<SelectedSlotInfo | null>(null);
+
+  // State for deletion modal
+  const [isDeleteModalOpen, setIsDeleteModalOpen] = useState<boolean>(false);
+  const [slotToDelete, setSlotToDelete] = useState<ClosedSlot | null>(null);
+
+
+  // Handle click on a time slot
+  const handleSlotClick = (timeSlot: string, index: number, isNextDay: boolean, closedSlot?: ClosedSlot) => {
+    if (closedSlot) {
+      setSlotToDelete(closedSlot);
+      setIsDeleteModalOpen(true);
+      return;
+    }
+
+    if (timeSlot.length < 5) {
+      timeSlot = "0" + timeSlot;
+    }
+
+    const dateToUse = new Date(selectedDate);
+    if (isNextDay) {
+      dateToUse.setDate(dateToUse.getDate() + 1);
+    }
+    const day = String(dateToUse.getDate()).padStart(2, '0');
+    const month = String(dateToUse.getMonth() + 1).padStart(2, '0');
+    const year = dateToUse.getFullYear();
+    const formattedDate = `${day}-${month}-${year}`;
+
+    let nextTimeSlot = "";
+    if (index + 1 < timeSlots.length) {
+      nextTimeSlot = timeSlots[index + 1].time24;
+    }
+
+    if (nextTimeSlot.length < 5) {
+      nextTimeSlot = "0" + nextTimeSlot;
+    }
+    setSelectedSlot({
+      date: formattedDate,
+      from: timeSlot,
+      to: nextTimeSlot
+    });
+    setIsModalOpen(true);
+  };
+
+  // Function to refresh the closed slots
+  const refreshClosedSlots = async () => {
+    try {
+      setLoading(true);
+      const response = await axios.post<ApiResponse>('/api/closed_slots', {
+        date: formatDateForApi(selectedDate),
+        fieldId: fieldId,
+        currentDate: formatCurrentDateForApi(new Date())
+      });
+      const fetchedSlots = response.data.message;
+      setClosedSlots(fetchedSlots);
+      const generatedTimeSlots = generateTimeSlots(fetchedSlots);
+      setTimeSlots(generatedTimeSlots);
+      setError(null);
+    } catch (err) {
+      setError('Failed to fetch closed slots. Please try again.');
+      console.error('Error fetching closed slots:', err);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  // Handle deletion of a closed slot
+  const handleDeleteSlot = async () => {
+    if (!slotToDelete) return;
+    try {
+      await axios.post('/api/cancel_by_id', { slotId: slotToDelete.id });
+      // Refresh closed slots after deletion
+      await refreshClosedSlots();
+      setIsDeleteModalOpen(false);
+      setSlotToDelete(null);
+    } catch (error) {
+      console.error('Error deleting slot:', error);
+      alert('فشل حذف الحجز. يرجى المحاولة مرة أخرى.');
+    }
+  };
+
+  useEffect(() => {
+    refreshClosedSlots();
+  }, [fieldId, selectedDate]);
+
+  if (loading) {
     return (
-      <div className="rtl font-arabic p-md-6" dir="rtl">
-        <div className="bg-white rounded-lg shadow-lg  p-md-6">
+      <div className="flex justify-center items-center h-64">
+        <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-blue-500"></div>
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded relative" role="alert">
+        <strong className="font-bold">Error!</strong>
+        <span className="block sm:inline"> {error}</span>
+      </div>
+    );
+  }
+
+  return (
+    <div className="rtl font-arabic p-md-6" dir="rtl">
+      <div className="bg-white rounded-lg shadow-lg p-md-6">
         <h2 className="text-2xl p-4 font-bold mb-6 text-right text-gray-800">
           جدول الحجوزات ليوم {selectedDate.toLocaleDateString('ar-EG', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}
         </h2>
-  
-          {loading && (
+
+        {loading && (
           <div className="flex justify-center items-center h-64">
             <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-emerald-500"></div>
           </div>
@@ -225,55 +173,108 @@ const ClosedSlotsTable: React.FC<ClosedSlotsTableProps> = ({ fieldId, selectedDa
             </div>
           </div>
         )}
-  
-          {!loading && !error && (
-            <div className="overflow-x-auto">
-              <table className="w-full border-collapse">
-                <thead>
-                  <tr className="bg-gray-50">
-                    <th className="px-6 py-4 text-right text-sm font-semibold text-gray-600">الوقت</th>
-                    <th className="px-6 py-4 text-right text-sm font-semibold text-gray-600">الحالة</th>
-                    <th className="px-6 py-4 text-right text-sm font-semibold text-gray-600">محجوز بواسطة</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-gray-200">
-                  {timeSlots.map((slot, index) => {
-                    const closedSlot = isSlotClosed(slot.time24);
-                    const [hourStr] = slot.time24.split(':');
-                    const hour = parseInt(hourStr);
-                    const isNextDay = hour >= 0 && hour <= 4;
-                    
-                    return (
-                      <tr key={index} className={`hover:bg-gray-50 transition-colors ${closedSlot ? 'bg-red-50' : ''} ${slot.isHalfHour ? 'bg-gray-50' : ''}`}>
-                        <td className="px-6 py-4 text-right">
-                          <span className="text-gray-700">
-                            {slot.time12} {isNextDay ? '(اليوم التالي)' : ''}
+
+        {!loading && !error && (
+          <div className="overflow-x-auto">
+            <table className="w-full border-collapse">
+              <thead>
+                <tr className="bg-gray-50">
+                  <th className="px-6 py-4 text-right text-sm font-semibold text-gray-600">الوقت</th>
+                  <th className="px-6 py-4 text-right text-sm font-semibold text-gray-600">الحالة</th>
+                  <th className="px-6 py-4 text-right text-sm font-semibold text-gray-600">محجوز بواسطة</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-gray-200">
+                {timeSlots.map((slot, index) => {
+                  const closedSlot = isSlotClosed(slot.time24, closedSlots, selectedDate);
+                  const [hourStr] = slot.time24.split(':');
+                  const hour = parseInt(hourStr);
+                  const isNextDay = hour >= 0 && hour <= 4;
+
+                  return (
+                    <tr 
+                      key={index}
+                      className={`
+                        hover:bg-gray-50 transition-colors 
+                        ${closedSlot ? 'bg-red-50' : ''} 
+                        ${slot.isHalfHour ? 'bg-gray-50' : ''}
+                        cursor-pointer
+                      `}
+                      onClick={() => handleSlotClick(slot.time24, index, isNextDay, closedSlot)}
+                    >
+                      <td className="px-6 py-4 text-right">
+                        <span className="text-gray-700">
+                          {slot.time12} {isNextDay ? '(اليوم التالي)' : ''}
+                        </span>
+                      </td>
+                      <td className="px-6 py-4 text-right">
+                        {closedSlot ? (
+                          <span className="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-red-100 text-red-800">
+                            محجوز
                           </span>
-                        </td>
-                        <td className="px-6 py-4 text-right">
-                          {closedSlot ? (
-                            <span className="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-red-100 text-red-800">
-                              محجوز
-                            </span>
-                          ) : (
-                            <span className="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-green-100 text-green-800">
-                              متاح
-                            </span>
-                          )}
-                        </td>
-                        <td className="px-6 py-4 text-right text-gray-700">
-                          {closedSlot ? closedSlot.name : '-'}
-                        </td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-            </div>
-          )}
-        </div>
+                        ) : (
+                          <span className="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-green-100 text-green-800">
+                            متاح
+                          </span>
+                        )}
+                      </td>
+                      <td className="px-6 py-4 text-right text-gray-700">
+                        {closedSlot ? closedSlot.name : '-'}
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        )}
       </div>
-    );
-  };
-  
-  export default ClosedSlotsTable;
+
+      {/* Appointment Modal for creating a new slot */}
+      {isModalOpen && selectedSlot && (
+        <AppointmentModal
+          minUnit={minUnit}
+          initialData={{
+            day: selectedSlot.date,
+            from: selectedSlot.from,
+            to: selectedSlot.to,
+            tableId: fieldId
+          }}
+          isOpen={isModalOpen}
+          onClose={() => setIsModalOpen(false)}
+          onSuccess={async () => {
+            setIsModalOpen(false);
+            await refreshClosedSlots();
+          }}
+        />
+      )}
+
+      {/* Delete Confirmation Modal for closed slots */}
+      {isDeleteModalOpen && slotToDelete && (
+        <div className="fixed inset-0 flex items-center justify-center z-50">
+          <div className="fixed inset-0 bg-black opacity-50" onClick={() => setIsDeleteModalOpen(false)}></div>
+          <div className="bg-white rounded-lg p-6 z-10 max-w-sm mx-auto">
+            <h3 className="text-lg font-bold mb-4">تأكيد الحذف</h3>
+            <p className="mb-4">هل أنت متأكد أنك تريد حذف هذا الحجز؟</p>
+            <div className="flex justify-end">
+              <button
+                onClick={() => setIsDeleteModalOpen(false)}
+                className="mr-2 px-4 py-2 bg-gray-300 rounded"
+              >
+                إلغاء
+              </button>
+              <button
+                onClick={handleDeleteSlot}
+                className="px-4 py-2 bg-red-500 text-white rounded"
+              >
+                حذف
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+};
+
+export default ClosedSlotsTable;

@@ -1,7 +1,7 @@
 "use client"
 import React, { useState, useEffect } from 'react';
-import Player from '../Player/Player';
 import AddPlayerForm from './AddPlayerForm';
+import Player from '../Player/Player';
 
 interface PlayerData {
   id: number;
@@ -22,6 +22,8 @@ const Players: React.FC = () => {
   const [searchTerm, setSearchTerm] = useState('');
 
   const fetchPlayers = async () => {
+    setLoading(true);
+    setError(null);
     try {
       const response = await fetch('/api/users', {
         method: 'POST',
@@ -40,9 +42,9 @@ const Players: React.FC = () => {
         phone: user.phone,
       }));
       setPlayers(data);
-      setLoading(false);
     } catch (e: any) {
       setError(e.message);
+    } finally {
       setLoading(false);
     }
   };
@@ -51,6 +53,9 @@ const Players: React.FC = () => {
     fetchPlayers();
   }, []);
 
+  const handleDeletePlayer = (deletedPlayerId: number) => {
+    setPlayers(players.filter(player => player.id !== deletedPlayerId));
+  };
 
   const filteredPlayers = players.filter(player => 
     player.name.toLowerCase().includes(searchTerm.toLowerCase())
@@ -121,7 +126,7 @@ const Players: React.FC = () => {
       ) : (
         <div className="grid gap-4 md:grid-cols-2">
           {filteredPlayers.map((player) => (
-            <Player key={player.id} name={player.name} phone={player.phone} />
+            <Player key={player.id} id={player.id} name={player.name} phone={player.phone} onDelete={handleDeletePlayer} />
           ))}
         </div>
       )}

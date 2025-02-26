@@ -1,4 +1,5 @@
 "use client"
+import AppointmentModal from '@/components/add_slot/AddSlot';
 import ClosedSlotsTable from '@/components/Tabel/Table';
 import React, { useState } from 'react';
 
@@ -17,6 +18,7 @@ const FieldSchedule: React.FC = () => {
 
   return (
     <div className="container mx-auto p-4 font-arabic" dir="rtl">
+      <AppointmentModal minUnit={30}/>
       <div className="mb-6 bg-white p-6 rounded-xl shadow-lg border border-gray-100">
         <h1 className="text-3xl font-bold mb-6 text-gray-800">جدول حجز الملعب</h1>
         
