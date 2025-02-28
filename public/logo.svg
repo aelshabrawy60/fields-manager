@@ -1,0 +1,15 @@
+<svg viewBox="21.30559808 27.37808219178082 190.848 42.76712328767124" xmlns="http://www.w3.org/2000/svg" style="max-height: 500px" width="190.848" height="42.76712328767124">
+  <defs>
+    <linearGradient y2="0%" x2="100%" y1="0%" x1="0%" id="grad1">
+      <stop style="stop-color:#1db954;stop-opacity:1" offset="0%"/>
+      <stop style="stop-color:#134e5e;stop-opacity:1" offset="100%"/>
+    </linearGradient>
+  </defs>
+  
+  <text fill="url(#grad1)" font-weight="bold" font-size="50" font-family="sans-serif" y="65" x="20">SYNC</text>
+  
+  <g transform="translate(200,30)">
+    <path stroke-width="4" stroke="url(#grad1)" fill="none" d="M0,0 A20,20 0 1,1 -20,0"/>
+    <polyline fill="url(#grad1)" points="-20,0 -15,5 -20,5"/>
+  </g>
+</svg>
