@@ -57,7 +57,7 @@ export default function RegistrationSuccess() {
           </div>
           
           <div className="mt-5 text-[#777] text-sm animate-fadeIn">
-            إذا كان لديك أي استفسار، يرجى التواصل معنا عبر الواتس اب: 01019689098
+            إذا كان لديك أي استفسار، يرجى التواصل معنا عبر الواتس اب: +20 15 56549026
           </div>
         </div>
       </div>
