@@ -1,0 +1,304 @@
+import React, { useEffect, useState } from 'react';
+import { supabase } from '@/lib/supabase';
+
+interface FieldSettingsProps {
+  fieldId: string | number;
+}
+
+interface FieldSettingsData {
+  id: string | number;
+  available_to: number;
+  min_charge: number;
+  max_charge: number;
+  min_unit: number;
+  min_to_cancel: number;
+  min_to_edit: number;
+  working_from: string,
+  working_to: string
+}
+
+const FieldSettings: React.FC<FieldSettingsProps> = ({ fieldId }) => {
+  const [settings, setSettings] = useState<FieldSettingsData | null>(null);
+  const [loading, setLoading] = useState<boolean>(true);
+  const [saving, setSaving] = useState<boolean>(false);
+  const [error, setError] = useState<string | null>(null);
+  const [success, setSuccess] = useState<boolean>(false);
+
+  useEffect(() => {
+    fetchFieldSettings();
+  }, [fieldId]);
+
+  const fetchFieldSettings = async () => {
+    try {
+      setLoading(true);
+      const { data, error } = await supabase
+        .from('Fields')
+        .select('id, available_to, min_charge, max_charge, min_unit, min_to_cancel, min_to_edit, working_from, working_to')
+        .eq('id', fieldId)
+        .single();
+
+      if (error) throw error;
+      setSettings(data);
+    } catch (err: any) {
+      setError(err.message || 'حدث خطأ أثناء تحميل الإعدادات');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    if (!settings) return;
+    
+    const { name, value } = e.target;
+    
+    // Handle time inputs differently from numeric inputs
+    if (name === 'working_from' || name === 'working_to') {
+      setSettings({
+        ...settings,
+        [name]: value
+      });
+    } else {
+      setSettings({
+        ...settings,
+        [name]: parseFloat(value)
+      });
+    }
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!settings) return;
+
+    try {
+      setSaving(true);
+      const { error } = await supabase
+        .from('Fields')
+        .update({
+          available_to: settings.available_to,
+          min_charge: settings.min_charge,
+          max_charge: settings.max_charge,
+          min_unit: settings.min_unit,
+          min_to_cancel: settings.min_to_cancel,
+          min_to_edit: settings.min_to_edit,
+          working_from: settings.working_from,
+          working_to: settings.working_to
+        })
+        .eq('id', fieldId);
+
+      if (error) throw error;
+      setError(null);
+      setSuccess(true);
+      setTimeout(() => setSuccess(false), 3000);
+    } catch (err: any) {
+      setError(err.message || 'حدث خطأ أثناء حفظ الإعدادات');
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  if (loading) return <div className="flex justify-center items-center h-64 text-xl" dir="rtl">جاري التحميل...</div>;
+  if (error && !settings) return <div className="text-red-600 p-4" dir="rtl">{error}</div>;
+  if (!settings) return <div className="text-red-600 p-4" dir="rtl">لم يتم العثور على إعدادات</div>;
+
+  return (
+    <div className="w-full bg-white rounded-lg shadow-sm p-6" dir="rtl">
+      <h2 className="text-2xl font-bold mb-6 text-gray-800">قواعد الملعب</h2>
+      
+      {error && (
+        <div className="bg-red-100 border-r-4 border-red-500 text-red-700 px-4 py-3 rounded mb-4" role="alert">
+          <p className="font-bold">خطأ</p>
+          <p>{error}</p>
+        </div>
+      )}
+      
+      {success && (
+        <div className="bg-green-100 border-r-4 border-green-500 text-green-700 px-4 py-3 rounded mb-4" role="alert">
+          <p className="font-bold">تم بنجاح</p>
+          <p>تم حفظ الإعدادات بنجاح</p>
+        </div>
+      )}
+      
+      <form onSubmit={handleSubmit} className="space-y-5">
+        <div className="space-y-1">
+          <label htmlFor="available_to" className="block text-gray-700 font-medium">
+            متاح للحجز حتي
+          </label>
+          <div className="relative">
+            <input
+              type="number"
+              id="available_to"
+              name="available_to"
+              value={settings.available_to}
+              onChange={handleChange}
+              min="0"
+              className="w-full px-3 py-2 pr-12 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+            />
+            <div className="absolute inset-y-0 left-0 flex items-center px-3 pointer-events-none text-gray-500 border-r border-gray-300">
+              أيام
+            </div>
+          </div>
+        </div>
+
+        <div className="space-y-1">
+          <label htmlFor="min_charge" className="block text-gray-700 font-medium">
+            اقل مدة للحجز
+          </label>
+          <div className="relative">
+            <input
+              type="number"
+              id="min_charge"
+              name="min_charge"
+              value={settings.min_charge}
+              onChange={handleChange}
+              min="0"
+              step="0.01"
+              className="w-full px-3 py-2 pr-12 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+            />
+            <div className="absolute inset-y-0 left-0 flex items-center px-3 pointer-events-none text-gray-500 border-r border-gray-300">
+              دقائق
+            </div>
+          </div>
+        </div>
+
+        <div className="space-y-1">
+          <label htmlFor="max_charge" className="block text-gray-700 font-medium">
+            اكبر مدة للحجز
+          </label>
+          <div className="relative">
+            <input
+              type="number"
+              id="max_charge"
+              name="max_charge"
+              value={settings.max_charge}
+              onChange={handleChange}
+              min="0"
+              step="0.01"
+              className="w-full px-3 py-2 pr-12 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+            />
+            <div className="absolute inset-y-0 left-0 flex items-center px-3 pointer-events-none text-gray-500 border-r border-gray-300">
+              دقائق
+            </div>
+          </div>
+        </div>
+
+        <div className="space-y-1">
+          <label htmlFor="min_unit" className="block text-gray-700 font-medium">
+            اقل وحدة للحجز
+          </label>
+          <div className="relative">
+            <input
+              type="number"
+              id="min_unit"
+              name="min_unit"
+              value={settings.min_unit}
+              onChange={handleChange}
+              min="0"
+              className="w-full px-3 py-2 pr-12 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+            />
+            <div className="absolute inset-y-0 left-0 flex items-center px-3 pointer-events-none text-gray-500 border-r border-gray-300">
+              دقائق
+            </div>
+          </div>
+        </div>
+
+        <div className="space-y-1">
+          <label htmlFor="min_to_cancel" className="block text-gray-700 font-medium">
+            المده المسموحة للاغاء الحجز قبل بدءه
+          </label>
+          <div className="relative">
+            <input
+              type="number"
+              id="min_to_cancel"
+              name="min_to_cancel"
+              value={settings.min_to_cancel}
+              onChange={handleChange}
+              min="0"
+              className="w-full px-3 py-2 pr-12 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+            />
+            <div className="absolute inset-y-0 left-0 flex items-center px-3 pointer-events-none text-gray-500 border-r border-gray-300">
+              ساعات
+            </div>
+          </div>
+        </div>
+
+        <div className="space-y-1">
+          <label htmlFor="min_to_edit" className="block text-gray-700 font-medium">
+            المده المسموحة للتعديل الحجز قبل بدءه
+          </label>
+          <div className="relative">
+            <input
+              type="number"
+              id="min_to_edit"
+              name="min_to_edit"
+              value={settings.min_to_edit}
+              onChange={handleChange}
+              min="0"
+              className="w-full px-3 py-2 pr-12 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+            />
+            <div className="absolute inset-y-0 left-0 flex items-center px-3 pointer-events-none text-gray-500 border-r border-gray-300">
+              ساعات
+            </div>
+          </div>
+        </div>
+
+        <div className="space-y-1">
+          <label htmlFor="working_hours" className="block text-gray-700 font-medium">
+            ساعات العمل
+          </label>
+          <div className="grid grid-cols-2 gap-4">
+            <div>
+              <label htmlFor="working_from" className="block text-sm text-gray-600 mb-1">
+                من
+              </label>
+              <input
+                type="time"
+                id="working_from"
+                name="working_from"
+                value={settings.working_from}
+                onChange={handleChange}
+                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+              />
+            </div>
+            <div>
+              <label htmlFor="working_to" className="block text-sm text-gray-600 mb-1">
+                إلى
+              </label>
+              <input
+                type="time"
+                id="working_to"
+                name="working_to"
+                value={settings.working_to}
+                onChange={handleChange}
+                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+              />
+            </div>
+          </div>
+        </div>
+        
+        <div className="pt-4">
+          <button 
+            type="submit" 
+            className={`w-full py-3 px-4 rounded-md text-white font-medium transition-colors ${
+              saving 
+                ? 'bg-blue-400 cursor-not-allowed' 
+                : 'bg-blue-600 hover:bg-blue-700 shadow-sm'
+            }`}
+            disabled={saving}
+          >
+            {saving ? (
+              <div className="flex items-center justify-center">
+                <svg className="animate-spin -ml-1 mr-3 h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                  <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
+                  <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                </svg>
+                جاري الحفظ...
+              </div>
+            ) : 'حفظ الإعدادات'}
+          </button>
+        </div>
+      </form>
+    </div>
+  );
+};
+
+export default FieldSettings;
