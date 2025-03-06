@@ -114,12 +114,15 @@ export function mergeStaticAndDynamicSlotsForWorkingDayCustom(
     dayStart, // e.g. "12:00"
     dayEnd    // e.g. "04:00"
   ) {
-    // Start with dynamic slots
-    const slots = [...dynamicSlots];
+    // Start with dynamic slots and add type field
+    const slots = dynamicSlots.map(slot => ({
+      ...slot,
+      type: 0 // 0 for dynamic slots
+    }));
+    
     const dayDate = dateStringtoObject(day);
     const dayNum = dayDate.getDay();
   
-
     // Convert custom boundaries to minutes
     const customStartMinutes = convertTimeToMinutes(dayStart);
     const customEndMinutes = convertTimeToMinutes(dayEnd);
@@ -128,12 +131,16 @@ export function mergeStaticAndDynamicSlotsForWorkingDayCustom(
   
     staticSlotsData.forEach(originalSlot => {
       // Work on a copy so we don't mutate the original
-      const slot = { ...originalSlot };
+      const slot = { 
+        ...originalSlot,
+        type: 1 // 1 for static slots
+      };
+      
       const slotFromMinutes = convertTimeToMinutes(slot.from);
       const slotToMinutes = convertTimeToMinutes(slot.to);
       const slotCrosses = slotToMinutes < slotFromMinutes; // slot spans midnight?
       const isCanceled = isStaticSlotCanceld(slot, flipDate(day))
-
+  
       if(isCanceled){
         return
       }

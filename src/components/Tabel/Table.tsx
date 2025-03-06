@@ -12,6 +12,7 @@ interface ClosedSlot {
   to: string;
   id: number;
   name: string;
+  type: boolean;
 }
 
 interface ApiResponse {
@@ -113,16 +114,35 @@ const ClosedSlotsTable: React.FC<ClosedSlotsTableProps> = ({ fieldId, selectedDa
   // Handle deletion of a closed slot
   const handleDeleteSlot = async () => {
     if (!slotToDelete) return;
-    try {
-      await axios.post('/api/cancel_by_id', { slotId: slotToDelete.id });
-      // Refresh closed slots after deletion
-      await refreshClosedSlots();
-      setIsDeleteModalOpen(false);
-      setSlotToDelete(null);
-    } catch (error) {
-      console.error('Error deleting slot:', error);
-      alert('فشل حذف الحجز. يرجى المحاولة مرة أخرى.');
+
+    if(slotToDelete.type == false){
+      // cancel dynamic slot
+      try {
+        await axios.post('/api/cancel_by_id', { slotId: slotToDelete.id });
+        // Refresh closed slots after deletion
+        await refreshClosedSlots();
+        setIsDeleteModalOpen(false);
+        setSlotToDelete(null);
+      } catch (error) {
+        console.error('Error deleting slot:', error);
+        alert('فشل حذف الحجز. يرجى المحاولة مرة أخرى.');
+      }
+    }else{
+      // cancel static slot
+      console.log(closedSlots)
+      console.log("id", slotToDelete.id)
+      try {
+        await axios.post('/api/cancel_static_slot', { slotId: slotToDelete.id, day: slotToDelete.from.split("T")[0] });
+        // Refresh closed slots after deletion
+        await refreshClosedSlots();
+        setIsDeleteModalOpen(false);
+        setSlotToDelete(null);
+      } catch (error) {
+        console.error('Error deleting slot:', error);
+        alert('فشل حذف الحجز. يرجى المحاولة مرة أخرى.');
+      }
     }
+    
   };
 
   useEffect(() => {

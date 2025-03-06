@@ -11,6 +11,7 @@ interface ClosedSlot {
   to: string;
   id: number;
   name: string;
+  type: boolean;
 }
 
 interface TimeSlot {
