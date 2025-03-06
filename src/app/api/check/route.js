@@ -50,22 +50,22 @@ export async function POST(request) {
         }, { status: 400 })
     }
 
-    const { day, currentDate, from, to, tableId, ignores } = body
-    
+    const { day, currentDate, from, to, tableId, ignores, isAdmin} = body
     
     const {fromTimestamp, toTimestamp} = convertInputsToSupabaseDate(day, from, to)
 
-    if(checkIfSlotInThePast(currentDate, fromTimestamp)){
-        return NextResponse.json({message: "لا يمكنك حجز معاد من الماضي"}, {status: 400})
+    if(!isAdmin){
+        if(checkIfSlotInThePast(currentDate, fromTimestamp)){
+            return NextResponse.json({message: "لا يمكنك حجز معاد من الماضي"}, {status: 400})
+        }
     }
-
-
+    
     // Fetch all required data in parallel
     const [slotsData, staticSlotsData, fieldsData] = await timeOperation(
         'Parallel Database Queries',
         () => Promise.all([
             supabase.from('Slots').select('from, to, id').eq("field_id", tableId),
-            supabase.from("StaticSlots").select("from, to, day, canceld_days").eq("field_id", tableId),
+            supabase.from("StaticSlots").select("from, to, day, canceld_days, start_date").eq("field_id", tableId),
             supabase.from('Fields').select('*').eq("id", tableId)
         ])
     )
@@ -79,8 +79,6 @@ export async function POST(request) {
             details: slotsData.error || staticSlotsData.error || fieldsData.error
         }, { status: 500 })
     }
-
-
 
 
     const res = isReservationTimeAllowed(
@@ -108,17 +106,20 @@ export async function POST(request) {
 
     
 
-    // Check booking window
-    const isWithinWindow = await timeOperation(
-        'Booking Window Check',
-        () => isDateWithinBookingWindow(day, currentDate, fieldsData.data[0].available_to)
-    )
-    
-    if(!isWithinWindow) {
-        const totalEnd = performance.now()
-        console.log(`Total execution time: ${(totalEnd - totalStart).toFixed(2)}ms`)
-        return NextResponse.json({message: "لا يمكنك حجز في هذا اليوم بعد"}, { status: 400 })
+    if(!isAdmin){
+        // Check booking window
+        const isWithinWindow = await timeOperation(
+            'Booking Window Check',
+            () => isDateWithinBookingWindow(day, currentDate, fieldsData.data[0].available_to)
+        )
+        
+        if(!isWithinWindow) {
+            const totalEnd = performance.now()
+            console.log(`Total execution time: ${(totalEnd - totalStart).toFixed(2)}ms`)
+            return NextResponse.json({message: "لا يمكنك حجز في هذا اليوم بعد"}, { status: 400 })
+        }
     }
+    
 
 
     // igoners the slots if we are editing it

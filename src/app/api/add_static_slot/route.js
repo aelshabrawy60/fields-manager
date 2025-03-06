@@ -21,7 +21,6 @@ export async function POST(request) {
   const requiredParams = ['day', 'currentDate', 'from', 'to', 'tableId', 'name', 'phone', 'groupId']
   const missingParams = requiredParams.filter(param => !body[param])
 
-  console.log(missingParams)
   if (missingParams.length > 0) {
     return NextResponse.json({ 
         error: "Missing required parameters",
@@ -36,8 +35,9 @@ export async function POST(request) {
   // check if its avaliabel
 
   const dayCode = payload.day
-  const NextDayDate = getNextDayDate(payload.day, payload.startDate)
+  const NextDayDate = getNextDayDate(payload.day, payload.occurrenceOffset)
   payload.day = NextDayDate
+  payload.isAdmin = true
 
   try{
     const response = await fetch('https://fields-manager-five.vercel.app/api/check', {
@@ -89,6 +89,8 @@ async function addStaticSlot(tableId, name, phone, day, from, to, groupId, paylo
 }
 
 function getNextDayDate(dayCode, occurrenceOffset = 0) {
+
+   console.log("ofsset" , occurrenceOffset)
     // Validate input
     if (dayCode < 0 || dayCode > 6 || !Number.isInteger(dayCode)) {
       throw new Error("Day code must be an integer between 0 and 6");

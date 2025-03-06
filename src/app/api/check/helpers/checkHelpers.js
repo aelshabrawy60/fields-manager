@@ -79,18 +79,24 @@ export function mergeStaticAndDynamicSlots(day, dynamicSlots, staticSlotsData) {
                 prevDate.setDate(prevDate.getDate() - 1)
                 slot.from = convertToISOTime(slot.from, prevDate)
                 slot.to = convertToISOTime(slot.to, dayDate)
-                slots.push(slot)
+                if(!isStaticSlotHasNotStartedYet(slot)){
+                    slots.push(slot);
+                }
             } else {
                 const nextDate = new Date(dayDate)
                 slot.from = convertToISOTime(slot.from, dayDate)
                 nextDate.setDate(nextDate.getDate() + 1)
                 slot.to = convertToISOTime(slot.to, nextDate)
-                slots.push(slot)
+                if(!isStaticSlotHasNotStartedYet(slot)){
+                    slots.push(slot);
+                }
             }
         } else if(slot.day == dayNum) {
             slot.from = convertToISOTime(slot.from, dayDate)
             slot.to = convertToISOTime(slot.to, dayDate)
-            slots.push(slot)
+            if(!isStaticSlotHasNotStartedYet(slot)){
+                slots.push(slot);
+            }
         }
     })
 
@@ -105,6 +111,31 @@ function isStaticSlotCanceld(slot, day){
     console.log("day", day)
 
     return canceldDays.includes(day);
+}
+
+function isStaticSlotHasNotStartedYet(slot) {
+    // Extract just the date part from slot.from timestamp
+    let slotDatePart;
+    
+    // Handle both formats: "2025-03-04 20:00:00" and "2025-03-04T20:00:00"
+    if (slot.from.includes(' ')) {
+      slotDatePart = slot.from.split(' ')[0]; // Gets "2025-03-04" from "2025-03-04 20:00:00"
+    } else if (slot.from.includes('T')) {
+      slotDatePart = slot.from.split('T')[0]; // Gets "2025-03-04" from "2025-03-04T20:00:00"
+    } else {
+      // If neither format is found, return the original string
+      slotDatePart = slot.from;
+    }
+    
+    // Convert both dates to Date objects and compare
+    // Set both to midnight to ensure we're only comparing dates, not times
+    const slotDate = new Date(slotDatePart + 'T00:00:00');
+    const startDate = new Date(slot.start_date + 'T00:00:00');
+    
+    console.log("startDate", startDate)
+    console.log("slotDate", slotDate)
+    // Compare the dates
+    return startDate > slotDate;
 }
 
 export function mergeStaticAndDynamicSlotsForWorkingDayCustom(
@@ -153,7 +184,9 @@ export function mergeStaticAndDynamicSlotsForWorkingDayCustom(
           if (!slotCrosses && slotFromMinutes >= customStartMinutes) {
             slot.from = convertToISOTime(slot.from, dayDate);
             slot.to = convertToISOTime(slot.to, dayDate);
-            slots.push(slot);
+            if(!isStaticSlotHasNotStartedYet(slot)){
+                slots.push(slot);
+            }
           }
           // For a crossing slot on the current day, adjust the "to" to the next day.
           if (slotCrosses && slotFromMinutes >= customStartMinutes) {
@@ -161,7 +194,9 @@ export function mergeStaticAndDynamicSlotsForWorkingDayCustom(
             const nextDate = new Date(dayDate);
             nextDate.setDate(nextDate.getDate() + 1);
             slot.to = convertToISOTime(slot.to, nextDate);
-            slots.push(slot);
+            if(!isStaticSlotHasNotStartedYet(slot)){
+                slots.push(slot);
+            }
           }
         }
   
@@ -174,7 +209,9 @@ export function mergeStaticAndDynamicSlotsForWorkingDayCustom(
             nextDate.setDate(nextDate.getDate() + 1);
             slot.from = convertToISOTime(slot.from, nextDate);
             slot.to = convertToISOTime(slot.to, nextDate);
-            slots.push(slot);
+            if(!isStaticSlotHasNotStartedYet(slot)){
+                slots.push(slot);
+            }
           }
         }
   
@@ -186,7 +223,9 @@ export function mergeStaticAndDynamicSlotsForWorkingDayCustom(
           if (slotFromMinutes >= customStartMinutes && slotToMinutes <= customEndMinutes) {
             slot.from = convertToISOTime(slot.from, dayDate);
             slot.to = convertToISOTime(slot.to, dayDate);
-            slots.push(slot);
+            if(!isStaticSlotHasNotStartedYet(slot)){
+                slots.push(slot);
+            }
           }
         }
         // (If you want to handle crossing slots differently here, add logic as needed.)
