@@ -65,6 +65,13 @@ export function mergeStaticAndDynamicSlots(day, dynamicSlots, staticSlotsData) {
     const dayNum = dayDate.getDay()
 
     staticSlotsData.forEach(slot => {
+        const isCanceled = isStaticSlotCanceld(slot, flipDate(day))
+
+        if(isCanceled){
+            console.log("canceld", slot)
+            return
+        }
+        
         if(convertTimeToMinutes(slot.to) < convertTimeToMinutes(slot.from) && 
            (slot.day == dayNum || slot.day == dayNum - 1)) {
             if(slot.day == dayNum - 1) {
@@ -86,8 +93,18 @@ export function mergeStaticAndDynamicSlots(day, dynamicSlots, staticSlotsData) {
             slots.push(slot)
         }
     })
-    
+
     return slots
+}
+
+function isStaticSlotCanceld(slot, day){
+    const canceldDays = slot.canceld_days || []
+
+    // Check if the given day is in the canceled days list
+    console.log("canceld_day", canceldDays)
+    console.log("day", day)
+
+    return canceldDays.includes(day);
 }
 
 export function mergeStaticAndDynamicSlotsForWorkingDayCustom(
@@ -102,6 +119,7 @@ export function mergeStaticAndDynamicSlotsForWorkingDayCustom(
     const dayDate = dateStringtoObject(day);
     const dayNum = dayDate.getDay();
   
+
     // Convert custom boundaries to minutes
     const customStartMinutes = convertTimeToMinutes(dayStart);
     const customEndMinutes = convertTimeToMinutes(dayEnd);
@@ -114,6 +132,11 @@ export function mergeStaticAndDynamicSlotsForWorkingDayCustom(
       const slotFromMinutes = convertTimeToMinutes(slot.from);
       const slotToMinutes = convertTimeToMinutes(slot.to);
       const slotCrosses = slotToMinutes < slotFromMinutes; // slot spans midnight?
+      const isCanceled = isStaticSlotCanceld(slot, flipDate(day))
+
+      if(isCanceled){
+        return
+      }
   
       if (spansMidnight) {
         // ───────────────
@@ -341,4 +364,9 @@ export function convertTo12HourFormatArabic(timeStr) {
     
     // Return the formatted time with Arabic period indicator
     return `${hours12}:${formattedMinutes} ${period}`;
+}
+
+function flipDate(dateStr){
+    const [day, month, year] = dateStr.split("-")
+    return `${year}-${month}-${day}`
 }

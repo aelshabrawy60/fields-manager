@@ -83,7 +83,7 @@ export async function POST(request) {
         'Parallel Database Queries',
         () => Promise.all([
             supabase.from('Slots').select('from, to, id').eq("field_id", fieldId).gte("from", fromTimestamp).lte("to", toTimestamp),
-            supabase.from("StaticSlots").select("from, to, day").eq("field_id", fieldId),
+            supabase.from("StaticSlots").select("from, to, day, canceld_days").eq("field_id", fieldId),
         ])
     )
 

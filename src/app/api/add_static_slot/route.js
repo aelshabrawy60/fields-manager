@@ -21,6 +21,7 @@ export async function POST(request) {
   const requiredParams = ['day', 'currentDate', 'from', 'to', 'tableId', 'name', 'phone', 'groupId']
   const missingParams = requiredParams.filter(param => !body[param])
 
+  console.log(missingParams)
   if (missingParams.length > 0) {
     return NextResponse.json({ 
         error: "Missing required parameters",
@@ -29,6 +30,7 @@ export async function POST(request) {
   
   }
 
+  
   
   const payload = body
   // check if its avaliabel
@@ -49,6 +51,7 @@ export async function POST(request) {
     
     const data = await response.json();
 
+    
     if(response.status == 400){
       return NextResponse.json({message: data.message}, { status: 400 })
     }else if(response.ok){

@@ -65,7 +65,7 @@ export async function POST(request) {
         'Parallel Database Queries',
         () => Promise.all([
             supabase.from('Slots').select('from, to, id').eq("field_id", tableId),
-            supabase.from("StaticSlots").select("from, to, day").eq("field_id", tableId),
+            supabase.from("StaticSlots").select("from, to, day, canceld_days").eq("field_id", tableId),
             supabase.from('Fields').select('*').eq("id", tableId)
         ])
     )
@@ -129,8 +129,6 @@ export async function POST(request) {
         }
     }    
     
-
-
     // Merge and check availability
     const is_range_available = await timeOperation(
         'Availability Check',
