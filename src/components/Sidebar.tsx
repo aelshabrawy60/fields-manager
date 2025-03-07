@@ -1,0 +1,301 @@
+"use client"
+// components/Sidebar.tsx
+import React, { useState, useEffect } from 'react';
+import Link from 'next/link';
+import { useRouter } from 'next/router';
+import { X, Menu, ChevronRight, ChevronLeft } from 'react-feather';
+import { Home, Users, Settings, Calendar, FileText, HelpCircle } from 'react-feather';
+import { usePathname } from 'next/navigation';
+
+// Define types for menu items
+export interface SidebarItem {
+  title: string;
+  path: string;
+  icon?: React.ReactNode;
+  badge?: string | number;
+  children?: SidebarItem[];
+}
+
+interface SidebarProps {
+  title?: string;
+  defaultExpanded?: boolean;
+  onToggle?: (expanded: boolean) => void;
+  className?: string;
+  activeItemClassName?: string;
+  itemClassName?: string;
+  logoClassName?: string;
+}
+
+
+// Define your sidebar items
+const items: SidebarItem[] = [
+  { 
+    title: 'الرئيسية',
+    path: '/',
+    icon: <Home size={20} />,
+  },
+  { 
+    title: 'المستخدمين',
+    path: '/players',
+    icon: <Users size={20} />,
+    badge: '5',
+  },
+  { 
+    title: 'الملاعب',
+    path: '/fields',
+    icon: <Calendar size={20} />,
+  },
+  { 
+    title: 'التقارير',
+    path: '/records',
+    icon: <FileText size={20} />,
+  },
+];
+
+
+// Custom logo component
+const logo = (
+  <div className="bg-blue-600 text-white p-2 rounded-md">
+    <span className="font-bold">نظام</span>
+  </div>
+);
+
+// Footer content
+const footerContent = (
+  <div className="text-sm text-gray-500">
+    <p>مستخدم: محمد أحمد</p>
+    <p className="text-xs mt-1">الإصدار 1.0.0</p>
+  </div>
+);
+
+
+const Sidebar: React.FC<SidebarProps> = ({
+  title = 'لوحة التحكم',
+  defaultExpanded = true,
+  onToggle,
+  className = '',
+  activeItemClassName = 'bg-blue-50 text-blue-600 border-r-4 border-blue-600',
+  itemClassName = 'text-gray-700 hover:bg-gray-100',
+  logoClassName = '',
+}) => {
+  const pathname = usePathname();
+  const [expanded, setExpanded] = useState(defaultExpanded);
+  const [isMobile, setIsMobile] = useState(false);
+  const [mobileOpen, setMobileOpen] = useState(false);
+  const [expandedItems, setExpandedItems] = useState<{[key: string]: boolean}>({});
+  const [mounted, setMounted] = useState(false);
+
+  // Handle hydration mismatch by only rendering the full component after mounting
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  // Check if we're on mobile
+  useEffect(() => {
+    const checkIsMobile = () => {
+      setIsMobile(window.innerWidth < 1024);
+      if (window.innerWidth < 1024) {
+        setExpanded(false);
+      } else {
+        setExpanded(defaultExpanded);
+      }
+    };
+
+    checkIsMobile();
+    window.addEventListener('resize', checkIsMobile);
+    return () => window.removeEventListener('resize', checkIsMobile);
+  }, [defaultExpanded]);
+
+  // Handle toggle sidebar
+  const toggleSidebar = () => {
+    const newExpandedState = !expanded;
+    setExpanded(newExpandedState);
+    
+    if (onToggle) {
+      onToggle(newExpandedState);
+    }
+    
+    if (isMobile) {
+      setMobileOpen(newExpandedState);
+    }
+  };
+
+  // Toggle mobile menu
+  const toggleMobileMenu = () => {
+    setMobileOpen(!mobileOpen);
+    setExpanded(!mobileOpen);
+    
+    if (onToggle) {
+      onToggle(!mobileOpen);
+    }
+  };
+
+  // Toggle nested items
+  const toggleNestedItem = (title: string) => {
+    setExpandedItems(prev => ({
+      ...prev,
+      [title]: !prev[title]
+    }));
+  };
+
+  // Check if a path is active
+  const isActiveLink = (path: string) => {
+    if (!mounted || !pathname) return false;
+    return pathname === path || (pathname.startsWith(`${path}/`) && path !== '/');
+  };
+
+  // Render sidebar items
+  const renderItems = (items: SidebarItem[], level = 0) => {
+    return items.map((item, index) => {
+      const isActive = isActiveLink(item.path);
+      const hasChildren = item.children && item.children.length > 0;
+      const isExpanded = expandedItems[item.title];
+      
+      return (
+        <div key={index} className={`${level > 0 ? 'mr-4' : ''}`}>
+          {hasChildren ? (
+            <div className="flex flex-col">
+              <button
+                onClick={() => toggleNestedItem(item.title)}
+                className={`flex items-center justify-between py-2.5 px-4 rounded-md my-1 transition-colors w-full ${
+                  isActive ? activeItemClassName : itemClassName
+                }`}
+                aria-expanded={isExpanded}
+              >
+                <div className="flex items-center">
+                  {item.icon && (
+                    <div className={`${expanded ? 'ml-3' : 'mx-auto'} text-lg`}>
+                      {item.icon}
+                    </div>
+                  )}
+                  {(expanded || isMobile) && (
+                    <span className="whitespace-nowrap">{item.title}</span>
+                  )}
+                </div>
+                {(expanded || isMobile) && (
+                  <ChevronLeft
+                    size={16}
+                    className={`transition-transform ${isExpanded ? 'rotate-90' : ''}`}
+                  />
+                )}
+              </button>
+              
+              {isExpanded && (expanded || isMobile) && (
+                <div className="mr-2 border-r pr-2 border-gray-200">
+                  {renderItems(item.children!, level + 1)}
+                </div>
+              )}
+            </div>
+          ) : (
+            <Link href={item.path}>
+              <div
+                className={`flex items-center justify-between py-2.5 px-4 rounded-md my-1 transition-colors cursor-pointer ${
+                  isActive ? activeItemClassName : itemClassName
+                }`}
+              >
+                <div className="flex items-center">
+                  {item.icon && (
+                    <div className={`${expanded ? 'ml-3' : 'mx-auto'} text-lg`}>
+                      {item.icon}
+                    </div>
+                  )}
+                  {(expanded || isMobile) && (
+                    <span className="whitespace-nowrap">{item.title}</span>
+                  )}
+                </div>
+                {item.badge && (expanded || isMobile) && (
+                  <span className="bg-blue-100 text-blue-800 text-xs font-medium px-2.5 py-0.5 rounded-full">
+                    {item.badge}
+                  </span>
+                )}
+              </div>
+            </Link>
+          )}
+        </div>
+      );
+    });
+  };
+
+  // Only render the full component after mounting to avoid hydration issues
+  if (!mounted) {
+    return (
+      <aside 
+        className={`h-screen bg-white fixed top-0 right-0 z-40 w-0 lg:w-20 ${className}`}
+        dir="rtl"
+      />
+    );
+  }
+
+  return (
+    <>
+      {/* Mobile overlay */}
+      {isMobile && mobileOpen && (
+        <div 
+          className="fixed inset-0 bg-black bg-opacity-50 z-40"
+          onClick={toggleMobileMenu}
+          aria-hidden="true"
+        />
+      )}
+
+      {/* Mobile toggle button */}
+      <button
+        className="lg:hidden fixed top-4 right-4 z-50 bg-white p-2 rounded-md shadow-md border border-gray-200"
+        onClick={toggleMobileMenu}
+        aria-label={mobileOpen ? "إغلاق القائمة" : "فتح القائمة"}
+      >
+        {mobileOpen ? <X size={24} /> : <Menu size={24} />}
+      </button>
+
+      {/* Sidebar */}
+      <aside
+        className={`
+          h-screen bg-white fixed top-0 right-0 z-40 flex flex-col transition-all duration-300 overflow-hidden shadow-lg
+          ${isMobile ? (mobileOpen ? 'w-64' : 'w-0') : expanded ? 'w-64' : 'w-20'}
+          ${className}
+        `}
+        dir="rtl"
+      >
+        {/* Logo and toggle button */}
+        <div className="flex items-center justify-between p-4 border-b">
+          <div className={`flex items-center ${logoClassName}`}>
+            {logo && <div className={`${expanded || isMobile ? 'ml-3' : 'mx-auto'}`}>{logo}</div>}
+            {(expanded || isMobile) && <h1 className="text-xl font-bold">{title}</h1>}
+          </div>
+
+          {!isMobile && (
+            <button
+              onClick={toggleSidebar}
+              className="p-1.5 rounded-md hover:bg-gray-100 transition-colors"
+              aria-label={expanded ? "تصغير القائمة" : "توسيع القائمة"}
+            >
+              {expanded ? <ChevronRight size={20} /> : <ChevronLeft size={20} />}
+            </button>
+          )}
+        </div>
+
+        {/* Menu items container */}
+        <div className="flex-1 overflow-y-auto py-4 px-3">
+          {renderItems(items)}
+        </div>
+
+        {/* Footer */}
+        {footerContent && (
+          <div className={`border-t p-4 ${!expanded && !isMobile ? 'text-center' : ''}`}>
+            {footerContent}
+          </div>
+        )}
+      </aside>
+
+      {/* Main content area - adds margin when sidebar is expanded */}
+      <div 
+        className={`transition-all duration-300 ${
+          isMobile ? 'mr-0' : expanded ? 'mr-64' : 'mr-20'
+        }`}
+      >
+        {/* This is where your main content would go */}
+      </div>
+    </>
+  );
+};
+
+export default Sidebar;
