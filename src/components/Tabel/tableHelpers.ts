@@ -20,27 +20,41 @@ interface TimeSlot {
   isHalfHour?: boolean;
 }
 
-// Generate time slots from 12 PM to 4 AM next day
-export const generateTimeSlots = (closedSlotsList: ClosedSlot[]): TimeSlot[] => {
+export const generateTimeSlots = (
+  from: number,
+  to: number,
+  closedSlotsList: ClosedSlot[]
+): TimeSlot[] => {
   const slots: TimeSlot[] = [];
   const processedHalfHours = new Set<string>();
-
-  // Add afternoon slots (12 PM to 11 PM)
-  for (let hour = 12; hour <= 23; hour++) {
-    slots.push({
-      time24: `${hour}:00`,
-      time12: convertTo12HourFormat(hour)
-    });
+  
+  // Handle cases where the range crosses midnight
+  if (to <= from) {
+    // From the starting hour to midnight
+    for (let hour = from; hour <= 23; hour++) {
+      slots.push({
+        time24: `${hour}:00`,
+        time12: convertTo12HourFormat(hour)
+      });
+    }
+    
+    // From midnight to the ending hour
+    for (let hour = 0; hour <= to; hour++) {
+      slots.push({
+        time24: `${hour}:00`,
+        time12: convertTo12HourFormat(hour)
+      });
+    }
+  } else {
+    // Same day range (doesn't cross midnight)
+    for (let hour = from; hour <= to; hour++) {
+      slots.push({
+        time24: `${hour}:00`,
+        time12: convertTo12HourFormat(hour)
+      });
+    }
   }
-
-  // Add early morning slots (12 AM to 4 AM)
-  for (let hour = 0; hour <= 4; hour++) {
-    slots.push({
-      time24: `${hour}:00`,
-      time12: convertTo12HourFormat(hour)
-    });
-  }
-
+  
   // Now, add half-hour slots for bookings that end at half-hour marks
   closedSlotsList.forEach(slot => {
     const toTime = new Date(slot.to);

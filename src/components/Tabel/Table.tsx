@@ -23,6 +23,8 @@ interface ClosedSlotsTableProps {
   fieldId: string;
   selectedDate: Date;
   minUnit?: number;  // Time increment in minutes for appointments
+  workingFrom: number;
+  workingTo: number;
 }
 
 interface TimeSlot {
@@ -37,7 +39,7 @@ interface SelectedSlotInfo {
   to: string;
 }
 
-const ClosedSlotsTable: React.FC<ClosedSlotsTableProps> = ({ fieldId, selectedDate, minUnit = 30 }) => {
+const ClosedSlotsTable: React.FC<ClosedSlotsTableProps> = ({ fieldId, selectedDate, minUnit = 30 , workingFrom = 12, workingTo = 4}) => {
   const [closedSlots, setClosedSlots] = useState<ClosedSlot[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
@@ -100,7 +102,7 @@ const ClosedSlotsTable: React.FC<ClosedSlotsTableProps> = ({ fieldId, selectedDa
       });
       const fetchedSlots = response.data.message;
       setClosedSlots(fetchedSlots);
-      const generatedTimeSlots = generateTimeSlots(fetchedSlots);
+      const generatedTimeSlots = generateTimeSlots(workingFrom, workingTo, fetchedSlots);
       setTimeSlots(generatedTimeSlots);
       setError(null);
     } catch (err) {
