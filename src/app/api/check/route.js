@@ -96,7 +96,7 @@ export async function POST(request) {
     // Check operating hours first since it's a pure function (no DB call)
     const isWithinHours = isWithinOperatingHours(from, to, fieldsData.data[0].working_from, fieldsData.data[0].working_to)
     
-    if(!isWithinHours && from != to) {
+    if(!isWithinHours && from != to && fieldsData.data[0].working_from != fieldsData.data[0].working_to) {
         const totalEnd = performance.now()
         console.log(`Total execution time: ${(totalEnd - totalStart).toFixed(2)}ms`)
         return NextResponse.json({message: "ليست ضمن ساعات العمل"}, { status: 400 })

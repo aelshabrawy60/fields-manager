@@ -28,6 +28,16 @@ export const generateTimeSlots = (
   const slots: TimeSlot[] = [];
   const processedHalfHours = new Set<string>();
   
+
+  if (from == to){
+    for (let hour = 0; hour <= 23; hour++) {
+      slots.push({
+        time24: `${hour}:00`,
+        time12: convertTo12HourFormat(hour)
+      });
+    }
+  }else
+
   // Handle cases where the range crosses midnight
   if (to <= from) {
     // From the starting hour to midnight
@@ -92,8 +102,8 @@ export const generateTimeSlots = (
     const [hourA, minutesA] = a.time24.split(':').map(Number);
     const [hourB, minutesB] = b.time24.split(':').map(Number);
 
-    const valueA = (hourA >= 0 && hourA <= 4) ? hourA + 24 : hourA;
-    const valueB = (hourB >= 0 && hourB <= 4) ? hourB + 24 : hourB;
+    const valueA = (hourA >= 0 && hourA <= to) ? hourA + 24 : hourA;
+    const valueB = (hourB >= 0 && hourB <= to) ? hourB + 24 : hourB;
 
     if (valueA !== valueB) return valueA - valueB;
     return minutesA - minutesB;

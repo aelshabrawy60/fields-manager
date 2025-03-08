@@ -14,6 +14,7 @@ interface AppointmentData {
   currentDate: string;
   tableId: string;
   groupId: string;
+  isAdmin: boolean
 }
 
 // Interface for initial data that can be passed to pre-fill the form
@@ -60,7 +61,8 @@ const AppointmentModal: React.FC<AppointmentModalProps> = ({
     to: initialData?.to || '',
     currentDate: getCurrentDateTime(),
     tableId: initialData?.tableId || '1',
-    groupId: '1'
+    groupId: '1',
+    isAdmin: true
   });
   
   // Update modal state when isOpen prop changes
@@ -209,7 +211,8 @@ const AppointmentModal: React.FC<AppointmentModalProps> = ({
           to: '',
           currentDate: getCurrentDateTime(),
           tableId: '1',
-          groupId: '1'
+          groupId: '1',
+          isAdmin: true
         });
         
         // Call success callback if provided
