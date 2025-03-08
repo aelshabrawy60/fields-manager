@@ -102,7 +102,7 @@ export async function POST(request) {
    
 
 
-    const slots = await getSlots(date, slotsData.data, staticSlotsData.data)
+    const slots = await getSlots(date, slotsData.data, staticSlotsData.data, fieldId)
 
     const avslots = findAvailableSlots(slots, fromTimestamp, toTimestamp)
 
@@ -110,7 +110,7 @@ export async function POST(request) {
     
 }
 
-async function getSlots(day, slots, staticSlots) {
+async function getSlots(day, slots, staticSlots, fieldId) {
     let {working_from, working_to} = await fetchWorkingHours_(fieldId)
 
     const slots_ = mergeStaticAndDynamicSlotsForWorkingDayCustom(day, slots, staticSlots, working_from, working_to)
@@ -120,6 +120,11 @@ async function getSlots(day, slots, staticSlots) {
 
 async function fetchWorkingHours(fieldId, date){
     const {data, error} = await supabase.from('Fields').select("working_from, working_to").eq('id', fieldId)
+
+    if(error){
+       console.log(error)
+       return null 
+    }
     const from = data[0].working_from
     const to = data[0].working_to
 
