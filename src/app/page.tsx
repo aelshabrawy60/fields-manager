@@ -3,7 +3,6 @@ import { useState, useEffect } from 'react';
 import AppointmentModal from '@/components/add_slot/AddSlot';
 import ClosedSlotsTable from '@/components/Tabel/Table';
 import { supabase } from '@/lib/supabase';
-import { error } from 'console';
 
 interface fieldsData{
   id: string,
@@ -15,9 +14,9 @@ interface fieldsData{
 
 const FieldSchedule = () => {
   const [selectedDate, setSelectedDate] = useState<Date>(new Date());
-  const [fieldId, setFieldId] = useState<string>("1");
+  const [fieldId, setFieldId] = useState<string>("");
   const [fieldMinUnit, setFieldMinUit] = useState<number>()
-  const [fieldWorkingHours, setFieldWorkingHours] = useState<number[]>()
+  const [fieldWorkingHours, setFieldWorkingHours] = useState<number[]>([0,0])
   const [fieldsData, setFieldsData] = useState<fieldsData[]>([])
   const [isLoading, setIsLoading] = useState<boolean>(false);
   
@@ -37,8 +36,13 @@ const FieldSchedule = () => {
         min_unit: field.min_unit
       }))
 
-      console.log(mappedData)
+      console.log("mapped data",mappedData)
       setFieldsData(mappedData)
+      
+      // Set the initial fieldId to the first field's id if available
+      if (mappedData.length > 0 && !fieldId) {
+        setFieldId(mappedData[0].id);
+      }
     } catch (err) {
       console.error('Error fetching fields data:', err)
       setFieldsData([])
@@ -51,9 +55,18 @@ const FieldSchedule = () => {
   }, [])
 
   useEffect(() => {
-    console.log("hi")
-    console.log("fieldsData", fieldsData)
-  }, [fieldsData])
+    const selectedField = fieldsData.find(field => field.id == fieldId);
+
+    if (selectedField) {
+      setFieldMinUit(selectedField.min_unit);
+      setFieldWorkingHours([
+        extractHour(selectedField.workingFrom),
+        extractHour(selectedField.workingTo)
+      ]);
+    }
+
+  }, [fieldsData, fieldId])
+  
   // Loading simulation when changing filters
   useEffect(() => {
     setIsLoading(true);
@@ -107,23 +120,20 @@ const FieldSchedule = () => {
           </div>
 
           <div className='w-full'>
-            <AppointmentModal minUnit={fieldsData.find(field => field.id == fieldId)?.min_unit}/>
+            <AppointmentModal minUnit={fieldMinUnit}/>
           </div>
         </div>
       </div>
 
       {/* Table Section */}
-       
-        
       <div className={`transition-opacity duration-300 ${isLoading ? 'opacity-50' : 'opacity-100'}`}>
-        <ClosedSlotsTable fieldId={fieldId} selectedDate={selectedDate} minUnit={fieldsData.find(field => field.id == fieldId)?.min_unit} workingFrom={extractHour(fieldsData.find(field => field.id == fieldId)?.workingFrom)} workingTo={extractHour(fieldsData.find(field => field.id == fieldId)?.workingTo)} />
+        <ClosedSlotsTable fieldId={fieldId} selectedDate={selectedDate} minUnit={fieldMinUnit} workingFrom={fieldWorkingHours[0]} workingTo={fieldWorkingHours[1]} />
       </div>
     </div>
   );
 };
 
 export default FieldSchedule;
-
 
 function extractHour(timeString: string | undefined) {
   // Split the time string at the colon and take the first part

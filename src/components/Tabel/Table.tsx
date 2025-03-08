@@ -149,7 +149,7 @@ const ClosedSlotsTable: React.FC<ClosedSlotsTableProps> = ({ fieldId, selectedDa
 
   useEffect(() => {
     refreshClosedSlots();
-  }, [fieldId, selectedDate]);
+  }, [fieldId, selectedDate, workingFrom, minUnit]);
 
   if (loading) {
     return (
