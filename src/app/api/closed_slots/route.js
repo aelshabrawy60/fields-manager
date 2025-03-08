@@ -60,13 +60,8 @@ export async function POST(request) {
 
     let {fromTimestamp, toTimestamp} = await fetchWorkingHours(fieldId, date)
 
-
-    console.log(fromTimestamp)
-
-    console.log("from", fromTimestamp)
-    console.log("to", toTimestamp)
-
-
+    console.log("fromTimeStamp",fromTimestamp)
+    console.log("toTimeStamp", toTimestamp)
     // Fetch all required data in parallel
     const [slotsData, staticSlotsData] = await timeOperation(
         'Parallel Database Queries',
@@ -88,14 +83,16 @@ export async function POST(request) {
         }, { status: 500 })
     }
 
-    const slots = getSlots(date, slotsData.data, staticSlotsData.data)
+    const slots = await getSlots(date, slotsData.data, staticSlotsData.data, fieldId)
 
     return NextResponse.json({ message: slots}, {status: 200})
     
 }
 
-function getSlots(day, slots, staticSlots) {
-    const slots_ = mergeStaticAndDynamicSlotsForWorkingDayCustom(day, slots, staticSlots, "12:00", "04:00")
+async function getSlots(day, slots, staticSlots, fieldId) {
+    let {working_from, working_to} = await fetchWorkingHours_(fieldId)
+
+    const slots_ = mergeStaticAndDynamicSlotsForWorkingDayCustom(day, slots, staticSlots, working_from, working_to)
     console.log(slots_)
     return slots_
 }
@@ -107,4 +104,17 @@ async function fetchWorkingHours(fieldId, date){
 
     const {fromTimestamp, toTimestamp} = convertInputsToSupabaseDate(date, from,to)
     return {fromTimestamp, toTimestamp}
+}
+
+async function fetchWorkingHours_(fieldId) {
+    const {data, error} = await supabase.from('Fields').select("working_from, working_to").eq('id', fieldId)
+
+    if(error){
+        console.log(error)
+    }
+    const working_from = data[0].working_from
+    const working_to = data[0].working_to
+
+    console.log(working_from, working_to)
+    return {working_from, working_to}
 }

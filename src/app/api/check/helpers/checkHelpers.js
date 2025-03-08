@@ -22,7 +22,7 @@ export function convertInputsToSupabaseDate(day, from, to) {
     const formattedFromDate = `${yearPart}-${monthPart}-${dayPart}`
     let formattedToDate = `${yearPart}-${monthPart}-${dayPart}`
 
-    if(convertTimeToMinutes(from) > convertTimeToMinutes(to)) {
+    if(convertTimeToMinutes(from) >= convertTimeToMinutes(to)) {
         const dateObject = new Date(formattedToDate)
         dateObject.setDate(dateObject.getDate() + 1)
         formattedToDate = dateObject.toISOString().slice(0, 10)
@@ -145,6 +145,8 @@ export function mergeStaticAndDynamicSlotsForWorkingDayCustom(
     dayStart, // e.g. "12:00"
     dayEnd    // e.g. "04:00"
   ) {
+
+
     // Start with dynamic slots and add type field
     const slots = dynamicSlots.map(slot => ({
       ...slot,
