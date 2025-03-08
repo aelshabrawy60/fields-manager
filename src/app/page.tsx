@@ -126,9 +126,15 @@ const FieldSchedule = () => {
       </div>
 
       {/* Table Section */}
-      <div className={`transition-opacity duration-300 ${isLoading ? 'opacity-50' : 'opacity-100'}`}>
-        <ClosedSlotsTable fieldId={fieldId} selectedDate={selectedDate} minUnit={fieldMinUnit} workingFrom={fieldWorkingHours[0]} workingTo={fieldWorkingHours[1]} />
-      </div>
+      {
+        !isLoading ? 
+        <div className={`transition-opacity duration-300 ${isLoading ? 'opacity-50' : 'opacity-100'}`}>
+          <ClosedSlotsTable fieldId={fieldId} selectedDate={selectedDate} minUnit={fieldMinUnit} workingFrom={fieldWorkingHours[0]} workingTo={fieldWorkingHours[1]} />
+        </div>
+        :
+        <div></div>
+      }
+     
     </div>
   );
 };
