@@ -7,7 +7,7 @@ import Field from '@/components/Field';
 import FieldSettings from '@/components/FieldSettings';
 import { 
   ArrowRight, AlertCircle, Edit, Trash2, 
-  Share2, Info, Settings, BookOpen, Clipboard
+  Share2, Info, Settings, BookOpen, Clipboard, Check, X
 } from 'react-feather';
 import { motion, AnimatePresence } from 'framer-motion';
 
@@ -36,6 +36,14 @@ export default function FieldDetailPage() {
   const [error, setError] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState<string>('details');
   const [showDeleteConfirm, setShowDeleteConfirm] = useState<boolean>(false);
+  const [deleteError, setDeleteError] = useState<string | null>(null);
+  
+  // New state for editing
+  const [isEditing, setIsEditing] = useState<boolean>(false);
+  const [editedName, setEditedName] = useState<string>('');
+  const [editedDescription, setEditedDescription] = useState<string>('');
+  const [isSaving, setIsSaving] = useState<boolean>(false);
+  const [isDeleting, setIsDeleting] = useState<boolean>(false);
 
   const tabs: TabData[] = [
     { id: 'details', label: 'التفاصيل', icon: <Info size={18} /> },
@@ -47,6 +55,14 @@ export default function FieldDetailPage() {
       fetchFieldData();
     }
   }, [id]);
+  
+  // Initialize edited values when field data loads
+  useEffect(() => {
+    if (field) {
+      setEditedName(field.name);
+      setEditedDescription(field.description || '');
+    }
+  }, [field]);
 
   const fetchFieldData = async () => {
     try {
@@ -66,24 +82,87 @@ export default function FieldDetailPage() {
     }
   };
 
+  const deleteField = async () =>{
+    try {
+      setIsDeleting(true);
+      setDeleteError(null);
+      
+      const { data, error } = await supabase
+        .from('Fields')
+        .delete()
+        .eq('id', id);
+
+      if (error) {
+        // Check for foreign key constraint violation
+        if (error.code === '23503') {
+          setDeleteError('الملعب لا يمكن حذفه بسبب وجود حجوزات به');
+          return;
+        }
+        throw error;
+      }
+      
+      // If successful, redirect to fields list
+      router.push('/fields');
+    } catch (err: any) {
+      setDeleteError(err.message || 'حدث خطأ أثناء حذف الملعب');
+    } finally {
+      setIsDeleting(false);
+    }
+  }
+
   const handleBackClick = () => {
     router.push('/fields');
   };
 
   const handleDelete = () => {
     setShowDeleteConfirm(true);
+    setDeleteError(null);
   };
 
   const confirmDelete = async () => {
+    await deleteField();
+  };
+  
+  // Toggle editing mode
+  const toggleEditing = () => {
+    if (isEditing && field) {
+      // Reset to original values when canceling
+      setEditedName(field.name);
+      setEditedDescription(field.description || '');
+    }
+    setIsEditing(!isEditing);
+  };
+  
+  // Save edited field data
+  const saveEditedField = async () => {
+    if (!field) return;
+    
     try {
-      // Here you would actually delete the field
-      setLoading(true);
-      // Simulating an API call
-      await new Promise(resolve => setTimeout(resolve, 1000));
-      router.push('/fields');
+      setIsSaving(true);
+      
+      const { data, error } = await supabase
+        .from('Fields')
+        .update({
+          name: editedName,
+          description: editedDescription
+        })
+        .eq('id', id)
+        .select();
+
+      if (error) throw error;
+      
+      // Update local field state with new values
+      setField({
+        ...field,
+        name: editedName,
+        description: editedDescription
+      });
+      
+      setIsEditing(false);
     } catch (err: any) {
-      setError(err.message || 'حدث خطأ أثناء حذف الملعب');
-      setLoading(false);
+      setError(err.message || 'حدث خطأ أثناء حفظ التغييرات');
+    } finally {
+      setIsSaving(false);
     }
   };
 
@@ -157,7 +236,7 @@ export default function FieldDetailPage() {
   if (!field) return <NotFoundState />;
 
   return (
-    <div className="bg-gray-50 min-h-screen pb-12" dir="rtl">
+    <div className="bg-gray-50 min-h-screen " dir="rtl">
       {/* Breadcrumb navigation */}
       <div className="bg-white border-b">
         <div className="container mx-auto px-4 py-3">
@@ -185,30 +264,64 @@ export default function FieldDetailPage() {
         <div className="bg-white rounded-xl shadow-md border border-gray-200 p-6 mb-8">
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div>
-              <h1 className="text-2xl md:text-3xl font-bold mb-2">{field.name}</h1>
+              {isEditing ? (
+                <input
+                  type="text"
+                  value={editedName}
+                  onChange={(e) => setEditedName(e.target.value)}
+                  className="text-2xl md:text-3xl font-bold mb-2 border-b-2 border-blue-400 focus:outline-none focus:border-blue-600 w-full"
+                  autoFocus
+                />
+              ) : (
+                <h1 className="text-2xl md:text-3xl font-bold mb-2">{field.name}</h1>
+              )}
               <div className="inline-block bg-blue-100 text-blue-800 px-3 py-1 rounded-full text-sm font-medium">
-                {field.type}
+                {field.type == "separate" ? "منفصل" : "مجموعة"}
               </div>
             </div>
             
             <div className="flex gap-2">
-              <button className="p-2 text-gray-500 hover:text-blue-600 hover:bg-blue-50 rounded-full transition-colors" title="مشاركة">
-                <Share2 size={20} />
-              </button>
-              <button 
-                onClick={() => setActiveTab('settings')}
-                className="p-2 text-gray-500 hover:text-blue-600 hover:bg-blue-50 rounded-full transition-colors" 
-                title="تعديل"
-              >
-                <Edit size={20} />
-              </button>
-              <button 
-                onClick={handleDelete}
-                className="p-2 text-gray-500 hover:text-red-600 hover:bg-red-50 rounded-full transition-colors" 
-                title="حذف"
-              >
-                <Trash2 size={20} />
-              </button>
+              {isEditing ? (
+                <>
+                  <button 
+                    onClick={saveEditedField}
+                    disabled={isSaving}
+                    className="p-2 text-green-600 hover:bg-green-50 rounded-full transition-colors" 
+                    title="حفظ"
+                  >
+                    {isSaving ? (
+                      <div className="w-5 h-5 border-2 border-t-transparent border-green-600 rounded-full animate-spin"></div>
+                    ) : (
+                      <Check size={20} />
+                    )}
+                  </button>
+                  <button 
+                    onClick={toggleEditing}
+                    disabled={isSaving}
+                    className="p-2 text-red-500 hover:bg-red-50 rounded-full transition-colors" 
+                    title="إلغاء"
+                  >
+                    <X size={20} />
+                  </button>
+                </>
+              ) : (
+                <>
+                  <button 
+                    onClick={toggleEditing}
+                    className="p-2 text-gray-500 hover:text-blue-600 hover:bg-blue-50 rounded-full transition-colors" 
+                    title="تعديل"
+                  >
+                    <Edit size={20} />
+                  </button>
+                  <button 
+                    onClick={handleDelete}
+                    className="p-2 text-gray-500 hover:text-red-600 hover:bg-red-50 rounded-full transition-colors" 
+                    title="حذف"
+                  >
+                    <Trash2 size={20} />
+                  </button>
+                </>
+              )}
             </div>
           </div>
         </div>
@@ -254,9 +367,18 @@ export default function FieldDetailPage() {
                     
                     <div className="mb-6">
                       <label className="block text-sm font-medium text-gray-600 mb-1">الوصف</label>
-                      <p className="bg-gray-50 p-3 rounded-lg border border-gray-200 text-gray-700">
-                        {field.description || 'لا يوجد وصف متاح.'}
-                      </p>
+                      {isEditing ? (
+                        <textarea
+                          value={editedDescription}
+                          onChange={(e) => setEditedDescription(e.target.value)}
+                          className="w-full bg-white p-3 rounded-lg border border-gray-300 focus:border-blue-500 focus:ring-1 focus:ring-blue-500 focus:outline-none transition-colors text-gray-700 min-h-[100px]"
+                          placeholder="أدخل وصف الملعب هنا..."
+                        />
+                      ) : (
+                        <p className="bg-gray-50 p-3 rounded-lg border border-gray-200 text-gray-700">
+                          {field.description || 'لا يوجد وصف متاح.'}
+                        </p>
+                      )}
                     </div>
                     
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -275,7 +397,7 @@ export default function FieldDetailPage() {
                       <div>
                         <label className="block text-sm font-medium text-gray-600 mb-1">النوع</label>
                         <p className="bg-gray-50 p-3 rounded-lg border border-gray-200 text-gray-700">
-                          {field.type}
+                          {field.type == "separate" ? "منفصل" : "مجموعة"}
                         </p>
                       </div>
                       <div>
@@ -290,53 +412,10 @@ export default function FieldDetailPage() {
                       <Field 
                         id={field.id}
                         name={field.name}
-                        type={field.type}
+                        type={field.type == "separate" ? "منفصل" : "مجموعة"}
                         description={field.description}
                         group_id={field.group_id}
                       />
-                    </div>
-                  </div>
-
-                  <div className="bg-white rounded-lg shadow-md p-6 border border-gray-200">
-                    <div className="flex items-center gap-2 mb-4">
-                      <Clipboard size={20} className="text-blue-600" />
-                      <h2 className="text-xl font-bold">إجراءات سريعة</h2>
-                    </div>
-                    
-                    <div className="space-y-4">
-                      <button className="w-full bg-blue-600 hover:bg-blue-700 text-white py-3 rounded-lg font-medium transition-colors shadow-sm">
-                        حجز الملعب
-                      </button>
-                      
-                      <button 
-                        onClick={() => setActiveTab('settings')}
-                        className="w-full border border-gray-300 hover:bg-gray-50 text-gray-700 py-3 rounded-lg font-medium transition-colors"
-                      >
-                        تعديل معلومات الملعب
-                      </button>
-                      
-                      <button className="w-full border border-gray-300 hover:bg-gray-50 text-gray-700 py-3 rounded-lg font-medium transition-colors">
-                        عرض الحجوزات
-                      </button>
-                      
-                      <button 
-                        onClick={handleDelete}
-                        className="w-full border border-red-300 hover:bg-red-50 text-red-600 py-3 rounded-lg font-medium transition-colors"
-                      >
-                        حذف الملعب
-                      </button>
-                    </div>
-                    
-                    <div className="mt-6 p-4 bg-blue-50 border border-blue-100 rounded-lg">
-                      <div className="flex items-start gap-3">
-                        <Info size={20} className="text-blue-600 mt-0.5" />
-                        <div>
-                          <h4 className="font-semibold text-blue-800">معلومات إضافية</h4>
-                          <p className="text-blue-700 text-sm mt-1">
-                            يمكنك تعديل جميع بيانات الملعب من تبويب الإعدادات. للإطلاع على مزيد من التفاصيل الرجاء مراجعة مدير النظام.
-                          </p>
-                        </div>
-                      </div>
                     </div>
                   </div>
                 </div>
@@ -359,45 +438,39 @@ export default function FieldDetailPage() {
       
       {/* Delete confirmation modal */}
       {showDeleteConfirm && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
-          <motion.div 
-            initial={{ opacity: 0, scale: 0.9 }}
-            animate={{ opacity: 1, scale: 1 }}
-            className="bg-white rounded-xl shadow-lg max-w-md w-full p-6"
-          >
-            <div className="flex justify-center mb-4">
-              <div className="bg-red-100 p-3 rounded-full">
-                <AlertCircle size={32} className="text-red-600" />
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-5 bg-black bg-opacity-50">
+          <div className="bg-white rounded-lg shadow-xl p-6 max-w-md w-full" dir="rtl">
+            <h3 className="text-xl font-bold mb-4">تأكيد الحذف</h3>
+            {deleteError ? (
+              <div className="bg-red-50 border border-red-200 text-red-700 p-4 rounded-lg mb-6 flex items-start">
+                <AlertCircle size={20} className="mt-0.5 ml-2 flex-shrink-0" />
+                <p>{deleteError}</p>
               </div>
-            </div>
-            <h3 className="text-xl font-bold text-center mb-2">تأكيد الحذف</h3>
-            <p className="text-gray-600 text-center mb-6">
-              هل أنت متأكد من رغبتك في حذف الملعب "{field.name}"؟ هذا الإجراء لا يمكن التراجع عنه.
-            </p>
-            <div className="flex gap-4">
-              <button 
+            ) : (
+              <p className="text-gray-600 mb-6">هل أنت متأكد من رغبتك في حذف هذا الملعب؟ لا يمكن التراجع عن هذا الإجراء.</p>
+            )}
+            <div className="flex justify-end gap-3">
+              <button
                 onClick={() => setShowDeleteConfirm(false)}
-                className="flex-1 border border-gray-300 hover:bg-gray-50 text-gray-700 py-2 rounded-lg font-medium transition-colors"
+                className="px-4 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50 transition-colors"
               >
-                إلغاء
+                {deleteError ? 'إغلاق' : 'إلغاء'}
               </button>
-              <button 
-                onClick={confirmDelete}
-                className="flex-1 bg-red-600 hover:bg-red-700 text-white py-2 rounded-lg font-medium transition-colors"
-              >
-                {loading ? 
-                  <span className="flex items-center justify-center">
-                    <svg className="animate-spin -ml-1 mr-2 h-4 w-4 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
-                      <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
-                      <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-                    </svg>
-                    جاري الحذف...
-                  </span> : 
-                  'حذف'
-                }
-              </button>
+              {!deleteError && (
+                <button
+                  onClick={confirmDelete}
+                  disabled={isDeleting}
+                  className="px-4 py-2 bg-red-600 rounded-lg text-white hover:bg-red-700 transition-colors flex items-center justify-center min-w-[64px]"
+                >
+                  {isDeleting ? (
+                    <div className="w-5 h-5 border-2 border-t-transparent border-white rounded-full animate-spin"></div>
+                  ) : (
+                    'حذف'
+                  )}
+                </button>
+              )}
             </div>
-          </motion.div>
+          </div>
         </div>
       )}
     </div>

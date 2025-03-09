@@ -26,7 +26,7 @@ const FieldSchedule = () => {
   async function fetchFieldsData(groupId: number = 1){
     try {
       setIsLoadingFields(true)
-      const {data, error} = await supabase.from("Fields").select("id, name, working_from, working_to, min_unit").eq("group_id" , groupId)
+      const {data, error} = await supabase.from("Fields").select("id, name, working_from, working_to, min_unit").eq("group_id" , groupId).eq("type", "separate")
       
       if (error) {
         throw error;

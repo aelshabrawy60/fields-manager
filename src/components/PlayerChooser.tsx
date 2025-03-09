@@ -91,18 +91,6 @@ const PlayerChooser: React.FC<PlayerChooserProps> = ({ groupId = "1", onChange }
     useEffect(() => {
         if (choosedPlayer || !playersData.length) return;
         
-        // Check for exact name match
-        if (typedPlayerName) {
-            const nameMatch = playersData.find(player => 
-                player.name.toLowerCase() === typedPlayerName.toLowerCase()
-            );
-            
-            if (nameMatch) {
-                selectPlayer(nameMatch);
-                return;
-            }
-        }
-        
         // Check for phone match
         if (typedPlayerPhone) {
             const fullPhone = getFullPhoneNumber();
@@ -290,7 +278,7 @@ const PlayerChooser: React.FC<PlayerChooserProps> = ({ groupId = "1", onChange }
                     
                     {/* Name field suggestions - only show if no player is selected */}
                     {showSuggestions && !choosedPlayer && activeField === "name" && filteredPlayers.length > 0 && (
-                        <div className="absolute z-50 w-[250px] mt-1 bg-white border border-gray-200 rounded-lg shadow-lg max-h-64 overflow-y-auto">
+                        <div className="absolute z-50 w-[300px] mt-1 bg-white border border-gray-200 rounded-lg shadow-lg max-h-64 overflow-y-auto">
                             {filteredPlayers.map(player => (
                                 <div 
                                     key={player.id}
@@ -338,7 +326,7 @@ const PlayerChooser: React.FC<PlayerChooserProps> = ({ groupId = "1", onChange }
                         
                         {/* Phone field suggestions - only show if no player is selected */}
                         {showSuggestions && !choosedPlayer && activeField === "phone" && filteredPlayers.length > 0 && (
-                            <div className="absolute z-50 left-0 w-[250px] mt-1 bg-white border border-gray-200 rounded-lg shadow-lg max-h-64 overflow-y-auto">
+                            <div className="absolute z-50 left-0 w-[300px] mt-1 bg-white border border-gray-200 rounded-lg shadow-lg max-h-64 overflow-y-auto">
                                 {filteredPlayers.map(player => (
                                     <div 
                                         key={player.id}

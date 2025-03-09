@@ -61,7 +61,7 @@ export const generateTimeSlotsNew = (
 
           //slots.push(...generateSlots(`${fromHours}:${fromMinutes}`, `${toHours}:${toMinutes}`))
           slots.push({
-            time24: `${fromHours}:${fromMinutes}`,
+            time24: `${String(fromHours).padStart(2, '0')}:${String(fromMinutes).padStart(2, '0')}`,
             time12: convertTo12HourFormat(fromHours, fromMinutes)
           });
 
@@ -192,7 +192,7 @@ function timeToDecimal(timeString: string) {
   return parseInt(hours, 10) + parseInt(minutes, 10) / 60;
 }
 
-function decimalToTime(decimal: number) {
+export function decimalToTime(decimal: number) {
   let hours = Math.floor(decimal); // Get the whole number part as hours
   let minutes = Math.round((decimal - hours) * 60); // Convert the decimal part to minutes
   return `${hours}:${minutes.toString().padStart(2, '0')}`; // Ensure two-digit minutes

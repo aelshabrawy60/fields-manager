@@ -6,6 +6,7 @@ import { convertTo12HourFormat, generateTimeSlots, formatDateForApi, formatCurre
 
 // Import the AppointmentModal component
 import AppointmentModal from '../add_slot/AddSlot'; // Adjust the path as needed
+import ClosedSlotCard from '../ClosedSlotCard';
 
 interface ClosedSlot {
   from: string;
@@ -13,6 +14,7 @@ interface ClosedSlot {
   id: number;
   name: string;
   type: boolean;
+  phone: string
 }
 
 interface ApiResponse {
@@ -49,16 +51,19 @@ const ClosedSlotsTable: React.FC<ClosedSlotsTableProps> = ({ fieldId, selectedDa
   const [isModalOpen, setIsModalOpen] = useState<boolean>(false);
   const [selectedSlot, setSelectedSlot] = useState<SelectedSlotInfo | null>(null);
 
+  const [isDeletingSlot, setIsDeletingSlot] = useState<boolean>(false)
   // State for deletion modal
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState<boolean>(false);
   const [slotToDelete, setSlotToDelete] = useState<ClosedSlot | null>(null);
 
+  // State for ClosedSlotModal
+  const [isClosedSlotModalOpen, setIsClosedSlotModalOpen] = useState<boolean>(false)
 
   // Handle click on a time slot
   const handleSlotClick = (timeSlot: string, index: number, isNextDay: boolean, closedSlot?: ClosedSlot) => {
     if (closedSlot) {
       setSlotToDelete(closedSlot);
-      setIsDeleteModalOpen(true);
+      setIsClosedSlotModalOpen(true)
       return;
     }
 
@@ -78,10 +83,12 @@ const ClosedSlotsTable: React.FC<ClosedSlotsTableProps> = ({ fieldId, selectedDa
     let nextTimeSlot = "";
     if (index + 1 < timeSlots.length) {
       nextTimeSlot = timeSlots[index + 1].time24;
+      console.log("nextTimeSlot", nextTimeSlot)
     }
 
     if (nextTimeSlot.length < 5) {
       nextTimeSlot = "0" + nextTimeSlot;
+      console.log(nextTimeSlot)
     }
     setSelectedSlot({
       date: formattedDate,
@@ -117,6 +124,7 @@ const ClosedSlotsTable: React.FC<ClosedSlotsTableProps> = ({ fieldId, selectedDa
   const handleDeleteSlot = async () => {
     if (!slotToDelete) return;
 
+    setIsDeletingSlot(true)
     if(slotToDelete.type == false){
       // cancel dynamic slot
       try {
@@ -144,12 +152,19 @@ const ClosedSlotsTable: React.FC<ClosedSlotsTableProps> = ({ fieldId, selectedDa
         alert('فشل حذف الحجز. يرجى المحاولة مرة أخرى.');
       }
     }
+    setIsDeletingSlot(false)
+    setIsClosedSlotModalOpen(false)
     
   };
 
+  function handleCloseClosedSlotModal(){
+    setIsClosedSlotModalOpen(false)
+  }
   useEffect(() => {
     refreshClosedSlots();
   }, [fieldId, selectedDate, workingFrom, minUnit]);
+
+
 
   if (loading) {
     return (
@@ -211,13 +226,19 @@ const ClosedSlotsTable: React.FC<ClosedSlotsTableProps> = ({ fieldId, selectedDa
                   const closedSlot = isSlotClosed(slot.time24, closedSlots, selectedDate);
                   const [hourStr] = slot.time24.split(':');
                   const hour = parseInt(hourStr);
-                  const isNextDay = hour >= 0 && hour < workingTo;
+                  let isNextDay = hour >= 0 && hour < workingTo;
+
+
+                  // start and end in the same day
+                  if (workingTo > workingFrom){
+                    isNextDay = false
+                  }
 
                   return (
                     <tr 
                       key={index}
                       className={`
-                        hover:bg-gray-50 transition-colors 
+                        ${!closedSlot ? 'hover:bg-gray-50' : 'hover:bg-red-100'} transition-colors 
                         ${closedSlot ? 'bg-red-50' : ''} 
                         ${slot.isHalfHour ? 'bg-gray-50' : ''}
                         cursor-pointer
@@ -271,30 +292,9 @@ const ClosedSlotsTable: React.FC<ClosedSlotsTableProps> = ({ fieldId, selectedDa
         />
       )}
 
-      {/* Delete Confirmation Modal for closed slots */}
-      {isDeleteModalOpen && slotToDelete && (
-        <div className="fixed inset-0 flex items-center justify-center z-50">
-          <div className="fixed inset-0 bg-black opacity-50" onClick={() => setIsDeleteModalOpen(false)}></div>
-          <div className="bg-white rounded-lg p-6 z-10 max-w-sm mx-auto">
-            <h3 className="text-lg font-bold mb-4">تأكيد الحذف</h3>
-            <p className="mb-4">هل أنت متأكد أنك تريد حذف هذا الحجز؟</p>
-            <div className="flex justify-end">
-              <button
-                onClick={() => setIsDeleteModalOpen(false)}
-                className="mr-2 px-4 py-2 bg-gray-300 rounded"
-              >
-                إلغاء
-              </button>
-              <button
-                onClick={handleDeleteSlot}
-                className="px-4 py-2 bg-red-500 text-white rounded"
-              >
-                حذف
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+      {isClosedSlotModalOpen &&(
+        <ClosedSlotCard name={slotToDelete?.name || ""} from={slotToDelete?.from || ""} to={slotToDelete?.to || ""} phone={slotToDelete?.phone || ""} onDelete={handleDeleteSlot} onClose={handleCloseClosedSlotModal} isDeletingSlot={isDeletingSlot}/>
+      )}      
     </div>
   );
 };
