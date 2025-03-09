@@ -2,6 +2,10 @@ import React from 'react';
 import { format } from 'date-fns';
 import { ar } from 'date-fns/locale';
 
+interface FieldName{
+  id: number,
+  name: string
+}
 interface RecordProps {
   action: 'add' | 'edit' | 'cancel';
   slot_id: number;
@@ -12,6 +16,7 @@ interface RecordProps {
   to: string;
   group_id: number;
   field_id: number;
+  fieldsNames: FieldName[] | undefined
 }
 
 const Record: React.FC<RecordProps> = ({
@@ -21,6 +26,8 @@ const Record: React.FC<RecordProps> = ({
   to,
   phone,
   created_at,
+  field_id,
+  fieldsNames,
 }) => {
   // Format date to Arabic format with AM/PM
   const formatDateToArabic = (dateString: string) => {
@@ -78,20 +85,29 @@ const Record: React.FC<RecordProps> = ({
   const { icon, color, text } = getActionDetails();
 
   return (
-    <div className={`rounded-lg p-4 shadow-sm mb-3 rtl ${color}`}>
-      <div className="flex items-center justify-between">
-        <div className="flex items-center space-x-2 space-x-reverse">
-          <span className="text-xl">{icon}</span>
+    <div>
+      <div className='text-center p-2 px-3 bg-gray-100 rounded-t-lg flex justify-between items-center'>
           <div>
-            <p className="font-bold text-right">{text}</p>
-            <p className="text-sm opacity-75 text-right">هاتف: {phone}</p>
-            <p className="text-sm opacity-75 text-right">
-              من {formatDateToArabic(from)} إلى {formatDateToArabic(to)}
-            </p>
+            {fieldsNames?.find(field => field.id == field_id)?.name}
           </div>
-        </div>
-        <div className="text-xs opacity-50 text-right">
-          {formatDateToArabic(created_at)}
+          <div className="text-xs opacity-50 text-right">
+            {formatDateToArabic(created_at)}
+          </div>
+      </div>
+      <div className={`rounded-b-lg p-4 shadow-sm mb-3 rtl ${color}`}>
+        
+        <div className="flex items-center justify-between">
+          <div className="flex items-center space-x-2 space-x-reverse">
+            <span className="text-xl">{icon}</span>
+            <div>
+              <p className="font-bold text-right">{text}</p>
+              <p className="text-sm opacity-75 text-right">هاتف: {phone}</p>
+              <p className="text-sm opacity-75 text-right">
+                من {formatDateToArabic(from)} إلى {formatDateToArabic(to)}
+              </p>
+            </div>
+          </div>
+          
         </div>
       </div>
     </div>

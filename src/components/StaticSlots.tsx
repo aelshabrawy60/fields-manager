@@ -6,6 +6,7 @@ import StaticSlot from './StaticSlot/StaticSlot';
 import AddStaticSlot from './StaticSlot/AddStaticSlot';
 import { supabase } from '@/lib/supabase';
 import { Toaster, toast } from 'react-hot-toast';
+import AddNewStaticSlot from './StaticSlot/AddNewStaticSlot';
 
 interface StaticSlotData {
   id: number;
@@ -340,16 +341,22 @@ const StaticSlots: React.FC = () => {
         </AnimatePresence>
       )}
 
-      <AddStaticSlot
-        fieldId={fieldId || -1}
-        isOpen={isAddModalOpen}
-        onClose={() => setIsAddModalOpen(false)}
-        onSuccess={() => {
-          fetchStaticSlots();
-          setIsAddModalOpen(false);
-          toast.success('تم إضافة الحجز بنجاح');
-        }}
-      />
+      {fieldId ?
+        <AddNewStaticSlot
+          minUnit={fieldsData.find( field => field.id == fieldId)?.min_unit}
+          fieldId={fieldId || -1}
+          isOpen={isAddModalOpen}
+          onClose={() => setIsAddModalOpen(false)}
+          onSuccess={() => {
+            fetchStaticSlots();
+            setIsAddModalOpen(false);
+            toast.success('تم إضافة الحجز بنجاح');
+          }}
+        />
+      :
+        <></>
+      }
+      
     </div>
   );
 };

@@ -90,7 +90,6 @@ const FieldSchedule = () => {
   return (
     <div className="container mx-auto p-4 font-arabic" dir="rtl">
       {/* Filters Section */}
-      <ParentComponent/>
       <div className="bg-white p-6 rounded-xl shadow-md border border-gray-100 mb-6 transition-all hover:shadow-lg">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           <div className="space-y-2">

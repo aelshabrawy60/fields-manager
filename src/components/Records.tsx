@@ -2,6 +2,8 @@
 
 import React, { useState, useEffect } from 'react';
 import Record from './Record';
+import { supabase } from '@/lib/supabase';
+import { da } from 'date-fns/locale';
 
 interface RecordsProps {
   groupId: number;
@@ -20,10 +22,16 @@ interface RecordData {
   field_id: number;
 }
 
+interface FieldName{
+  id: number,
+  name: string
+}
+
 const Records: React.FC<RecordsProps> = ({ groupId }) => {
   const [records, setRecords] = useState<RecordData[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
+  const [fieldsNames, setFieldsNames] = useState<FieldName[]>()
 
   useEffect(() => {
     const fetchRecords = async () => {
@@ -44,7 +52,11 @@ const Records: React.FC<RecordsProps> = ({ groupId }) => {
         }
 
         const data = await response.json();
-        setRecords(data.records || []);
+        // Sort records by created_at in descending order (newest first)
+        const sortedRecords = [...(data.records || [])].sort((a, b) => 
+          new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
+        );
+        setRecords(sortedRecords);
       } catch (err) {
         setError(err instanceof Error ? err.message : 'حدث خطأ غير معروف');
         console.error('Error fetching records:', err);
@@ -54,9 +66,20 @@ const Records: React.FC<RecordsProps> = ({ groupId }) => {
     };
 
     if (groupId) {
-      fetchRecords();
+      fetchRecords()
+      fetchFieldsNames();
     }
   }, [groupId]);
+
+  async function fetchFieldsNames(){
+    const {data, error} = await supabase.from("Fields").select("id, name").eq("group_id", groupId)
+
+    if(error){
+      console.log(error)
+      return
+    }
+    setFieldsNames(data) 
+  }
 
   if (loading) {
     return (
@@ -101,6 +124,7 @@ const Records: React.FC<RecordsProps> = ({ groupId }) => {
           to={record.to}
           group_id={record.group_id}
           field_id={record.field_id}
+          fieldsNames={fieldsNames}
         />
       ))}
     </div>

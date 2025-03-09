@@ -3,7 +3,7 @@ import axios from 'axios';
 import PhoneInput from 'react-phone-number-input';
 import 'react-phone-number-input/style.css';
 import { isPossiblePhoneNumber, isValidPhoneNumber } from 'libphonenumber-js';
-
+import PlayerChooser from '../PlayerChooser';
 // Interface for the appointment data
 interface AppointmentData {
   name: string;
@@ -14,7 +14,15 @@ interface AppointmentData {
   currentDate: string;
   tableId: string;
   groupId: string;
-  isAdmin: boolean
+  isAdmin: boolean;
+  playerId?: string; // Add playerId field for selected players
+}
+
+// Interface for Player from PlayerChooser
+interface Player {
+  name: string;
+  id: string;
+  phone: string;
 }
 
 // Interface for initial data that can be passed to pre-fill the form
@@ -45,6 +53,7 @@ const AppointmentModal: React.FC<AppointmentModalProps> = ({
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [phoneError, setPhoneError] = useState<string | null>(null);
+  const [registrationStatus, setRegistrationStatus] = useState<string | null>(null);
   
   // Format current date as YYYY-MM-DD HH:MM:SS
   const getCurrentDateTime = () => {
@@ -114,15 +123,6 @@ const AppointmentModal: React.FC<AppointmentModalProps> = ({
   
   const { options, displayOptions } = getTimeOptions();
   
-  // Handle regular input changes
-  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const { name, value } = e.target;
-    setFormData(prevData => ({
-      ...prevData,
-      [name]: value
-    }));
-  };
-  
   // Handle time select changes
   const handleTimeChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
     const { name, value } = e.target;
@@ -132,40 +132,106 @@ const AppointmentModal: React.FC<AppointmentModalProps> = ({
     }));
   };
   
-  // Handle phone input change
-  const handlePhoneChange = (value: string | undefined) => {
-    setFormData(prevData => ({
-      ...prevData,
-      phone: value || ''
-    }));
+  // Handle player selection from PlayerChooser
+  const handlePlayerChange = (player: Player | undefined) => {
+    if (player) {
+      setFormData(prevData => ({
+        ...prevData,
+        name: player.name,
+        phone: player.phone,
+        playerId: player.id || ''
+      }));
+      
+      // Clear phone error if a valid player is selected
+      setPhoneError(null);
+    } else {
+      setFormData(prevData => ({
+        ...prevData,
+        name: '',
+        phone: '',
+        playerId: ''
+      }));
+    }
+  };
+  
+  // Function to register a new player
+  const registerNewPlayer = async (name: string, phone: string): Promise<string | null> => {
+    setRegistrationStatus("جاري تسجيل اللاعب الجديد...");
     
-    setPhoneError(null);
-    
-    // Validate phone only if there's a value
-    if (value) {
-      if (!isPossiblePhoneNumber(value)) {
-        setPhoneError('رقم هاتف غير صالح');
-      } else if (!isValidPhoneNumber(value)) {
-        setPhoneError('رقم الهاتف غير صالح للبلد المحدد');
+    try {
+      const phoneToSend = phone; // Format phone if needed
+      
+      console.log(`Registering new player: ${name}, ${phoneToSend}`);
+      
+      const response = await fetch('/api/add_user', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ 
+          phone: phoneToSend, 
+          name: name, 
+          groupId: parseInt(formData.groupId) || 1 
+        }),
+      });
+
+      const data = await response.json();
+      console.log("Registration response:", data);
+      
+      if(response.status === 402) {
+        setError("هذا الرقم مسجل بالفعل");
+        setRegistrationStatus(null);
+        return null;
       }
+      
+      if (!response.ok) {        
+        setError(data.error || `فشل إضافة اللاعب. الحالة: ${response.status}`);
+        setRegistrationStatus(null);
+        return null;
+      }
+
+      setRegistrationStatus("تم تسجيل اللاعب بنجاح");
+      
+      // Return the ID of the newly registered player
+      const playerId = data.id || data.userId || data.playerId;
+      console.log(`Player registered with ID: ${playerId}`);
+      return playerId || null;
+    } catch (e: any) {
+      console.error("Error registering player:", e);
+      setError(e.message || "حدث خطأ غير متوقع أثناء تسجيل اللاعب.");
+      setRegistrationStatus(null);
+      return null;
     }
   };
   
   // Validate form before submission
   const validateForm = (): boolean => {
-    // Check if phone is valid
-    if (!formData.phone) {
+    setError(null);
+    setPhoneError(null);
+    
+    // Check if player is selected (name and phone are required)
+    if (!formData.name || formData.name.trim() === '') {
+      setError('الاسم مطلوب');
+      return false;
+    }
+    
+    if (!formData.phone || formData.phone.trim() === '') {
       setPhoneError('رقم الهاتف مطلوب');
       return false;
     }
     
-    if (!isPossiblePhoneNumber(formData.phone)) {
-      setPhoneError('رقم هاتف غير صالح');
+    if (!formData.day) {
+      setError('الرجاء اختيار اليوم');
       return false;
     }
     
-    if (!isValidPhoneNumber(formData.phone)) {
-      setPhoneError('رقم الهاتف غير صالح للبلد المحدد');
+    if (!formData.from) {
+      setError('الرجاء اختيار وقت البداية');
+      return false;
+    }
+    
+    if (!formData.to) {
+      setError('الرجاء اختيار وقت النهاية');
       return false;
     }
     
@@ -178,28 +244,11 @@ const AppointmentModal: React.FC<AppointmentModalProps> = ({
     if (onClose) onClose();
   };
   
-  // Handle form submission
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    
-    // Validate form first
-    if (!validateForm()) {
-      return;
-    }
-    
-    setIsLoading(true);
-    setError(null);
-    
+  // Add a slot after player registration
+  const addSlot = async (playerData: AppointmentData) => {
     try {
-      // Update current date before submission
-      const submitData = {
-        ...formData,
-        currentDate: getCurrentDateTime()
-      };
-      
-      // Make API call
-      console.log(submitData);
-      const response = await axios.post('api/add_slot', submitData);
+      console.log("Adding slot with data:", playerData);
+      const response = await axios.post('/api/add_slot', playerData);
       
       if (response.status === 200) {
         setIsModalOpen(false);
@@ -217,12 +266,54 @@ const AppointmentModal: React.FC<AppointmentModalProps> = ({
         
         // Call success callback if provided
         if (onSuccess) onSuccess();
+      } else {
+        throw new Error(`Error adding slot: ${response.status} ${response.statusText}`);
       }
+    } catch (err: any) {
+      console.error("Error adding slot:", err);
+      setError(err.message || 'فشل في إضافة الموعد. يرجى المحاولة مرة أخرى.');
+      throw err; // Rethrow to propagate the error
+    }
+  };
+  
+  // Handle form submission
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    
+    // Validate form first
+    if (!validateForm()) {
+      return;
+    }
+    
+    setIsLoading(true);
+    setError(null);
+    
+    try {
+      // Create a copy of form data to modify
+      const submitData = {
+        ...formData,
+        currentDate: getCurrentDateTime()
+      };
+      
+      // Check if we need to register a new player first
+      if (formData.name && formData.phone && !formData.playerId) {
+        console.log("New player needs to be registered first");
+        
+        const newPlayerId = await registerNewPlayer(formData.name, formData.phone);
+        
+        console.log(`Updating slot with new player ID: ${newPlayerId}`);
+      }
+      
+      // Now add the slot with complete player information
+      await addSlot(submitData);
+      console.log("Slot added successfully");
+      
     } catch (err) {
-      setError('فشل في إضافة الموعد. يرجى المحاولة مرة أخرى.');
-      console.error(err);
+      console.error("Error in handleSubmit:", err);
+      // Error handling is done in the individual functions
     } finally {
       setIsLoading(false);
+      setRegistrationStatus(null);
     }
   };
   
@@ -272,39 +363,20 @@ const AppointmentModal: React.FC<AppointmentModalProps> = ({
             </div>
             
             {error && <div className="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded mb-4">{error}</div>}
+            {registrationStatus && <div className="bg-blue-100 border border-blue-400 text-blue-700 px-4 py-3 rounded mb-4">{registrationStatus}</div>}
             
             <form onSubmit={handleSubmit}>
+              {/* Player selection with PlayerChooser */}
               <div className="mb-4">
-                <label className="block text-gray-700 text-sm font-bold mb-2" htmlFor="name">
-                  الاسم
-                </label>
-                <input
-                  type="text"
-                  id="name"
-                  name="name"
-                  value={formData.name}
-                  onChange={handleInputChange}
-                  className="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline"
-                  required
-                  dir="rtl" 
-                  placeholder="الاسم الكامل"
+                <PlayerChooser 
+                  groupId={formData.groupId} 
+                  onChange={handlePlayerChange}
                 />
-              </div>
-              
-              <div className="mb-4">
-                <label className="block text-gray-700 text-sm font-bold mb-2" htmlFor="phone">
-                  رقم الهاتف
-                </label>
-                <PhoneInput
-                  international
-                  defaultCountry="EG"
-                  value={formData.phone}
-                  onChange={handlePhoneChange}
-                  className="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline"
-                  required
-                />
-                {phoneError && (
-                  <p className="text-red-500 text-xs italic mt-1">{phoneError}</p>
+                {!formData.playerId && formData.name && formData.phone && (
+                  <p className="text-amber-600 text-xs mt-1">
+                    هذا اللاعب غير مسجل
+                    * سيتم تسجيله تلقائيًا عند حجز الموعد
+                  </p>
                 )}
               </div>
               
@@ -363,7 +435,7 @@ const AppointmentModal: React.FC<AppointmentModalProps> = ({
                 >
                   <option value="">اختر وقت</option>
                   {options.map((timeValue, index) => (
-                    <option key={`from-${timeValue}`} value={timeValue}>
+                    <option key={timeValue} value={timeValue}>
                       {displayOptions[index]}
                     </option>
                   ))}
@@ -385,7 +457,7 @@ const AppointmentModal: React.FC<AppointmentModalProps> = ({
                 >
                   <option value="">اختر وقت</option>
                   {options.map((timeValue, index) => (
-                    <option key={`to-${timeValue}`} value={timeValue}>
+                    <option key={timeValue} value={timeValue}>
                       {displayOptions[index]}
                     </option>
                   ))}
@@ -394,16 +466,9 @@ const AppointmentModal: React.FC<AppointmentModalProps> = ({
               
               <div className="flex items-center justify-between">
                 <button
-                  type="button"
-                  onClick={handleCloseModal}
-                  className="bg-gray-300 hover:bg-gray-400 text-gray-800 font-bold py-2 px-4 rounded focus:outline-none focus:shadow-outline"
-                >
-                  إلغاء
-                </button>
-                <button
                   type="submit"
-                  disabled={isLoading || !!phoneError}
-                  className={`bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded focus:outline-none focus:shadow-outline ${(isLoading || !!phoneError) ? 'opacity-50 cursor-not-allowed' : ''}`}
+                  className={`bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded focus:outline-none focus:shadow-outline w-full ${isLoading ? 'opacity-50 cursor-not-allowed' : ''}`}
+                  disabled={isLoading}
                 >
                   {isLoading ? 'جاري الإضافة...' : 'إضافة موعد'}
                 </button>
