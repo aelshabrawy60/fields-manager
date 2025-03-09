@@ -20,6 +20,184 @@ interface TimeSlot {
   isHalfHour?: boolean;
 }
 
+function compareSlots(a: ClosedSlot, b: ClosedSlot): number {
+  // Convert the date strings to timestamps (number of milliseconds)
+  const timeA = new Date(a.from).getTime();
+  const timeB = new Date(b.from).getTime();
+  return timeA - timeB;
+}
+
+export const generateTimeSlotsNew = (
+  from: number,
+  to: number,
+  closedSlotsList: ClosedSlot[]
+): TimeSlot[] => {
+  let slots: TimeSlot[] = [];
+
+  const fromStr = decimalToTime(from)
+  const toStr = decimalToTime(to)
+
+  const sortedClosedSlots = closedSlotsList.sort(compareSlots);
+
+  console.log("sorteds slots", sortedClosedSlots)
+  if(closedSlotsList.length <= 0){
+    slots.push(...generateSlots(fromStr, toStr))
+  }else{
+      const fromTime = new Date(sortedClosedSlots[0].from)
+      const fromMinutes = fromTime.getMinutes()
+      const fromHours = fromTime.getHours()
+      if(`${fromHours}:${fromMinutes}` != fromStr){
+        slots.push(...generateSlots(fromStr, `${fromHours}:${fromMinutes}`))
+      }
+
+      for(let i =0; i < closedSlotsList.length; i++){
+          const fromTime = new Date(sortedClosedSlots[i].from)
+          const fromMinutes = fromTime.getMinutes()
+          const fromHours = fromTime.getHours()
+
+          const toTime = new Date(sortedClosedSlots[i].to)
+          const toMinutes = toTime.getMinutes()
+          const toHours = toTime.getHours()
+
+          //slots.push(...generateSlots(`${fromHours}:${fromMinutes}`, `${toHours}:${toMinutes}`))
+          slots.push({
+            time24: `${fromHours}:${fromMinutes}`,
+            time12: convertTo12HourFormat(fromHours, fromMinutes)
+          });
+
+          if(i < sortedClosedSlots.length - 1){
+            const fromTime2 = new Date(sortedClosedSlots[i + 1].from)
+            const fromMinutes2 = fromTime2.getMinutes()
+            const fromHours2 = fromTime2.getHours()
+
+            if(`${toHours}:${toMinutes}` != `${fromHours2}:${fromMinutes2}`){
+              slots.push(...generateSlots(`${toHours}:${toMinutes}`, `${fromHours2}:${fromMinutes2}`))
+            }
+          }          
+      }
+
+      const toTime = new Date(sortedClosedSlots[sortedClosedSlots.length -1].to)
+      const toMinutes = toTime.getMinutes()
+      const toHours = toTime.getHours()
+      if(`${toHours}:${toMinutes}` != toStr){
+        slots.push(...generateSlots(`${toHours}:${toMinutes}`, toStr))
+      }
+  }
+
+  
+  return slots
+};
+
+function generateSlots(start: string, end:string): TimeSlot[]{
+  const startTime = timeToDecimal(start);
+  const endTime = timeToDecimal(end)
+  const slots: TimeSlot[] = [];
+
+  // Handle cases where the range crosses midnight
+  if (endTime <= startTime) {
+    // From the starting hour to midnight
+    const slotsCount = Math.ceil(24 - startTime)
+
+    let lastSlotGenerated = startTime
+
+    for (let i =0; i < slotsCount; i++) {
+
+      slots.push({
+        time24: decimalToTime(lastSlotGenerated),
+        time12: convertTo12HourFormat(Math.floor(lastSlotGenerated), getMinutesFromDecimal(lastSlotGenerated))
+      });
+
+      // incermntal
+      if(i == 0){
+        if((startTime - endTime ) % 1 === 0){
+            lastSlotGenerated += 1
+        }else{
+          if(startTime % 1 === 0){
+            lastSlotGenerated += 1
+          }else{
+            lastSlotGenerated += 0.5
+          }
+        }
+      }else{
+        lastSlotGenerated += 1
+      }
+    }
+    
+    // From midnight to the ending hour
+    const slotsCount2 = Math.ceil(endTime - 0)
+
+    let lastSlotGenerated2 = 0
+
+    for (let i =0; i < slotsCount2; i++) {
+
+      slots.push({
+        time24: decimalToTime(lastSlotGenerated2),
+        time12: convertTo12HourFormat(Math.floor(lastSlotGenerated2), getMinutesFromDecimal(lastSlotGenerated2))
+      });
+
+      // incermntal
+      if(i == 0){
+        if((startTime - endTime ) % 1 === 0){
+            lastSlotGenerated2 += 1
+        }else{
+          if(startTime % 1 === 0){
+            lastSlotGenerated2 += 1
+          }else{
+            lastSlotGenerated2 += 0.5
+          }
+        }
+      }else{
+        lastSlotGenerated2 += 1
+      }
+    }
+  } else {
+    // Same day range (doesn't cross midnight)
+    const slotsCount = Math.ceil(endTime - startTime)
+
+    let lastSlotGenerated = startTime
+
+    for (let i = 0; i < slotsCount; i++) {
+      slots.push({
+        time24: decimalToTime(lastSlotGenerated),
+        time12: convertTo12HourFormat(Math.floor(lastSlotGenerated), getMinutesFromDecimal(lastSlotGenerated))
+      });      
+
+      // incermntal
+      if(i == 0){
+        if((startTime - endTime ) % 1 === 0){
+            lastSlotGenerated += 1
+        }else{
+          if(startTime % 1 === 0){
+            lastSlotGenerated += 1
+          }else{
+            lastSlotGenerated += 0.5
+          }
+        }
+      }else{
+        lastSlotGenerated += 1
+      }
+    }
+  }
+  return slots
+}
+
+function getMinutesFromDecimal(decimal: number) {
+    let fractionalPart = decimal - Math.floor(decimal); // Get the decimal part
+    let minutes = Math.round(fractionalPart * 60); // Convert to minutes
+    return minutes;
+}
+
+function timeToDecimal(timeString: string) {
+  const [hours, minutes] = timeString.split(':');
+  return parseInt(hours, 10) + parseInt(minutes, 10) / 60;
+}
+
+function decimalToTime(decimal: number) {
+  let hours = Math.floor(decimal); // Get the whole number part as hours
+  let minutes = Math.round((decimal - hours) * 60); // Convert the decimal part to minutes
+  return `${hours}:${minutes.toString().padStart(2, '0')}`; // Ensure two-digit minutes
+}
+
 export const generateTimeSlots = (
   from: number,
   to: number,
@@ -28,6 +206,7 @@ export const generateTimeSlots = (
   const slots: TimeSlot[] = [];
   const processedHalfHours = new Set<string>();
   
+  console.log("closed_slots", closedSlotsList)
 
   if (from == to){
     for (let hour = 0; hour <= 23; hour++) {

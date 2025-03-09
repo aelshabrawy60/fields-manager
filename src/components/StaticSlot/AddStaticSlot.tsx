@@ -2,6 +2,7 @@
 import React, { useState, useEffect } from 'react';
 
 interface AddStaticSlotProps {
+  fieldId: number;
   isOpen: boolean;
   onClose: () => void;
   onSuccess: () => void;
@@ -19,7 +20,7 @@ interface FormData {
   occurrenceOffset: number;  // Added this field for the API
 }
 
-const AddStaticSlot: React.FC<AddStaticSlotProps> = ({ isOpen, onClose, onSuccess }) => {
+const AddStaticSlot: React.FC<AddStaticSlotProps> = ({ fieldId ,isOpen, onClose, onSuccess }) => {
     const [error, setError] = useState<string | null>(null);
     const [loading, setLoading] = useState(false);
     const [selectedDay, setSelectedDay] = useState<number>(1); // Default to Monday
@@ -65,7 +66,7 @@ const AddStaticSlot: React.FC<AddStaticSlotProps> = ({ isOpen, onClose, onSucces
       from: fromTime,
       to: toTime,
       currentDate: getCurrentDateTime(),
-      tableId: 1,
+      tableId: fieldId,
       groupId: 1,
       occurrenceOffset: getOccurrenceOffset(weekOption)
     });
@@ -143,8 +144,8 @@ const AddStaticSlot: React.FC<AddStaticSlotProps> = ({ isOpen, onClose, onSucces
     ];
 
     return (
-      <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4 overflow-auto">
-        <div className="bg-white rounded-lg p-6 w-full max-w-lg shadow-xl" dir="rtl">
+      <div className="fixed inset-0 flex  justify-center z-50 md:p-4 p-1">
+        <div className="bg-white rounded-lg md:p-6 p-3 w-full max-w-2xl shadow-xl overflow-y-scroll" dir="rtl">
           <div className="flex justify-between items-center mb-6">
             <h2 className="text-2xl font-bold text-indigo-700">إضافة حجز مثبت</h2>
             <button 
@@ -167,7 +168,7 @@ const AddStaticSlot: React.FC<AddStaticSlotProps> = ({ isOpen, onClose, onSucces
                   <input
                     type="text"
                     required
-                    className="block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500"
+                    className="block px-3 p-1.5 w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500"
                     value={formData.name}
                     onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                   />
@@ -178,7 +179,7 @@ const AddStaticSlot: React.FC<AddStaticSlotProps> = ({ isOpen, onClose, onSucces
                   <input
                     type="tel"
                     required
-                    className="block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500"
+                    className="block px-3 p-1.5 w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500"
                     value={formData.phone}
                     onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
                   />
@@ -279,26 +280,6 @@ const AddStaticSlot: React.FC<AddStaticSlotProps> = ({ isOpen, onClose, onSucces
                       className="block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500"
                     />
                   </div>
-                </div>
-              </div>
-
-              {/* Table Selection */}
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">الملعب</label>
-                <div className="grid grid-cols-3 gap-2">
-                  {[1, 2, 3].map((table) => (
-                    <div 
-                      key={table}
-                      className={`p-2 rounded-md cursor-pointer transition text-center ${
-                        formData.tableId === table 
-                          ? 'bg-indigo-600 text-white' 
-                          : 'bg-white text-gray-700 hover:bg-indigo-100 border border-gray-200'
-                      }`}
-                      onClick={() => setFormData({ ...formData, tableId: table })}
-                    >
-                      ملعب {table}
-                    </div>
-                  ))}
                 </div>
               </div>
             </div>

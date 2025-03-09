@@ -102,9 +102,6 @@ export async function POST(request) {
         return NextResponse.json({message: "ليست ضمن ساعات العمل"}, { status: 400 })
     }
     
-    
-
-    
 
     if(!isAdmin){
         // Check booking window

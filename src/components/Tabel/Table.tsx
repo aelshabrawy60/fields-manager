@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
-import { convertTo12HourFormat, generateTimeSlots, formatDateForApi, formatCurrentDateForApi, isSlotClosed } from './tableHelpers';
+import { convertTo12HourFormat, generateTimeSlots, formatDateForApi, formatCurrentDateForApi, isSlotClosed, generateTimeSlotsNew } from './tableHelpers';
 
 // Import the AppointmentModal component
 import AppointmentModal from '../add_slot/AddSlot'; // Adjust the path as needed
@@ -102,7 +102,7 @@ const ClosedSlotsTable: React.FC<ClosedSlotsTableProps> = ({ fieldId, selectedDa
       });
       const fetchedSlots = response.data.message;
       setClosedSlots(fetchedSlots);
-      const generatedTimeSlots = generateTimeSlots(workingFrom, workingTo, fetchedSlots);
+      const generatedTimeSlots = generateTimeSlotsNew(workingFrom, workingTo, fetchedSlots);
       setTimeSlots(generatedTimeSlots);
       setError(null);
     } catch (err) {
@@ -211,7 +211,7 @@ const ClosedSlotsTable: React.FC<ClosedSlotsTableProps> = ({ fieldId, selectedDa
                   const closedSlot = isSlotClosed(slot.time24, closedSlots, selectedDate);
                   const [hourStr] = slot.time24.split(':');
                   const hour = parseInt(hourStr);
-                  const isNextDay = hour >= 0 && hour <= 4;
+                  const isNextDay = hour >= 0 && hour < workingTo;
 
                   return (
                     <tr 

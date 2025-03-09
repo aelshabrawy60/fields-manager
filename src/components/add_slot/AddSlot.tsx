@@ -35,7 +35,7 @@ interface AppointmentModalProps {
 }
 
 const AppointmentModal: React.FC<AppointmentModalProps> = ({ 
-  minUnit = 15,
+  minUnit = 60,
   initialData,
   isOpen = false,
   onClose,

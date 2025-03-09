@@ -19,9 +19,11 @@ const FieldSchedule = () => {
   const [fieldWorkingHours, setFieldWorkingHours] = useState<number[]>([0,0])
   const [fieldsData, setFieldsData] = useState<fieldsData[]>([])
   const [isLoading, setIsLoading] = useState<boolean>(false);
+  const [isLoadingFields, setIsLoadingFields] = useState<boolean>(true)
   
   async function fetchFieldsData(groupId: number = 1){
     try {
+      setIsLoadingFields(true)
       const {data, error} = await supabase.from("Fields").select("id, name, working_from, working_to, min_unit").eq("group_id" , groupId)
       
       if (error) {
@@ -43,6 +45,7 @@ const FieldSchedule = () => {
       if (mappedData.length > 0 && !fieldId) {
         setFieldId(mappedData[0].id);
       }
+      setIsLoadingFields(false)
     } catch (err) {
       console.error('Error fetching fields data:', err)
       setFieldsData([])
@@ -127,7 +130,7 @@ const FieldSchedule = () => {
 
       {/* Table Section */}
       {
-        !isLoading ? 
+        !isLoading && !isLoadingFields ? 
         <div className={`transition-opacity duration-300 ${isLoading ? 'opacity-50' : 'opacity-100'}`}>
           <ClosedSlotsTable fieldId={fieldId} selectedDate={selectedDate} minUnit={fieldMinUnit} workingFrom={fieldWorkingHours[0]} workingTo={fieldWorkingHours[1]} />
         </div>

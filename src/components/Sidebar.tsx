@@ -6,6 +6,7 @@ import { useRouter } from 'next/router';
 import { X, Menu, ChevronRight, ChevronLeft } from 'react-feather';
 import { Home, Users, Settings, Calendar, FileText, HelpCircle } from 'react-feather';
 import { usePathname } from 'next/navigation';
+import { GrSchedule } from 'react-icons/gr';
 
 // Define types for menu items
 export interface SidebarItem {
@@ -30,9 +31,14 @@ interface SidebarProps {
 // Define your sidebar items
 const items: SidebarItem[] = [
   { 
-    title: 'الرئيسية',
+    title: 'الجداول',
     path: '/',
     icon: <Home size={20} />,
+  },
+  {
+    title : 'الحجوزات المثبتة',
+    path: '/static_slots',
+    icon: <GrSchedule size={20}/>
   },
   { 
     title: 'المستخدمين',
