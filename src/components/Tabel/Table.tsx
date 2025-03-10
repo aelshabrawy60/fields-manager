@@ -14,7 +14,7 @@ interface ClosedSlot {
   id: number;
   name: string;
   type: boolean;
-  phone: string
+  phone?: string
 }
 
 interface ApiResponse {
