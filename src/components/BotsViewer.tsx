@@ -29,7 +29,7 @@ interface FieldName{
     name: string
 }
 
-const BotsViewer: React.FC<BotsViewerProps> = ({ groupId, title = "الرد الالي" }) => {
+const BotsViewer: React.FC<BotsViewerProps> = ({ groupId, title = "الحجز  الآلي" }) => {
   const [botsData, setBotsData] = useState<BotData[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
   const [isError, setError] = useState<string | null>(null);
@@ -87,7 +87,7 @@ const BotsViewer: React.FC<BotsViewerProps> = ({ groupId, title = "الرد ال
   };
 
   return (
-    <div className=" p-6" dir="rtl">
+    <div className="" dir="rtl">
       {/* Header Section */}
       <div className="flex justify-between items-center mb-6">
         <h2 className="text-2xl font-bold text-gray-800">{title}</h2>

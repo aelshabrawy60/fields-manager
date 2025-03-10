@@ -56,7 +56,7 @@ const items: SidebarItem[] = [
     icon: <FileText size={20} />,
   },
   {
-    title: "الحجز الالي",
+    title: "الحجز  الآلي",
     path: '/bots',
     icon: <RiRobot2Line size={20}/>
   }

@@ -210,14 +210,14 @@ const BotCard: React.FC<BotProps> = ({
             onClick={() => setShowFieldsSelector(!showFieldsSelector)}
             className="text-blue-600 hover:text-blue-800 text-sm font-medium"
           >
-            {showFieldsSelector ? 'إغلاق' : 'إدارة الحقول'}
+            {showFieldsSelector ? 'إغلاق' : 'إدارة الملاعب'}
           </button>
-          <span className="text-xs text-gray-500">{selectedFields.length} حقل نشط</span>
+          <span className="text-xs text-gray-500">{selectedFields.length} ملعب نشط</span>
         </div>
         
         {showFieldsSelector && (
           <div className="mt-4 p-3 bg-gray-50 rounded-md">
-            <h4 className="text-sm font-semibold mb-2">تحديد الحقول النشطة:</h4>
+            <h4 className="text-sm font-semibold mb-2">تحديد الملاعب النشطة:</h4>
             <div className="space-y-2 max-h-40 overflow-y-auto">
               {allFieldsNames.map(field => (
                 <div key={field.id} className="flex items-center">
