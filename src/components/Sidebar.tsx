@@ -6,6 +6,7 @@ import { X, Menu, ChevronRight, ChevronLeft } from 'react-feather';
 import { Home, Users, Settings, Calendar, FileText, HelpCircle } from 'react-feather';
 import { usePathname } from 'next/navigation';
 import { GrSchedule } from 'react-icons/gr';
+import { RiRobot2Fill, RiRobot2Line } from 'react-icons/ri';
 
 // Define types for menu items
 export interface SidebarItem {
@@ -54,6 +55,11 @@ const items: SidebarItem[] = [
     path: '/records',
     icon: <FileText size={20} />,
   },
+  {
+    title: "الحجز الالي",
+    path: '/bots',
+    icon: <RiRobot2Line size={20}/>
+  }
 ];
 
 // Custom logo component
