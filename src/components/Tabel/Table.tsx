@@ -110,7 +110,7 @@ const ClosedSlotsTable: React.FC<ClosedSlotsTableProps> = ({groupId ,fieldId, se
       });
       const fetchedSlots = response.data.message;
       setClosedSlots(fetchedSlots);
-      const generatedTimeSlots = generateTimeSlotsNew(workingFrom, workingTo, fetchedSlots);
+      const generatedTimeSlots = generateTimeSlotsNew(workingFrom, workingTo, fetchedSlots, selectedDate);
       setTimeSlots(generatedTimeSlots);
       setError(null);
     } catch (err) {
@@ -224,7 +224,7 @@ const ClosedSlotsTable: React.FC<ClosedSlotsTableProps> = ({groupId ,fieldId, se
               </thead>
               <tbody className="divide-y divide-gray-200">
                 {timeSlots.map((slot, index) => {
-                  const closedSlot = isSlotClosed(slot.time24, closedSlots, selectedDate);
+                  const closedSlot = isSlotClosed(slot.time24, closedSlots, selectedDate, workingTo);
                   const [hourStr] = slot.time24.split(':');
                   const hour = parseInt(hourStr);
                   let isNextDay = hour >= 0 && hour < workingTo;

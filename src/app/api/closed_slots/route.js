@@ -66,7 +66,7 @@ export async function POST(request) {
     const [slotsData, staticSlotsData] = await timeOperation(
         'Parallel Database Queries',
         () => Promise.all([
-            supabase.from('Slots').select('from, to, id, name, phone').eq("field_id", fieldId).gte("from", fromTimestamp).lte("to", toTimestamp),
+            supabase.from('Slots').select('from, to, id, name, phone').eq("field_id", fieldId).gt("to", fromTimestamp).lt("from", toTimestamp),
             supabase.from("StaticSlots").select("from, to, day, name, canceld_days, id, start_date, phone").eq("field_id", fieldId),
         ])
     )
@@ -85,6 +85,7 @@ export async function POST(request) {
 
     const slots = await getSlots(date, slotsData.data, staticSlotsData.data, fieldId)
 
+    console.log("slots", slots)
     return NextResponse.json({ message: slots}, {status: 200})
     
 }

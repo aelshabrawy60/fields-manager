@@ -21,6 +21,17 @@ interface TimeSlot {
   isHalfHour?: boolean;
 }
 
+function formatDateToLocal(date: Date) {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, "0"); // Months are 0-based
+  const day = String(date.getDate()).padStart(2, "0");
+  const hours = String(date.getHours()).padStart(2, "0");
+  const minutes = String(date.getMinutes()).padStart(2, "0");
+  const seconds = String(date.getSeconds()).padStart(2, "0");
+
+  return `${year}-${month}-${day}T${hours}:${minutes}:${seconds}`;
+}
+
 function compareSlots(a: ClosedSlot, b: ClosedSlot): number {
   // Convert the date strings to timestamps (number of milliseconds)
   const timeA = new Date(a.from).getTime();
@@ -31,7 +42,8 @@ function compareSlots(a: ClosedSlot, b: ClosedSlot): number {
 export const generateTimeSlotsNew = (
   from: number,
   to: number,
-  closedSlotsList: ClosedSlot[]
+  closedSlotsList: ClosedSlot[],
+  selectedDate: Date
 ): TimeSlot[] => {
   let slots: TimeSlot[] = [];
 
@@ -40,14 +52,45 @@ export const generateTimeSlotsNew = (
 
   const sortedClosedSlots = closedSlotsList.sort(compareSlots);
 
+
   console.log("sorteds slots", sortedClosedSlots)
   if(closedSlotsList.length <= 0){
     slots.push(...generateSlots(fromStr, toStr))
   }else{
+
+      // check if there are overlaps
+
+      // 1- overlab to start
+      const firstSlotDate = new Date(sortedClosedSlots[0].from)
+
+      const startDate = new Date(selectedDate);
+      startDate.setHours(Math.floor(from), getMinutesFromDecimal(from), 0, 0);
+
+      if(firstSlotDate < startDate){
+        sortedClosedSlots[0].from = formatDateToLocal(startDate);
+      }
+
+      // 2- overlab to end
+      const lastSlotDate = new Date(sortedClosedSlots[sortedClosedSlots.length - 1].to)
+
+      const endDate = new Date(selectedDate);
+      endDate.setHours(Math.floor(to), getMinutesFromDecimal(to), 0, 0);
+
+      if(to <= from){
+        endDate.setDate(endDate.getDate() + 1)
+      }
+
+      if(lastSlotDate > endDate){
+        console.log(endDate)
+        sortedClosedSlots[sortedClosedSlots.length - 1].to = formatDateToLocal(endDate);
+      }
+
+
       const fromTime = new Date(sortedClosedSlots[0].from)
       const fromMinutes = fromTime.getMinutes()
       const fromHours = fromTime.getHours()
-      if(`${fromHours}:${fromMinutes}` != fromStr){
+      console.log(`${fromHours}:${fromMinutes}`)
+      if(`${fromHours}:${String(fromMinutes).padStart(2, '0')}` != fromStr){
         slots.push(...generateSlots(fromStr, `${fromHours}:${fromMinutes}`))
       }
 
@@ -77,10 +120,14 @@ export const generateTimeSlotsNew = (
           }          
       }
 
+      
+
       const toTime = new Date(sortedClosedSlots[sortedClosedSlots.length -1].to)
       const toMinutes = toTime.getMinutes()
       const toHours = toTime.getHours()
-      if(`${toHours}:${toMinutes}` != toStr){
+      
+      console.log(`${String(toHours).padStart(2, '0')}:${String(toMinutes).padStart(2, '0')}`, toStr)
+      if(`${toHours}:${String(toMinutes).padStart(2, '0')}` != toStr){
         slots.push(...generateSlots(`${toHours}:${toMinutes}`, toStr))
       }
   }
@@ -310,17 +357,18 @@ export const formatCurrentDateForApi = (date: Date): string => {
 };
 
 // Check if a slot is closed
-export const isSlotClosed = (timeSlot: string, closedSlots: ClosedSlot[], selectedDate: Date): ClosedSlot | undefined => {
+export const isSlotClosed = (timeSlot: string, closedSlots: ClosedSlot[], selectedDate: Date, workingTo: number): ClosedSlot | undefined => {
   const [hourStr, minutesStr = '0'] = timeSlot.split(':');
   const hour = parseInt(hourStr);
   const minutes = parseInt(minutesStr);
 
   const slotDate = new Date(selectedDate);
   slotDate.setHours(hour, minutes, 0, 0);
-  if (hour >= 0 && hour <= 4) {
+  if (hour >= 0 && hour < workingTo) {
     slotDate.setDate(slotDate.getDate() + 1);
   }
 
+  
   return closedSlots.find(slot => {
     const fromTime = new Date(slot.from);
     const toTime = new Date(slot.to);
