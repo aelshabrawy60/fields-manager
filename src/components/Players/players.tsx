@@ -14,8 +14,11 @@ interface ApiPlayerData {
   name: string;
   phone: string;
 }
+interface PlayersProps{
+  groupId: number 
+}
 
-const Players: React.FC = () => {
+const Players: React.FC<PlayersProps> = ({groupId}) => {
   const [players, setPlayers] = useState<PlayerData[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -30,7 +33,7 @@ const Players: React.FC = () => {
         headers: {
           'Content-Type': 'application/json',
         },
-        body: JSON.stringify({ groupId: 1 }),
+        body: JSON.stringify({ groupId: groupId }),
       });
       if (!response.ok) {
         throw new Error(`HTTP error! status: ${response.status}`);
@@ -132,7 +135,7 @@ const Players: React.FC = () => {
       )}
       
       <div className="mt-6">
-        <AddPlayerForm onPlayerAdded={fetchPlayers} />
+        <AddPlayerForm onPlayerAdded={fetchPlayers} groupId={groupId}/>
       </div>
 
       <div className="mt-6 text-center text-sm text-gray-500">

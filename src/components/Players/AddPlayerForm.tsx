@@ -4,10 +4,11 @@ import PhoneInput, { isValidPhoneNumber } from 'react-phone-number-input';
 import 'react-phone-number-input/style.css';
 
 interface AddPlayerFormProps {
+  groupId: number
   onPlayerAdded: () => void;
 }
 
-const AddPlayerForm: React.FC<AddPlayerFormProps> = ({ onPlayerAdded }) => {
+const AddPlayerForm: React.FC<AddPlayerFormProps> = ({ onPlayerAdded , groupId}) => {
   const [name, setName] = useState('');
   const [phone, setPhone] = useState<string | undefined>();
   const [error, setError] = useState<string | null>(null);
@@ -121,7 +122,7 @@ const AddPlayerForm: React.FC<AddPlayerFormProps> = ({ onPlayerAdded }) => {
         headers: {
           'Content-Type': 'application/json',
         },
-        body: JSON.stringify({ phone: phoneToSend, name, groupId: 1 }),
+        body: JSON.stringify({ phone: phoneToSend, name, groupId: groupId }),
       });
 
       const data = await response.json();

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
-
+import {AuthProvider} from '../context/AuthContext'
 import "./globals.css";
 import Sidebar from "@/components/Sidebar";
 //import { Sidebar } from "react-feather";
@@ -27,14 +27,16 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
-      <body
-        className={`${geistSans.variable} ${geistMono.variable} antialiased lg:mr-[260px]`}
-      >
-        <Sidebar
-          title="نظام الملاعب"
-        />
-        {children}
-      </body>
+      <AuthProvider>
+        <body
+          className={`${geistSans.variable} ${geistMono.variable} antialiased lg:mr-[260px]`}
+        >
+          <Sidebar
+            title="نظام الملاعب"
+          />
+          {children}
+        </body>
+      </AuthProvider>
     </html>
   );
 }

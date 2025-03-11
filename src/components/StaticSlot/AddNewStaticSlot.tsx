@@ -13,7 +13,7 @@ interface AppointmentData {
     to: string;
     currentDate: string;
     tableId: number;
-    groupId: string;
+    groupId: number;
     occurrenceOffset: number;  // Added this field for the API
     playerId?: string;
 }
@@ -35,6 +35,7 @@ interface InitialData {
 
 // Interface for component props
 interface AppointmentModalProps {
+  groupId: number
   minUnit?: number; // Time increment in minutes
   initialData?: InitialData; // Optional pre-filled data
   fieldId: number;
@@ -44,6 +45,7 @@ interface AppointmentModalProps {
 }
 
 const AddNewStaticSlot: React.FC<AppointmentModalProps> = ({ 
+  groupId,
   minUnit = 60,
   initialData,
   fieldId,
@@ -85,7 +87,7 @@ const AddNewStaticSlot: React.FC<AppointmentModalProps> = ({
     to: toTime,
     currentDate: getCurrentDateTime(),
     tableId: fieldId,
-    groupId: "1",
+    groupId: groupId,
     occurrenceOffset: getOccurrenceOffset(weekOption)
   });
   
@@ -192,7 +194,7 @@ const AddNewStaticSlot: React.FC<AppointmentModalProps> = ({
         body: JSON.stringify({ 
           phone: phoneToSend, 
           name: name, 
-          groupId: parseInt(formData.groupId) || 1 
+          groupId: groupId 
         }),
       });
 

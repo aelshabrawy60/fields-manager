@@ -1,10 +1,27 @@
+"use client"
 import BotsViewer from '@/components/BotsViewer'
-import React from 'react'
+import { useAuth } from '@/context/AuthContext'
+import React, { useEffect } from 'react'
+import SignInPage from '../signin/page'
 
 function page() {
+  const {user, groupId, loading} = useAuth()
+
+  useEffect(()=>{
+
+  }, [groupId])
+
+  if(loading){
+    return(
+      <div>loading...</div>
+    )
+  }
+  if(!loading && !user){
+    return <SignInPage/>
+  }
   return (
     <div className='p-6'>
-        <BotsViewer groupId={1}/>
+        <BotsViewer groupId={groupId}/>
         <div className="flex mt-10 flex-col md:flex-row items-center justify-center md:justify-end gap-3 bg-gradient-to-r from-green-500 to-green-600 text-white p-4 rounded-lg shadow-md hover:shadow-lg transition-all duration-300 rtl">
             <span className="text-base md:text-lg font-medium text-center md:text-right mb-3 md:mb-0 order-first md:order-last">للأضافة او تعديل بوت حجز آلي يرجي التواصل معنا عبر واتساب</span>
             <a href="https://wa.me/201061410951" className="w-full md:w-auto flex items-center justify-center gap-2 bg-white text-green-600 px-4 py-3 md:py-2 rounded-md font-bold hover:bg-green-50 active:bg-green-100 transition-colors">

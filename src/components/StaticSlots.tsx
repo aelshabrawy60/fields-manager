@@ -28,7 +28,11 @@ interface FieldData {
   min_unit: number;
 }
 
-const StaticSlots: React.FC = () => {
+interface StaticSlotsProps{
+  groupId: number
+}
+
+const StaticSlots: React.FC<StaticSlotsProps> = ({groupId}) => {
   const [slots, setSlots] = useState<StaticSlotData[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -41,7 +45,7 @@ const StaticSlots: React.FC = () => {
   const [fieldId, setFieldId] = useState<number | null>(null);
   const [isLoadingFields, setIsLoadingFields] = useState(true);
   
-  const fetchFieldsData = useCallback(async (groupId: number = 1) => {
+  const fetchFieldsData = useCallback(async (groupId: number) => {
     try {
       setIsLoadingFields(true);
       const { data, error } = await supabase
@@ -89,7 +93,7 @@ const StaticSlots: React.FC = () => {
           'Content-Type': 'application/json',
         },
         body: JSON.stringify({
-          groupId: 1,
+          groupId: groupId,
           fieldId: fieldId
         }),
       });
@@ -109,7 +113,7 @@ const StaticSlots: React.FC = () => {
   }, [fieldId]);
 
   useEffect(() => {
-    fetchFieldsData();
+    fetchFieldsData(groupId);
   }, [fetchFieldsData]);
   
   useEffect(() => {
@@ -343,6 +347,7 @@ const StaticSlots: React.FC = () => {
 
       {fieldId ?
         <AddNewStaticSlot
+          groupId={groupId}
           minUnit={fieldsData.find( field => field.id == fieldId)?.min_unit}
           fieldId={fieldId || -1}
           isOpen={isAddModalOpen}

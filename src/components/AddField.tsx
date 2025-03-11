@@ -17,16 +17,16 @@ interface Group {
 }
 
 interface AddFieldProps {
+  groupId: number
   fieldsData: Field[];
   groupsData?: Group[];
   onFieldAdded?: () => void;
 }
 
-const AddField: React.FC<AddFieldProps> = ({ onFieldAdded, fieldsData, groupsData = [] }) => {
+const AddField: React.FC<AddFieldProps> = ({ onFieldAdded, fieldsData, groupsData = [], groupId }) => {
   // Form state
   const [name, setName] = useState('');
   const [description, setDescription] = useState('');
-  const [groupId, setGroupId] = useState<string>('1');
   const [capacity, setCapacity] = useState<number>(0);
   const [location, setLocation] = useState('');
   const [fieldType, setFieldType] = useState<'separate' | 'parent'>('separate');
@@ -289,27 +289,6 @@ const AddField: React.FC<AddFieldProps> = ({ onFieldAdded, fieldsData, groupsDat
                         <option value="parent">مجموعة ملاعب</option>
                       </select>
                     </div>
-
-                    {/* Group selection */}
-                    {groupsData.length > 0 && (
-                      <div>
-                        <label htmlFor="groupId" className="block text-sm font-medium text-gray-700 mb-1">
-                          المجموعة
-                        </label>
-                        <select
-                          id="groupId"
-                          value={groupId}
-                          onChange={(e) => setGroupId(e.target.value)}
-                          className="w-full px-4 py-2 border text-black border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
-                        >
-                          {groupsData.map(group => (
-                            <option key={group.id} value={String(group.id)}>
-                              {group.name}
-                            </option>
-                          ))}
-                        </select>
-                      </div>
-                    )}
                   </motion.div>
                 )}
 

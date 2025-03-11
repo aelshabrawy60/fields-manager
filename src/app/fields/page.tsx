@@ -6,6 +6,9 @@ import { supabase } from '@/lib/supabase';
 import AddField from '@/components/AddField';
 import { Search, Filter, Sliders, MapPin, Calendar, Users, Layers, AlertCircle } from 'react-feather';
 import { motion } from 'framer-motion';
+import { useAuth } from '@/context/AuthContext';
+import SignInPage from '../signin/page';
+
 
 interface Field {
   id: string | number;
@@ -20,26 +23,32 @@ interface Field {
   image_url?: string;
 }
 
+const groupId = 1
+
 export default function FieldsPage() {
   const [fields, setFields] = useState<Field[]>([]);
-  const [loading, setLoading] = useState<boolean>(true);
+  const [loadingF, setLoadingF] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [activeFilter, setActiveFilter] = useState<string>('all');
   const [sortBy, setSortBy] = useState<string>('name');
-  const [showFilters, setShowFilters] = useState<boolean>(false);
+  const {user, groupId, loading} = useAuth()
   const router = useRouter();
 
   useEffect(() => {
+    if(!user || loading){
+      return
+    }
     fetchFields();
-  }, []);
+  }, [groupId]);
 
   const fetchFields = async () => {
     try {
-      setLoading(true);
+      setLoadingF(true);
       const { data, error } = await supabase
         .from('Fields')
-        .select('id, name, type, description, group_id');
+        .select('id, name, type, description, group_id')
+        .eq("group_id", groupId);
 
       if (error) throw error;
       
@@ -56,7 +65,7 @@ export default function FieldsPage() {
     } catch (err: any) {
       setError(err.message || 'حدث خطأ أثناء تحميل الملاعب');
     } finally {
-      setLoading(false);
+      setLoadingF(false);
     }
   };
 
@@ -141,6 +150,10 @@ export default function FieldsPage() {
     </div>
   );
 
+  if(!user && !loading){
+    return <SignInPage/>
+  }
+
   return (
     <div className="bg-gray-50 min-h-screen pb-12" dir="rtl">
       {/* Header with stats */}
@@ -148,7 +161,7 @@ export default function FieldsPage() {
         <div className="container mx-auto">
           <div className="flex flex-col md:flex-row justify-between items-center mb-6">
             <h1 className="text-3xl font-bold mb-4 md:mb-0">الملاعب</h1>
-            <AddField fieldsData={fields}/>
+            <AddField fieldsData={fields} groupId={groupId}/>
           </div>
           
           {!loading && !error && fields.length > 0 && (
@@ -164,7 +177,7 @@ export default function FieldsPage() {
 
       <div className="container mx-auto px-4">
         {/* Content states */}
-        {loading ? (
+        {loadingF ? (
           <FieldsSkeleton />
         ) : error ? (
           <ErrorState message={error} />

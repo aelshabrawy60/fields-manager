@@ -22,6 +22,7 @@ interface ApiResponse {
 }
 
 interface ClosedSlotsTableProps {
+  groupId: number;
   fieldId: string;
   selectedDate: Date;
   minUnit?: number;  // Time increment in minutes for appointments
@@ -41,7 +42,7 @@ interface SelectedSlotInfo {
   to: string;
 }
 
-const ClosedSlotsTable: React.FC<ClosedSlotsTableProps> = ({ fieldId, selectedDate, minUnit = 30 , workingFrom = 12, workingTo = 4}) => {
+const ClosedSlotsTable: React.FC<ClosedSlotsTableProps> = ({groupId ,fieldId, selectedDate, minUnit = 30 , workingFrom = 12, workingTo = 4}) => {
   const [closedSlots, setClosedSlots] = useState<ClosedSlot[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
@@ -276,6 +277,7 @@ const ClosedSlotsTable: React.FC<ClosedSlotsTableProps> = ({ fieldId, selectedDa
       {/* Appointment Modal for creating a new slot */}
       {isModalOpen && selectedSlot && (
         <AppointmentModal
+          groupId={groupId}
           minUnit={minUnit}
           initialData={{
             day: selectedSlot.date,

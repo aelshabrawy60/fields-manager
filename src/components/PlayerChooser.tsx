@@ -14,11 +14,11 @@ interface Player {
 }
 
 interface PlayerChooserProps {
-    groupId: string,
+    groupId: number,
     onChange?: (player: Player | undefined) => void
 }
 
-const PlayerChooser: React.FC<PlayerChooserProps> = ({ groupId = "1", onChange }) => {
+const PlayerChooser: React.FC<PlayerChooserProps> = ({ groupId, onChange }) => {
     // Country codes data - focused on Middle Eastern countries
     const countryCodes: CountryCode[] = [
         { code: "+966", flag: "🇸🇦", name: "السعودية" },

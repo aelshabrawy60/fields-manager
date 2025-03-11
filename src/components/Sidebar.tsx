@@ -138,6 +138,18 @@ const Sidebar: React.FC<SidebarProps> = ({
     }
   };
 
+  // Close mobile sidebar when a navigation item is clicked
+  const closeMobileSidebar = () => {
+    if (isMobile) {
+      setMobileOpen(false);
+      setExpanded(false);
+      
+      if (onToggle) {
+        onToggle(false);
+      }
+    }
+  };
+
   // Toggle nested items
   const toggleNestedItem = (title: string) => {
     setExpandedItems(prev => ({
@@ -195,7 +207,11 @@ const Sidebar: React.FC<SidebarProps> = ({
               )}
             </div>
           ) : (
-            <Link href={item.path}>
+            <Link 
+              href={item.path} 
+              prefetch 
+              onClick={closeMobileSidebar}
+            >
               <div
                 className={`flex items-center justify-between py-2.5 px-4 rounded-md my-1 transition-colors cursor-pointer ${
                   isActive ? activeItemClassName : itemClassName

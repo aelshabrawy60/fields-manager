@@ -4,6 +4,8 @@ import { supabase } from '@/lib/supabase';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import Image from 'next/image';
+import SignInWithGoogleButton from '@/components/SignInWithGoogleButton';
+import { signup } from '@/lib/auth-actions';
 
 const SignUpPage = () => {
     const [name, setName] = useState('');
@@ -104,29 +106,40 @@ const SignUpPage = () => {
                             <img src='logo.svg' width={150} alt="Logo" />
                         </div>
 
-                        <form onSubmit={handleSubmit} className='text-right'>
+                        <form className='text-right' action="">
                             <div className="mb-[20px]">
-                                <label htmlFor="name" className="block mb-[8px] font-medium text-[#444]">الاسم</label>
+                                <label htmlFor="name" className="block mb-[8px] font-medium text-[#444]">الاسم الأول</label>
                                 <input
                                     type="text"
-                                    id="name"
-                                    placeholder="أدخل اسمك الكامل"
+                                    id="first-name"
+                                    name='first-name'
+                                    placeholder="الاسم الاول"
                                     required
-                                    value={name}
-                                    onChange={(e) => setName(e.target.value)}
                                     className="w-full p-[15px] border-2 border-[#eee] rounded-[10px] text-base font-[Tajawal] transition-all duration-300 focus:border-[#1db954] focus:shadow-[0_0_0_3px_rgba(29,185,84,0.2)] focus:outline-none"
                                 />
                             </div>
+
+                            <div className="mb-[20px]">
+                                <label htmlFor="name" className="block mb-[8px] font-medium text-[#444]">الأسم الاخير</label>
+                                <input
+                                    type="text"
+                                    id="last-name"
+                                    name='last-name'
+                                    placeholder="الاسم الاخير"
+                                    required
+                                    className="w-full p-[15px] border-2 border-[#eee] rounded-[10px] text-base font-[Tajawal] transition-all duration-300 focus:border-[#1db954] focus:shadow-[0_0_0_3px_rgba(29,185,84,0.2)] focus:outline-none"
+                                />
+                            </div>
+
 
                             <div className="mb-[20px]">
                                 <label htmlFor="email" className="block mb-[8px] font-medium text-[#444]">البريد الإلكتروني</label>
                                 <input
                                     type="email"
                                     id="email"
+                                    name='email'
                                     placeholder="أدخل بريدك الإلكتروني"
                                     required
-                                    value={email}
-                                    onChange={(e) => setEmail(e.target.value)}
                                     className="w-full p-[15px] border-2 border-[#eee] rounded-[10px] text-base font-[Tajawal] transition-all duration-300 focus:border-[#1db954] focus:shadow-[0_0_0_3px_rgba(29,185,84,0.2)] focus:outline-none"
                                 />
                             </div>
@@ -138,21 +151,7 @@ const SignUpPage = () => {
                                     id="password"
                                     placeholder="أدخل كلمة المرور"
                                     required
-                                    value={password}
-                                    onChange={(e) => setPassword(e.target.value)}
-                                    className="w-full p-[15px] border-2 border-[#eee] rounded-[10px] text-base font-[Tajawal] transition-all duration-300 focus:border-[#1db954] focus:shadow-[0_0_0_3px_rgba(29,185,84,0.2)] focus:outline-none"
-                                />
-                            </div>
-
-                            <div className="mb-[20px]">
-                                <label htmlFor="confirmPassword" className="block mb-[8px] font-medium text-[#444]">تأكيد كلمة المرور</label>
-                                <input
-                                    type="password"
-                                    id="confirmPassword"
-                                    placeholder="أعد إدخال كلمة المرور"
-                                    required
-                                    value={confirmPassword}
-                                    onChange={(e) => setConfirmPassword(e.target.value)}
+                                    name='password'
                                     className="w-full p-[15px] border-2 border-[#eee] rounded-[10px] text-base font-[Tajawal] transition-all duration-300 focus:border-[#1db954] focus:shadow-[0_0_0_3px_rgba(29,185,84,0.2)] focus:outline-none"
                                 />
                             </div>
@@ -166,6 +165,7 @@ const SignUpPage = () => {
                             <button
                                 type="submit"
                                 disabled={loading}
+                                formAction={signup}
                                 className="w-full bg-[#1db954] text-white py-[15px] px-[30px] rounded-[10px] font-medium text-base transition-all duration-300 hover:bg-[#1ed760] disabled:opacity-50 disabled:cursor-not-allowed shadow-md hover:shadow-lg"
                             >
                                 {loading ? 'جاري إنشاء الحساب...' : 'إنشاء حساب'}
@@ -180,19 +180,7 @@ const SignUpPage = () => {
                                 </div>
                             </div>
 
-                            <button
-                                type="button"
-                                onClick={handleGoogleSignUp}
-                                disabled={loading}
-                                className="w-full flex items-center justify-center gap-2 bg-white text-gray-700 py-[15px] px-[30px] rounded-[10px] font-medium text-base transition-all duration-300 hover:bg-gray-50 border-2 border-gray-200 disabled:opacity-50 disabled:cursor-not-allowed shadow-md hover:shadow-lg"
-                            >
-                                <img
-                                    src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg"
-                                    alt="Google"
-                                    className="w-5 h-5"
-                                />
-                                {loading ? 'جاري التسجيل...' : 'التسجيل باستخدام جوجل'}
-                            </button>
+                            <SignInWithGoogleButton loading={loading}/>
 
                             <div className="mt-[20px] text-sm text-gray-600">
                                 لديك حساب بالفعل؟{' '}

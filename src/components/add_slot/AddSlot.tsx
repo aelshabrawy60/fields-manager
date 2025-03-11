@@ -13,7 +13,7 @@ interface AppointmentData {
   to: string;
   currentDate: string;
   tableId: string;
-  groupId: string;
+  groupId: number;
   isAdmin: boolean;
   playerId?: string; // Add playerId field for selected players
 }
@@ -30,19 +30,21 @@ interface InitialData {
   day?: string;
   from?: string;
   to?: string;
-  tableId?: string;
+  tableId: string;
 }
 
 // Interface for component props
 interface AppointmentModalProps {
+  groupId: number;
   minUnit?: number; // Time increment in minutes
-  initialData?: InitialData; // Optional pre-filled data
+  initialData: InitialData; // Optional pre-filled data
   isOpen?: boolean; // Control modal visibility externally
   onClose?: () => void; // Callback when modal is closed
   onSuccess?: () => void; // Callback when appointment is successfully added
 }
 
 const AppointmentModal: React.FC<AppointmentModalProps> = ({ 
+  groupId,
   minUnit = 60,
   initialData,
   isOpen = false,
@@ -69,8 +71,8 @@ const AppointmentModal: React.FC<AppointmentModalProps> = ({
     from: initialData?.from || '',
     to: initialData?.to || '',
     currentDate: getCurrentDateTime(),
-    tableId: initialData?.tableId || '1',
-    groupId: '1',
+    tableId: initialData.tableId,
+    groupId: groupId,
     isAdmin: true
   });
   
@@ -171,7 +173,7 @@ const AppointmentModal: React.FC<AppointmentModalProps> = ({
         body: JSON.stringify({ 
           phone: phoneToSend, 
           name: name, 
-          groupId: parseInt(formData.groupId) || 1 
+          groupId: groupId 
         }),
       });
 
@@ -259,8 +261,8 @@ const AppointmentModal: React.FC<AppointmentModalProps> = ({
           from: '',
           to: '',
           currentDate: getCurrentDateTime(),
-          tableId: '1',
-          groupId: '1',
+          tableId: initialData.tableId,
+          groupId: groupId,
           isAdmin: true
         });
         

@@ -4,6 +4,8 @@ import { supabase } from '@/lib/supabase';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import Image from 'next/image';
+import SignInWithGoogleButton from '@/components/SignInWithGoogleButton';
+import { login } from '@/lib/auth-actions';
 
 const SignInPage = () => {
     const [email, setEmail] = useState('');
@@ -71,16 +73,15 @@ const SignInPage = () => {
                             <img src='logo.svg' width={150} alt="Logo" />
                         </div>
 
-                        <form onSubmit={handleSubmit} className='text-right'>
+                        <form className='text-right' action="">
                             <div className="mb-[20px]">
                                 <label htmlFor="email" className="block mb-[8px] font-medium text-[#444]">البريد الإلكتروني</label>
                                 <input
                                     type="email"
                                     id="email"
+                                    name='email'
                                     placeholder="أدخل بريدك الإلكتروني"
                                     required
-                                    value={email}
-                                    onChange={(e) => setEmail(e.target.value)}
                                     className="w-full p-[15px] border-2 border-[#eee] rounded-[10px] text-base font-[Tajawal] transition-all duration-300 focus:border-[#1db954] focus:shadow-[0_0_0_3px_rgba(29,185,84,0.2)] focus:outline-none"
                                 />
                             </div>
@@ -90,25 +91,14 @@ const SignInPage = () => {
                                 <input
                                     type="password"
                                     id="password"
+                                    name='password'
                                     placeholder="أدخل كلمة المرور"
                                     required
-                                    value={password}
-                                    onChange={(e) => setPassword(e.target.value)}
                                     className="w-full p-[15px] border-2 border-[#eee] rounded-[10px] text-base font-[Tajawal] transition-all duration-300 focus:border-[#1db954] focus:shadow-[0_0_0_3px_rgba(29,185,84,0.2)] focus:outline-none"
                                 />
                             </div>
 
                             <div className="flex items-center justify-between mb-[20px]">
-                                <div className="flex items-center">
-                                    <input
-                                        type="checkbox"
-                                        id="rememberMe"
-                                        checked={rememberMe}
-                                        onChange={(e) => setRememberMe(e.target.checked)}
-                                        className="ml-2"
-                                    />
-                                    <label htmlFor="rememberMe" className="text-sm text-gray-600">تذكرني</label>
-                                </div>
                                 <Link href="/forgot-password" className="text-sm text-[#1db954] hover:underline">
                                     نسيت كلمة المرور؟
                                 </Link>
@@ -123,6 +113,7 @@ const SignInPage = () => {
                             <button
                                 type="submit"
                                 disabled={loading}
+                                formAction={login}
                                 className="w-full bg-[#1db954] text-white py-[15px] px-[30px] rounded-[10px] font-medium text-base transition-all duration-300 hover:bg-[#1ed760] disabled:opacity-50 disabled:cursor-not-allowed shadow-md hover:shadow-lg"
                             >
                                 {loading ? 'جاري تسجيل الدخول...' : 'تسجيل الدخول'}
@@ -137,19 +128,7 @@ const SignInPage = () => {
                                 </div>
                             </div>
 
-                            <button
-                                type="button"
-                                onClick={handleGoogleSignIn}
-                                disabled={loading}
-                                className="w-full flex items-center justify-center gap-2 bg-white text-gray-700 py-[15px] px-[30px] rounded-[10px] font-medium text-base transition-all duration-300 hover:bg-gray-50 border-2 border-gray-200 disabled:opacity-50 disabled:cursor-not-allowed shadow-md hover:shadow-lg"
-                            >
-                                <img
-                                    src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg"
-                                    alt="Google"
-                                    className="w-5 h-5"
-                                />
-                                {loading ? 'جاري تسجيل الدخول...' : 'تسجيل الدخول باستخدام جوجل'}
-                            </button>
+                            <SignInWithGoogleButton loading={loading}/>
 
                             <div className="mt-[20px] text-sm text-gray-600">
                                 ليس لديك حساب؟{' '}
@@ -161,6 +140,7 @@ const SignInPage = () => {
                     </div>
                 </div>
             </div>
+            
         </div>
     );
 };

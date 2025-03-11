@@ -2,9 +2,9 @@
 import { useState, useEffect } from 'react';
 import AppointmentModal from '@/components/add_slot/AddSlot';
 import ClosedSlotsTable from '@/components/Tabel/Table';
-import { supabase } from '@/lib/supabase';
-import PlayerChooser from '@/components/PlayerChooser';
-import ParentComponent from '@/components/playerChooserTest';
+import { createClient } from '@/utils/supabase/client';
+import SignInPage from './signin/page';
+import { useAuth } from '@/context/AuthContext';
 
 interface fieldsData{
   id: string,
@@ -22,8 +22,11 @@ const FieldSchedule = () => {
   const [fieldsData, setFieldsData] = useState<fieldsData[]>([])
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const [isLoadingFields, setIsLoadingFields] = useState<boolean>(true)
+  const {user, groupId, loading} = useAuth()
+  const supabase = createClient();
+
   
-  async function fetchFieldsData(groupId: number = 1){
+  async function fetchFieldsData(groupId: number){
     try {
       setIsLoadingFields(true)
       const {data, error} = await supabase.from("Fields").select("id, name, working_from, working_to, min_unit").eq("group_id" , groupId).eq("type", "separate")
@@ -49,15 +52,21 @@ const FieldSchedule = () => {
       }
       setIsLoadingFields(false)
     } catch (err) {
+      console.log(err)
       console.error('Error fetching fields data:', err)
       setFieldsData([])
+      setIsLoadingFields(false)
     }
   }
 
+ 
   // Fetch fields data on component mount
   useEffect(() => {
-    fetchFieldsData()
-  }, [])
+    if(!user || loading){
+      return
+    }
+    fetchFieldsData(groupId)
+  }, [groupId])
 
   useEffect(() => {
     const selectedField = fieldsData.find(field => field.id == fieldId);
@@ -87,7 +96,40 @@ const FieldSchedule = () => {
     setFieldId(e.target.value);
   };
 
+  if (loading) return <div>Loading...</div>
+  if (!user) return <div>Please log in</div>
+  if(user == null && !loading){
+    return <SignInPage/>
+  }
+
+  if(user && !loading){
+    console.log(user)
+    console.log("groupid", groupId)
+  }
+
+  // Check if fields exist after loading is complete
+  if (!isLoadingFields && fieldsData.length === 0) {
+    return (
+      <div className="container mx-auto p-4 font-arabic" dir="rtl">
+        <div className="bg-white p-8 rounded-xl shadow-md border border-gray-100 mb-6 text-center">
+          <h2 className="text-xl font-bold text-gray-800 mb-4">لا توجد ملاعب متاحة</h2>
+          <p className="text-gray-600 mb-6">لم يتم العثور على أي ملاعب. يرجى إنشاء ملعب جديد للبدء.</p>
+          <button 
+            className="px-6 py-2 bg-emerald-500 text-white rounded-lg hover:bg-emerald-600 transition-colors focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:ring-opacity-50"
+            onClick={() => {
+              // Add functionality to create a new field
+              console.log("Create new field button clicked");
+            }}
+          >
+            إنشاء ملعب جديد
+          </button>
+        </div>
+      </div>
+    );
+  }
+
   return (
+    
     <div className="container mx-auto p-4 font-arabic" dir="rtl">
       {/* Filters Section */}
       <div className="bg-white p-6 rounded-xl shadow-md border border-gray-100 mb-6 transition-all hover:shadow-lg">
@@ -125,7 +167,7 @@ const FieldSchedule = () => {
           </div>
 
           <div className='w-full'>
-            <AppointmentModal minUnit={fieldMinUnit}/>
+            <AppointmentModal groupId={groupId} minUnit={fieldMinUnit} initialData={{tableId: fieldId}}/>
           </div>
         </div>
       </div>
@@ -134,7 +176,7 @@ const FieldSchedule = () => {
       {
         !isLoading && !isLoadingFields ? 
         <div className={`transition-opacity duration-300 ${isLoading ? 'opacity-50' : 'opacity-100'}`}>
-          <ClosedSlotsTable fieldId={fieldId} selectedDate={selectedDate} minUnit={fieldMinUnit} workingFrom={fieldWorkingHours[0]} workingTo={fieldWorkingHours[1]} />
+          <ClosedSlotsTable groupId={groupId} fieldId={fieldId} selectedDate={selectedDate} minUnit={fieldMinUnit} workingFrom={fieldWorkingHours[0]} workingTo={fieldWorkingHours[1]} />
         </div>
         :
         <div></div>
