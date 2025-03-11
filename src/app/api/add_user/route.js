@@ -26,6 +26,12 @@ export async function POST(request){
         }, { status: 400 })
     }
 
+    const {data, error} = await supabase.from('Users').select("id").eq("group_id", groupId).eq("phone", phone)
+
+    if(data.length > 0){
+        return NextResponse.json({ message: `هذ الرقم مسجل بالفعل`}, {status: 402})
+    }
+
     const { phone, name,  groupId } = body
 
     const response = await addUser(phone, name,  groupId)
