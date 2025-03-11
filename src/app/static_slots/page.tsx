@@ -3,6 +3,7 @@ import StaticSlots from '@/components/StaticSlots';
 import { useAuth } from '@/context/AuthContext';
 import { useEffect } from 'react';
 import SignInPage from '../signin/page';
+import Loading from '@/components/Loading';
 
 const StaticSlotsPage = () => {
   const {user, groupId, loading} = useAuth()
@@ -13,7 +14,7 @@ const StaticSlotsPage = () => {
 
   if(loading){
     return(
-      <div>loading...</div>
+      <Loading/>
     )
   }
   if(!loading && !user){

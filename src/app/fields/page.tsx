@@ -120,13 +120,13 @@ export default function FieldsPage() {
   const EmptyState = () => (
     <div className="flex flex-col items-center justify-center py-16 px-4 text-center">
       <div className="bg-blue-50 p-6 rounded-full mb-6">
-        <MapPin size={60} className="text-blue-500" />
+        <MapPin size={60} className="text-[#1db954]" />
       </div>
       <h2 className="text-2xl font-bold mb-2">لا توجد ملاعب متاحة</h2>
       <p className="text-gray-600 mb-8 max-w-md">لم يتم العثور على أي ملاعب. يمكنك إضافة ملعب جديد للبدء.</p>
       <button 
         onClick={() => document.getElementById('add-field-button')?.click()}
-        className="bg-blue-600 hover:bg-blue-700 text-white py-3 px-6 rounded-lg font-medium transition-colors shadow-md"
+        className="bg-[#1db954] hover:bg-[#1ed760] text-white py-3 px-6 rounded-lg font-medium transition-colors shadow-md"
       >
         إضافة ملعب جديد
       </button>
@@ -143,7 +143,7 @@ export default function FieldsPage() {
       <p className="text-gray-600 mb-8 max-w-md">{message}</p>
       <button 
         onClick={() => fetchFields()}
-        className="bg-blue-600 hover:bg-blue-700 text-white py-3 px-6 rounded-lg font-medium transition-colors shadow-md"
+        className="bg-green-600 hover:bg-green-700 text-white py-3 px-6 rounded-lg font-medium transition-colors shadow-md"
       >
         إعادة المحاولة
       </button>
@@ -157,7 +157,7 @@ export default function FieldsPage() {
   return (
     <div className="bg-gray-50 min-h-screen pb-12" dir="rtl">
       {/* Header with stats */}
-      <div className="bg-gradient-to-l from-blue-600 to-blue-800 text-white py-8 px-4 mb-6">
+      <div className="bg-gradient-to-l from-green-600 to-green-800 text-white py-8 px-4 mb-6">
         <div className="container mx-auto">
           <div className="flex flex-col md:flex-row justify-between items-center mb-6">
             <h1 className="text-3xl font-bold mb-4 md:mb-0">الملاعب</h1>
@@ -204,7 +204,7 @@ export default function FieldsPage() {
                 <div className="px-5 pb-5 mt-auto">
                   <button 
                     onClick={() => handleFieldClick(field.id)}
-                    className="w-full bg-blue-600 hover:bg-blue-700 text-white py-3 rounded-lg transition-colors font-medium text-center"
+                    className="w-full bg-green-600 hover:bg-green-700 text-white py-3 rounded-lg transition-colors font-medium text-center"
                   >
                     عرض التفاصيل
                   </button>

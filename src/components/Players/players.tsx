@@ -66,10 +66,47 @@ const Players: React.FC<PlayersProps> = ({groupId}) => {
 
   if (loading) {
     return (
-      <div className="flex justify-center items-center min-h-screen bg-gray-50">
-        <div className="animate-pulse flex flex-col items-center">
-          <div className="w-12 h-12 border-4 border-blue-500 border-t-transparent rounded-full animate-spin"></div>
-          <p className="mt-4 text-gray-700 font-medium">Loading players...</p>
+      <div className="max-w-4xl mx-auto p-6 bg-gray-50 min-h-screen">
+        <h1 className="text-2xl font-bold text-gray-800 mb-6">اللاعبين</h1>
+        
+        {/* Skeleton for search bar */}
+        <div className="mb-6 relative">
+          <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+            <div className="h-5 w-5 bg-gray-300 rounded"></div>
+          </div>
+          <div className="w-full h-12 bg-gray-200 rounded-lg animate-pulse"></div>
+        </div>
+        
+        {/* Skeleton for player cards */}
+        <div className="grid gap-4 md:grid-cols-2">
+          {[...Array(6)].map((_, index) => (
+            <div key={index} className="bg-white rounded-lg shadow-md p-4 animate-pulse">
+              <div className="flex justify-between items-center">
+                <div className="flex-1 space-y-2">
+                  <div className="h-5 bg-gray-300 rounded w-3/4"></div>
+                  <div className="h-4 bg-gray-300 rounded w-1/2"></div>
+                </div>
+                <div className="h-8 w-8 bg-gray-300 rounded-full"></div>
+              </div>
+            </div>
+          ))}
+        </div>
+        
+        {/* Skeleton for add player form */}
+        <div className="mt-6">
+          <div className="bg-white rounded-lg shadow-md p-4 animate-pulse">
+            <div className="h-5 bg-gray-300 rounded w-1/3 mb-4"></div>
+            <div className="space-y-4">
+              <div className="h-12 bg-gray-200 rounded-lg"></div>
+              <div className="h-12 bg-gray-200 rounded-lg"></div>
+              <div className="h-10 bg-gray-300 rounded w-1/3 mt-4"></div>
+            </div>
+          </div>
+        </div>
+        
+        {/* Skeleton for player count text */}
+        <div className="mt-6 text-center">
+          <div className="h-4 bg-gray-200 rounded w-32 mx-auto"></div>
         </div>
       </div>
     );
@@ -101,7 +138,7 @@ const Players: React.FC<PlayersProps> = ({groupId}) => {
 
   return (
     <div className="max-w-4xl mx-auto p-6 bg-gray-50 min-h-screen">
-      <h1 className="text-2xl font-bold text-gray-800 mb-6">Player Directory</h1>
+      <h1 className="text-2xl font-bold text-gray-800 mb-6">اللاعبين</h1>
       
       <div className="mb-6 relative">
         <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
@@ -111,7 +148,7 @@ const Players: React.FC<PlayersProps> = ({groupId}) => {
         </div>
         <input
           type="text"
-          placeholder="Search players..."
+          placeholder="بحث في اللاعبين..."
           className="pl-10 w-full p-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors duration-300"
           value={searchTerm}
           onChange={(e) => setSearchTerm(e.target.value)}
@@ -123,8 +160,8 @@ const Players: React.FC<PlayersProps> = ({groupId}) => {
           <svg className="mx-auto h-12 w-12 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9.172 16.172a4 4 0 015.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
           </svg>
-          <h3 className="mt-2 text-lg font-medium text-gray-900">No players found</h3>
-          <p className="mt-1 text-gray-500">Try adjusting your search term or check back later.</p>
+          <h3 className="mt-2 text-lg font-medium text-gray-900">لم يتم العثور علي لاعبين</h3>
+          <p className="mt-1 text-gray-500"></p>
         </div>
       ) : (
         <div className="grid gap-4 md:grid-cols-2">
@@ -139,7 +176,7 @@ const Players: React.FC<PlayersProps> = ({groupId}) => {
       </div>
 
       <div className="mt-6 text-center text-sm text-gray-500">
-        Showing {filteredPlayers.length} of {players.length} players
+        عرض {filteredPlayers.length} من {players.length} لاعبين
       </div>
     </div>
   );

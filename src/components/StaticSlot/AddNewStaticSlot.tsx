@@ -430,7 +430,7 @@ const AddNewStaticSlot: React.FC<AppointmentModalProps> = ({
                       key={day}
                       className={`p-2 rounded-md cursor-pointer transition text-center ${
                         selectedDay === day 
-                          ? 'bg-indigo-600 text-white' 
+                          ? 'bg-[#1db954] text-white' 
                           : 'bg-white text-gray-700 hover:bg-indigo-100'
                       }`}
                       onClick={() => setSelectedDay(day)}
@@ -450,7 +450,7 @@ const AddNewStaticSlot: React.FC<AppointmentModalProps> = ({
                       key={key}
                       className={`p-2 rounded-md cursor-pointer transition text-center flex-1 ${
                         weekOption === key 
-                          ? 'bg-indigo-600 text-white' 
+                          ? 'bg-[#1db954] text-white' 
                           : 'bg-white text-gray-700 hover:bg-indigo-100'
                       }`}
                       onClick={() => setWeekOption(key)}
@@ -459,7 +459,7 @@ const AddNewStaticSlot: React.FC<AppointmentModalProps> = ({
                     </div>
                   ))}
                 </div>
-                <div className="mt-2 text-sm text-indigo-700 bg-indigo-100 p-2 rounded-md text-center">
+                <div className="mt-2 text-sm text-[#1db954] bg-[#edfff3] p-2 rounded-md text-center">
                   سيتم الحجز في {arabicDays[selectedDay]} {weekOptionLabels[weekOption]}
                 </div>
               </div>
@@ -513,7 +513,7 @@ const AddNewStaticSlot: React.FC<AppointmentModalProps> = ({
               <div className="flex items-center justify-between">
                 <button
                   type="submit"
-                  className={`bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded focus:outline-none focus:shadow-outline w-full ${isLoading ? 'opacity-50 cursor-not-allowed' : ''}`}
+                  className={`w-full bg-[#1db954] text-white py-2 px-4 rounded-md font-medium text-base transition-all duration-300 hover:bg-[#1ed760] disabled:opacity-50 disabled:cursor-not-allowed shadow-md hover:shadow-lg${isLoading ? 'opacity-50 cursor-not-allowed' : ''}`}
                   disabled={isLoading}
                 >
                   {isLoading ? 'جاري الإضافة...' : 'إضافة موعد'}

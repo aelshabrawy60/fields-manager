@@ -2,10 +2,11 @@ import React from 'react';
 import { format } from 'date-fns';
 import { ar } from 'date-fns/locale';
 
-interface FieldName{
+interface FieldName {
   id: number,
   name: string
 }
+
 interface RecordProps {
   action: 'add' | 'edit' | 'cancel';
   slot_id: number;
@@ -49,65 +50,80 @@ const Record: React.FC<RecordProps> = ({
     }
   };
 
-  const fromFormatted = formatDateToArabic(from);
+  const fromDate = formatDateToArabic(from);
   const dayInArabic = getDayInArabic(from);
+  const fieldName = fieldsNames?.find(field => field.id == field_id)?.name || '';
 
-  // Get icon and color based on action
+  // Get action details based on action type
   const getActionDetails = () => {
     switch (action) {
       case 'add':
         return {
-          icon: '✅',
-          color: 'bg-green-100 text-green-800',
-          text: `تم إضافة حجز باسم ${name} يوم ${dayInArabic} ${fromFormatted}`
+          emoji: '✅',
+          color: 'bg-green-50 border-green-200',
+          textColor: 'text-green-700',
+          actionText: 'إضافة',
         };
       case 'edit':
         return {
-          icon: '✏️',
-          color: 'bg-blue-100 text-blue-800',
-          text: `تم تعديل حجز باسم ${name} يوم ${dayInArabic} ${fromFormatted}`
+          emoji: '✏️',
+          color: 'bg-blue-50 border-blue-200',
+          textColor: 'text-blue-700',
+          actionText: 'تعديل',
         };
       case 'cancel':
         return {
-          icon: '❌',
-          color: 'bg-red-100 text-red-800',
-          text: `تم إلغاء حجز باسم ${name} يوم ${dayInArabic} ${fromFormatted}`
+          emoji: '❌',
+          color: 'bg-red-50 border-red-200',
+          textColor: 'text-red-700',
+          actionText: 'إلغاء',
         };
       default:
         return {
-          icon: 'ℹ️',
-          color: 'bg-gray-100 text-gray-800',
-          text: `حجز باسم ${name}`
+          emoji: 'ℹ️',
+          color: 'bg-gray-50 border-gray-200',
+          textColor: 'text-gray-700',
+          actionText: 'حجز',
         };
     }
   };
 
-  const { icon, color, text } = getActionDetails();
+  const { emoji, color, textColor, actionText } = getActionDetails();
 
   return (
-    <div>
-      <div className='text-center p-2 px-3 bg-gray-100 rounded-t-lg flex justify-between items-center'>
-          <div>
-            {fieldsNames?.find(field => field.id == field_id)?.name}
+    <div className={`mb-3 rounded-lg border shadow-sm ${color}`}>
+      <div className="p-3">
+        {/* Header with action type and time */}
+        <div className="flex justify-between items-center mb-2">
+          <div className="flex items-center gap-1">
+            <span>{emoji}</span>
+            <span className={`text-sm font-bold ${textColor}`}>{actionText}</span>
           </div>
-          <div className="text-xs opacity-50 text-right">
-            {formatDateToArabic(created_at)}
-          </div>
-      </div>
-      <div className={`rounded-b-lg p-4 shadow-sm mb-3 rtl ${color}`}>
+          <span className="text-xs text-gray-500">{fieldName}</span>
+        </div>
         
-        <div className="flex items-center justify-between">
-          <div className="flex items-center space-x-2 space-x-reverse">
-            <span className="text-xl">{icon}</span>
-            <div>
-              <p className="font-bold text-right">{text}</p>
-              <p className="text-sm opacity-75 text-right">هاتف: {phone}</p>
-              <p className="text-sm opacity-75 text-right">
-                من {formatDateToArabic(from)} إلى {formatDateToArabic(to)}
-              </p>
-            </div>
+        {/* Name and booking details */}
+        <div className="mb-2">
+          <div className="flex justify-between items-center">
+            <h3 className="font-bold">{name}</h3>
+            <span className="text-xs text-gray-500">{formatDateToArabic(created_at)}</span>
           </div>
-          
+        </div>
+        
+        {/* Time and date details */}
+        <div className="space-y-1 text-sm">
+          <div className="flex items-center gap-1">
+            <span className="text-gray-600">📅</span>
+            <span>{dayInArabic}</span>
+          </div>
+          <div className="flex items-center gap-1">
+            <span className="text-gray-600">⏰</span>
+            <span>{fromDate}</span>
+          </div>
+          <div className="flex items-center gap-1">
+            <span className="text-gray-600">📱</span>
+            <span dir="ltr">{phone}</span>
+          </div>
         </div>
       </div>
     </div>

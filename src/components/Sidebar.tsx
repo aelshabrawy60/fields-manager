@@ -2,11 +2,12 @@
 // components/Sidebar.tsx
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
-import { X, Menu, ChevronRight, ChevronLeft } from 'react-feather';
+import { X, Menu, ChevronRight, ChevronLeft, Table } from 'react-feather';
 import { Home, Users, Settings, Calendar, FileText, HelpCircle } from 'react-feather';
 import { usePathname } from 'next/navigation';
 import { GrSchedule } from 'react-icons/gr';
 import { RiRobot2Fill, RiRobot2Line } from 'react-icons/ri';
+import { Table2Icon } from 'lucide-react';
 
 // Define types for menu items
 export interface SidebarItem {
@@ -32,7 +33,7 @@ const items: SidebarItem[] = [
   { 
     title: 'الجداول',
     path: '/',
-    icon: <Home size={20} />,
+    icon: <Table2Icon size={20} />,
   },
   {
     title : 'الحجوزات المثبتة',
@@ -40,10 +41,10 @@ const items: SidebarItem[] = [
     icon: <GrSchedule size={20}/>
   },
   { 
-    title: 'المستخدمين',
+    title: 'اللاعبين',
     path: '/players',
     icon: <Users size={20} />,
-    badge: '5',
+    
   },
   { 
     title: 'الملاعب',
@@ -51,9 +52,10 @@ const items: SidebarItem[] = [
     icon: <Calendar size={20} />,
   },
   { 
-    title: 'التقارير',
+    title: 'السجل',
     path: '/records',
     icon: <FileText size={20} />,
+    badge: '5',
   },
   {
     title: "الحجز  الآلي",
@@ -64,7 +66,7 @@ const items: SidebarItem[] = [
 
 // Custom logo component
 const logo = (
-  <div className="bg-blue-600 text-white p-2 rounded-md">
+  <div className="bg-green-600 text-white p-2 rounded-md">
     <span className="font-bold">نظام</span>
   </div>
 );
@@ -82,7 +84,7 @@ const Sidebar: React.FC<SidebarProps> = ({
   defaultExpanded = true,
   onToggle,
   className = '',
-  activeItemClassName = 'bg-blue-50 text-blue-600 border-r-4 border-blue-600',
+  activeItemClassName = 'bg-green-50 text-green-600 border-r-4 border-[#1db954]',
   itemClassName = 'text-gray-700 hover:bg-gray-100',
   logoClassName = '',
 }) => {
@@ -228,7 +230,7 @@ const Sidebar: React.FC<SidebarProps> = ({
                   )}
                 </div>
                 {item.badge && (expanded || isMobile) && (
-                  <span className="bg-blue-100 text-blue-800 text-xs font-medium px-2.5 py-0.5 rounded-full">
+                  <span className="bg-blue-100 text-green-800 text-xs font-medium px-2.5 py-0.5 rounded-full">
                     {item.badge}
                   </span>
                 )}

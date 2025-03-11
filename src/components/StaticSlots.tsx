@@ -211,7 +211,7 @@ const StaticSlots: React.FC<StaticSlotsProps> = ({groupId}) => {
       <p className="text-gray-500 mb-4 text-center max-w-md">لم يتم العثور على أي حجوزات مثبتة لهذا الملعب. يمكنك إضافة حجز جديد باستخدام الزر أدناه.</p>
       <button
         onClick={() => setIsAddModalOpen(true)}
-        className="flex items-center px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 transition-colors"
+        className="flex items-center gap-3 bg-[#1db954] text-white py-2 px-4 rounded-md font-medium text-base transition-all duration-300 hover:bg-[#1ed760] disabled:opacity-50 disabled:cursor-not-allowed shadow-md hover:shadow-lg"
       >
         <Plus className="h-4 w-4 mr-2" />
         إضافة حجز جديد
@@ -274,7 +274,7 @@ const StaticSlots: React.FC<StaticSlotsProps> = ({groupId}) => {
           <motion.button
             whileTap={{ scale: 0.97 }}
             onClick={() => setIsAddModalOpen(true)}
-            className="flex items-center px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 transition-colors"
+            className="flex items-center gap-3 bg-[#1db954] text-white py-2 px-4 rounded-md font-medium text-base transition-all duration-300 hover:bg-[#1ed760] disabled:opacity-50 disabled:cursor-not-allowed shadow-md hover:shadow-lg"
           >
             <Plus className="h-4 w-4 mr-2" />
             إضافة حجز جديد

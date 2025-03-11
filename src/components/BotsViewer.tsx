@@ -125,9 +125,6 @@ const BotsViewer: React.FC<BotsViewerProps> = ({ groupId, title = "الحجز  �
           </div>
           <h3 className="text-lg font-medium text-gray-800 mb-2">لا توجد روبوتات</h3>
           <p className="text-gray-500 mb-4">لم يتم إضافة أي روبوتات لهذه المجموعة بعد.</p>
-          <button className="bg-blue-600 hover:bg-blue-700 text-white py-2 px-4 rounded-md">
-            إضافة روبوت جديد
-          </button>
         </div>
       )}
 
@@ -146,13 +143,6 @@ const BotsViewer: React.FC<BotsViewerProps> = ({ groupId, title = "الحجز  �
               onDetailsClick={() => handleBotDetails(bot.id)}
             />
           ))}
-        </div>
-      )}
-
-      {/* No Search Results */}
-      {!loading && !isError && searchTerm && filteredBots.length === 0 && (
-        <div className="text-center py-8">
-          <p className="text-gray-500">لا توجد نتائج لـ "{searchTerm}"</p>
         </div>
       )}
     </div>

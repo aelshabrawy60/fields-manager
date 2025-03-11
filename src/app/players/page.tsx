@@ -5,6 +5,7 @@ import Players from '@/components/Players/players'
 import { useAuth } from '@/context/AuthContext'
 import React, { useEffect } from 'react'
 import SignInPage from '../signin/page'
+import Loading from '@/components/Loading'
 
 function page() {
   const {user, groupId, loading} = useAuth()
@@ -15,7 +16,7 @@ function page() {
 
   if(loading){
     return(
-      <div>loading...</div>
+      <Loading/>
     )
   }
   if(!loading && !user){

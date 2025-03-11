@@ -147,7 +147,7 @@ const AddField: React.FC<AddFieldProps> = ({ onFieldAdded, fieldsData, groupsDat
     <>
       <motion.button
         onClick={() => setIsModalOpen(true)}
-        className="w-full max-w-md mx-auto mb-6 px-6 py-3 bg-blue-600 text-white rounded-md hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-opacity-50 transition-all duration-300 shadow-lg"
+        className="w-full max-w-md mx-auto mb-6 px-6 py-3 bg-green-600 text-white rounded-md hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-green-500 focus:ring-opacity-50 transition-all duration-300 shadow-lg"
         whileHover={{ scale: 1.03 }}
         whileTap={{ scale: 0.98 }}
       >
@@ -178,7 +178,7 @@ const AddField: React.FC<AddFieldProps> = ({ onFieldAdded, fieldsData, groupsDat
             >
               <div className="flex justify-between items-center mb-6">
                 <h2 className="text-2xl font-bold text-gray-800 flex items-center">
-                  <span className="bg-blue-100 text-blue-800 text-sm font-semibold h-6 w-6 rounded-full flex items-center justify-center mr-2">
+                  <span className="bg-blue-100 text-green-800 text-sm font-semibold h-6 w-6 rounded-full flex items-center justify-center mr-2">
                     {currentStep}
                   </span>
                   {currentStep === 1 ? 'معلومات الملعب الأساسية' : 
@@ -199,7 +199,7 @@ const AddField: React.FC<AddFieldProps> = ({ onFieldAdded, fieldsData, groupsDat
               {/* Progress bar */}
               <div className="w-full bg-gray-200 h-2 rounded-full mb-6 overflow-hidden">
                 <div 
-                  className="bg-blue-600 h-2 rounded-full transition-all duration-300"
+                  className="bg-green-600 h-2 rounded-full transition-all duration-300"
                   style={{ width: `${(currentStep / 3) * 100}%` }}
                 ></div>
               </div>
@@ -249,7 +249,7 @@ const AddField: React.FC<AddFieldProps> = ({ onFieldAdded, fieldsData, groupsDat
                         value={name}
                         onChange={(e) => setName(e.target.value)}
                         onBlur={() => markAsTouched('name')}
-                        className={`w-full px-4 py-2 border text-black border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 ${
+                        className={`w-full px-4 py-2 border text-black border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-500 ${
                           touched.name && !name.trim() ? 'border-red-500 bg-red-50' : ''
                         }`}
                         placeholder="أدخل اسم الملعب"
@@ -268,7 +268,7 @@ const AddField: React.FC<AddFieldProps> = ({ onFieldAdded, fieldsData, groupsDat
                         id="description"
                         value={description}
                         onChange={(e) => setDescription(e.target.value)}
-                        className="w-full px-4 py-2 border text-black border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                        className="w-full px-4 py-2 border text-black border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:green-blue-500"
                         placeholder="أدخل وصف الملعب"
                         rows={3}
                       />
@@ -282,7 +282,7 @@ const AddField: React.FC<AddFieldProps> = ({ onFieldAdded, fieldsData, groupsDat
                         id="fieldType"
                         value={fieldType}
                         onChange={(e) => setFieldType(e.target.value as 'separate' | 'parent')}
-                        className="w-full px-4 py-2 border text-black border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                        className="w-full px-4 py-2 border text-black border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-500"
                         required
                       >
                         <option value="separate">ملعب منفصل</option>
@@ -316,7 +316,7 @@ const AddField: React.FC<AddFieldProps> = ({ onFieldAdded, fieldsData, groupsDat
                                   id={`field-${field.id}`}
                                   checked={selectedChildFields.includes(String(field.id))}
                                   onChange={() => handleChildFieldToggle(String(field.id))}
-                                  className="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded ml-2"
+                                  className="h-4 w-4 text-green-600 focus:ring-green-500 border-gray-300 rounded ml-2"
                                 />
                                 <label htmlFor={`field-${field.id}`} className="block text-sm text-gray-900 cursor-pointer w-full">
                                   {field.name}
@@ -349,7 +349,7 @@ const AddField: React.FC<AddFieldProps> = ({ onFieldAdded, fieldsData, groupsDat
                           type="time"
                           value={workingFrom}
                           onChange={(e) => setWorkingFrom(e.target.value)}
-                          className="w-full px-4 py-2 border text-black border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                          className="w-full px-4 py-2 border text-black border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:green-blue-500"
                         />
                       </div>
                       <div>
@@ -361,7 +361,7 @@ const AddField: React.FC<AddFieldProps> = ({ onFieldAdded, fieldsData, groupsDat
                           type="time"
                           value={workingTo}
                           onChange={(e) => setWorkingTo(e.target.value)}
-                          className="w-full px-4 py-2 border text-black border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                          className="w-full px-4 py-2 border text-black border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-500"
                         />
                       </div>
                     </div>
@@ -377,7 +377,7 @@ const AddField: React.FC<AddFieldProps> = ({ onFieldAdded, fieldsData, groupsDat
                     className="space-y-4"
                   >
                     <div className="bg-blue-50 p-4 rounded-lg">
-                      <h3 className="text-lg font-medium text-blue-800 mb-3">مراجعة معلومات الملعب</h3>
+                      <h3 className="text-lg font-medium text-green-800 mb-3">مراجعة معلومات الملعب</h3>
                       
                       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                         <div>
@@ -451,7 +451,7 @@ const AddField: React.FC<AddFieldProps> = ({ onFieldAdded, fieldsData, groupsDat
                         }
                         nextStep();
                       }}
-                      className="px-6 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-opacity-50 transition-all duration-300 flex-1"
+                      className="px-6 py-2 bg-green-600 text-white rounded-md hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-green-500 focus:ring-opacity-50 transition-all duration-300 flex-1"
                     >
                       التالي
                     </button>

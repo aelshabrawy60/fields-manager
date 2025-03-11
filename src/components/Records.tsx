@@ -3,7 +3,6 @@
 import React, { useState, useEffect } from 'react';
 import Record from './Record';
 import { supabase } from '@/lib/supabase';
-import { da } from 'date-fns/locale';
 
 interface RecordsProps {
   groupId: number;
@@ -26,6 +25,20 @@ interface FieldName{
   id: number,
   name: string
 }
+
+const SkeletonRecord = () => (
+  <div className="p-4 border rounded-lg shadow-sm bg-white">
+    <div className="flex justify-between items-start">
+      <div className="h-6 w-24 bg-gray-200 rounded animate-pulse"></div>
+      <div className="h-6 w-32 bg-gray-200 rounded animate-pulse"></div>
+    </div>
+    <div className="mt-3 space-y-2">
+      <div className="h-5 w-3/4 bg-gray-200 rounded animate-pulse"></div>
+      <div className="h-5 w-1/2 bg-gray-200 rounded animate-pulse"></div>
+      <div className="h-5 w-2/3 bg-gray-200 rounded animate-pulse"></div>
+    </div>
+  </div>
+);
 
 const Records: React.FC<RecordsProps> = ({ groupId }) => {
   const [records, setRecords] = useState<RecordData[]>([]);
@@ -83,11 +96,11 @@ const Records: React.FC<RecordsProps> = ({ groupId }) => {
 
   if (loading) {
     return (
-      <div className="p-4 text-center">
-        <div className="inline-block h-8 w-8 animate-spin rounded-full border-4 border-solid border-current border-r-transparent" role="status">
-          <span className="sr-only">جاري التحميل...</span>
-        </div>
-        <p className="mt-2 text-gray-600">جاري تحميل السجلات...</p>
+      <div className="space-y-4 p-4">
+        <h2 className="text-xl font-bold text-right mb-4">سجل النشاطات</h2>
+        {[1, 2, 3, 4].map((item) => (
+          <SkeletonRecord key={item} />
+        ))}
       </div>
     );
   }

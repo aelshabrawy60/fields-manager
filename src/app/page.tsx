@@ -14,6 +14,33 @@ interface fieldsData{
   min_unit: number
 }
 
+// Skeleton components
+const SkeletonFilters = () => (
+  <div className="bg-white p-6 rounded-xl shadow-md border border-gray-100 mb-6 transition-all">
+    <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+      <div className="h-10 bg-gray-200 rounded-lg animate-pulse"></div>
+      <div className="h-10 bg-gray-200 rounded-lg animate-pulse"></div>
+      <div className="h-10 bg-gray-200 rounded-lg animate-pulse"></div>
+    </div>
+  </div>
+);
+
+const SkeletonTable = () => (
+  <div className="bg-white p-6 rounded-xl shadow-md border border-gray-100">
+    <div className="mb-4 h-8 bg-gray-200 w-1/4 rounded animate-pulse"></div>
+    <div className="space-y-3">
+      <div className="grid grid-cols-5 gap-4">
+        {[...Array(5)].map((_, i) => (
+          <div key={i} className="h-8 bg-gray-200 rounded animate-pulse"></div>
+        ))}
+      </div>
+      {[...Array(8)].map((_, i) => (
+        <div key={i} className="h-16 bg-gray-200 rounded animate-pulse"></div>
+      ))}
+    </div>
+  </div>
+);
+
 const FieldSchedule = () => {
   const [selectedDate, setSelectedDate] = useState<Date>(new Date());
   const [fieldId, setFieldId] = useState<string>("");
@@ -96,7 +123,15 @@ const FieldSchedule = () => {
     setFieldId(e.target.value);
   };
 
-  if (loading) return <div>Loading...</div>
+  if (loading) {
+    return (
+      <div className="container mx-auto p-4 font-arabic" dir="rtl">
+        <SkeletonFilters />
+        <SkeletonTable />
+      </div>
+    );
+  }
+  
   if (!user) return <div>Please log in</div>
   if(user == null && !loading){
     return <SignInPage/>
@@ -173,15 +208,20 @@ const FieldSchedule = () => {
       </div>
 
       {/* Table Section */}
-      {
-        !isLoading && !isLoadingFields ? 
-        <div className={`transition-opacity duration-300 ${isLoading ? 'opacity-50' : 'opacity-100'}`}>
-          <ClosedSlotsTable groupId={groupId} fieldId={fieldId} selectedDate={selectedDate} minUnit={fieldMinUnit} workingFrom={fieldWorkingHours[0]} workingTo={fieldWorkingHours[1]} />
+      {isLoading || isLoadingFields ? (
+        <SkeletonTable />
+      ) : (
+        <div className="transition-opacity duration-300 opacity-100">
+          <ClosedSlotsTable 
+            groupId={groupId} 
+            fieldId={fieldId} 
+            selectedDate={selectedDate} 
+            minUnit={fieldMinUnit} 
+            workingFrom={fieldWorkingHours[0]} 
+            workingTo={fieldWorkingHours[1]} 
+          />
         </div>
-        :
-        <div></div>
-      }
-     
+      )}
     </div>
   );
 };

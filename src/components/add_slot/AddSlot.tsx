@@ -343,7 +343,7 @@ const AppointmentModal: React.FC<AppointmentModalProps> = ({
       {!onClose && (
         <button 
           onClick={() => setIsModalOpen(true)}
-          className="bg-blue-500 w-full hover:bg-blue-700 text-white font-bold py-2 px-4 rounded"
+          className='w-full bg-[#1db954] text-white py-2 px-4 rounded-md font-medium text-base transition-all duration-300 hover:bg-[#1ed760] disabled:opacity-50 disabled:cursor-not-allowed shadow-md hover:shadow-lg'
           dir="rtl"
         >
           إضافة موعد جديد
@@ -352,7 +352,7 @@ const AppointmentModal: React.FC<AppointmentModalProps> = ({
       
       {/* Modal */}
       {isModalOpen && (
-        <div className="fixed inset-0 bg-gray-600 bg-opacity-50 flex justify-center items-center z-50">
+        <div className="fixed inset-0 bg-gray-600 bg-opacity-50 flex justify-center items-center z-50 p-4">
           <div className="bg-white p-6 rounded-lg shadow-lg w-full max-w-md" dir="rtl">
             <div className="flex justify-between items-center mb-4">
               <h2 className="text-xl font-bold">إضافة موعد جديد</h2>
@@ -469,7 +469,7 @@ const AppointmentModal: React.FC<AppointmentModalProps> = ({
               <div className="flex items-center justify-between">
                 <button
                   type="submit"
-                  className={`bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded focus:outline-none focus:shadow-outline w-full ${isLoading ? 'opacity-50 cursor-not-allowed' : ''}`}
+                  className={`w-full bg-[#1db954] text-white py-2 px-4 rounded-md font-medium text-base transition-all duration-300 hover:bg-[#1ed760] disabled:opacity-50 disabled:cursor-not-allowed shadow-md hover:shadow-lg ${isLoading ? 'opacity-50 cursor-not-allowed' : ''}`}
                   disabled={isLoading}
                 >
                   {isLoading ? 'جاري الإضافة...' : 'إضافة موعد'}
