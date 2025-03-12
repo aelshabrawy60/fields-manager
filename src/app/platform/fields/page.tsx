@@ -7,7 +7,7 @@ import AddField from '@/components/AddField';
 import { Search, Filter, Sliders, MapPin, Calendar, Users, Layers, AlertCircle } from 'react-feather';
 import { motion } from 'framer-motion';
 import { useAuth } from '@/context/AuthContext';
-import SignInPage from '../signin/page';
+import SignInPage from '@/app/signin/page';
 
 
 interface Field {
@@ -124,12 +124,7 @@ export default function FieldsPage() {
       </div>
       <h2 className="text-2xl font-bold mb-2">لا توجد ملاعب متاحة</h2>
       <p className="text-gray-600 mb-8 max-w-md">لم يتم العثور على أي ملاعب. يمكنك إضافة ملعب جديد للبدء.</p>
-      <button 
-        onClick={() => document.getElementById('add-field-button')?.click()}
-        className="bg-[#1db954] hover:bg-[#1ed760] text-white py-3 px-6 rounded-lg font-medium transition-colors shadow-md"
-      >
-        إضافة ملعب جديد
-      </button>
+      <AddField fieldsData={fields} groupId={groupId}/>
     </div>
   );
 

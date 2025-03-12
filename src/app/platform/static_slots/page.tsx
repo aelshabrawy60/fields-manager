@@ -2,7 +2,7 @@
 import StaticSlots from '@/components/StaticSlots';
 import { useAuth } from '@/context/AuthContext';
 import { useEffect } from 'react';
-import SignInPage from '../signin/page';
+import SignInPage from '@/app/signin/page';
 import Loading from '@/components/Loading';
 
 const StaticSlotsPage = () => {

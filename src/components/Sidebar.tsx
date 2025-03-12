@@ -32,34 +32,34 @@ interface SidebarProps {
 const items: SidebarItem[] = [
   { 
     title: 'الجداول',
-    path: '/',
+    path: '/platform/tabels',
     icon: <Table2Icon size={20} />,
   },
   {
     title : 'الحجوزات المثبتة',
-    path: '/static_slots',
+    path: '/platform/static_slots',
     icon: <GrSchedule size={20}/>
   },
   { 
     title: 'اللاعبين',
-    path: '/players',
+    path: '/platform/players',
     icon: <Users size={20} />,
     
   },
   { 
     title: 'الملاعب',
-    path: '/fields',
+    path: '/platform/fields',
     icon: <Calendar size={20} />,
   },
   { 
     title: 'السجل',
-    path: '/records',
+    path: '/platform/records',
     icon: <FileText size={20} />,
     badge: '5',
   },
   {
     title: "الحجز  الآلي",
-    path: '/bots',
+    path: '/platform/bots',
     icon: <RiRobot2Line size={20}/>
   }
 ];
@@ -270,7 +270,7 @@ const Sidebar: React.FC<SidebarProps> = ({
           
           
           <div className='absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2'>
-            <img src='logo.svg' width={80}></img>
+            <img src='/logo.svg' width={80}></img>
           </div>
         </nav>
       )}

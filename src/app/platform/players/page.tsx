@@ -4,7 +4,7 @@
 import Players from '@/components/Players/players'
 import { useAuth } from '@/context/AuthContext'
 import React, { useEffect } from 'react'
-import SignInPage from '../signin/page'
+import SignInPage from '@/app/signin/page'
 import Loading from '@/components/Loading'
 
 function page() {

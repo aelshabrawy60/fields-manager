@@ -213,7 +213,7 @@ const AddPlayerForm: React.FC<AddPlayerFormProps> = ({ onPlayerAdded , groupId})
                 <input
                   id="name"
                   type="text"
-                  className="w-full px-4 py-3 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 transition-colors"
+                  className="w-full px-4 py-3 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-500 transition-colors"
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   placeholder="أدخل اسم اللاعب"
@@ -235,7 +235,7 @@ const AddPlayerForm: React.FC<AddPlayerFormProps> = ({ onPlayerAdded , groupId})
                     className="custom-phone-input"
                     inputRef={phoneInputRef}
                     numberInputProps={{
-                      className: "w-full px-4 py-3 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 transition-colors",
+                      className: "w-full px-4 py-3 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-500 transition-colors",
                       style: { textAlign: 'left' }
                     }}
                   />
@@ -253,7 +253,7 @@ const AddPlayerForm: React.FC<AddPlayerFormProps> = ({ onPlayerAdded , groupId})
                 </button>
                 <button
                   type="submit"
-                  className={`px-6 py-3 bg-blue-600 text-white rounded-md hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-opacity-50 transition-all duration-300 flex-1 ${
+                  className={`w-full bg-[#1db954] text-white py-2 px-4 rounded-md font-medium text-base transition-all duration-300 hover:bg-[#1ed760] disabled:opacity-50 disabled:cursor-not-allowed shadow-md hover:shadow-lg ${
                     isSubmitting ? 'opacity-75 cursor-not-allowed' : ''
                   }`}
                   disabled={isSubmitting}

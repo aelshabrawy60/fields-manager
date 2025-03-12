@@ -29,11 +29,9 @@ export default function RootLayout({
     <html lang="en">
       <AuthProvider>
         <body
-          className={`${geistSans.variable} ${geistMono.variable} antialiased lg:mr-[260px]`}
+          className={`${geistSans.variable} ${geistMono.variable} antialiased`}
         >
-          <Sidebar
-            title="نظام الملاعب"
-          />
+          
           {children}
         </body>
       </AuthProvider>

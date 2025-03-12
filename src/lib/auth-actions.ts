@@ -23,7 +23,7 @@ export async function login(formData: FormData) {
   }
 
   revalidatePath("/", "layout");
-  redirect("/");
+  redirect("/platform/tables");
 }
 
 export async function signup(formData: FormData) {
@@ -51,7 +51,7 @@ export async function signup(formData: FormData) {
   }
 
   revalidatePath("/", "layout");
-  redirect("/");
+  redirect("/platform/tables");
 }
 
 export async function signout() {
@@ -70,6 +70,7 @@ export async function signInWithGoogle() {
   const { data, error } = await supabase.auth.signInWithOAuth({
     provider: "google",
     options: {
+      redirectTo: `${process.env.NEXT_PUBLIC_SITE_URL}/platform/tabels`,
       queryParams: {
         access_type: "offline",
         prompt: "consent",
