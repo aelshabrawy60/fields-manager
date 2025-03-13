@@ -26,7 +26,7 @@ export async function POST(request){
     }
 
 
-    const bots = await getBots(groupId)
+    const bots = await getBots()
 
 
     return NextResponse.json({bots}, {status: 200})
