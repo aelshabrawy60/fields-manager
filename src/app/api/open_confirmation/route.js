@@ -15,7 +15,7 @@ export async function POST(request){
     }
 
     // Validate required parameters
-    const requiredParams = ['intent', 'day', 'fieldId', 'groupId', 'phone']
+    const requiredParams = ['intent', 'day', 'groupId', 'phone']
     const missingParams = requiredParams.filter(param => !body[param])
     
     if (missingParams.length > 0) {
