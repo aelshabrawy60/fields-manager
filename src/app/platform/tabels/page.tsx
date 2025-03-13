@@ -130,7 +130,7 @@ const FieldSchedule = () => {
   if(user == null && !loading){
     router.push('/signin')
   }
-  
+
   if (loading) {
     return (
       <div className="container mx-auto p-4 font-arabic" dir="rtl">
@@ -152,7 +152,7 @@ const FieldSchedule = () => {
           <Link 
             prefetch
             className="px-6 py-2 w-full bg-emerald-500 text-white rounded-lg hover:bg-emerald-600 transition-colors focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:ring-opacity-50"
-            href='/fields'
+            href='/platform/fields'
           >
             إنشاء ملعب جديد
           </Link>
