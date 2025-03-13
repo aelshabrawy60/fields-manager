@@ -15,7 +15,7 @@ export async function POST(request){
     }
 
     // Validate required parameters
-    const requiredParams = ['intent', 'day', 'groupId', 'phone']
+    const requiredParams = ['intent', 'groupId', 'phone']
     const missingParams = requiredParams.filter(param => !body[param])
     
     if (missingParams.length > 0) {
@@ -46,6 +46,8 @@ async function editConfirmation(intent, day, fromH, toH, fieldId, slotId, groupI
         "fieldId": fieldId,
         "slotId": slotId
     }
+
+    console.log(confirmation, groupId, phone)
     const {data, error} = await supabase.from("chats").update([{"open_confirmation": confirmation}]).eq("phone", phone).eq("group_id", groupId)
 
     if(error){
