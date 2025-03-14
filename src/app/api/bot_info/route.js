@@ -40,6 +40,24 @@ export async function POST(request){
         // Get fields data
         const fieldsData = await getFields(groupId)
         
+        // Helper function to convert time from 24-hour to Arabic 12-hour format
+        const convertTimeToArabicFormat = (timeString) => {
+            if (!timeString) return null;
+            
+            const [hourStr] = timeString.split(':');
+            const hour = parseInt(hourStr);
+            
+            if (hour === 0) {
+                return `12 ص`;
+            } else if (hour < 12) {
+                return `${hour} ص`;
+            } else if (hour === 12) {
+                return `12 م`;
+            } else {
+                return `${hour - 12} م`;
+            }
+        };
+        
         // Filter fields by ID and transform them
         const filteredFields = fieldsData
             .filter(field => fields.includes(field.id))
@@ -54,8 +72,8 @@ export async function POST(request){
                 // Return transformed field with renamed attributes
                 return {
                     maxDurationFromNowFieldCanBeBookedInDays: available_to,
-                    workingHourStart: working_from,
-                    workingHourEnd: working_to,
+                    workingHourStart: convertTimeToArabicFormat(working_from),
+                    workingHourEnd: convertTimeToArabicFormat(working_to),
                     minAmountOfTimeUserCanBookInMinutes: min_charge,
                     maxAmountOfTimeUserCanBookInMinutes: max_charge,
                     minTimeUnitUserCanBookInMinutes: min_unit,
