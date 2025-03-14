@@ -33,7 +33,7 @@ export async function POST(request){
         return NextResponse.json({ message: `حدث خطاء`}, {status: 400})
     }
 
-    return NextResponse.json({ message: `تم الالغاء ${intent}`}, {status: 200})
+    return NextResponse.json({ message: `تم الالغاء `}, {status: 200})
 
 }
 
