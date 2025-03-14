@@ -53,7 +53,7 @@ export async function POST(request){
                 
                 // Return transformed field with renamed attributes
                 return {
-                    maxDurationFromNowFieldCanBeBooked: available_to,
+                    maxDurationFromNowFieldCanBeBookedInDays: available_to,
                     workingHourStart: working_from,
                     workingHourEnd: working_to,
                     minAmountOfTimeUserCanBookInMinutes: min_charge,
