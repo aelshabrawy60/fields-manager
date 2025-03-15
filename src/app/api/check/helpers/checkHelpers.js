@@ -14,7 +14,8 @@ export function isDateWithinBookingWindow(day, currentDate, availableDuration) {
 
 function dateStringtoObject(dateString) {
     const [day, month, year] = dateString.split("-")
-    return new Date(year, month - 1, day)
+    const date = new Date(Date.UTC(year, month - 1, day))
+    return date
 }
 
 export function convertInputsToSupabaseDate(day, from, to) {
@@ -154,7 +155,9 @@ export function mergeStaticAndDynamicSlotsForWorkingDayCustom(
     }));
     
     const dayDate = dateStringtoObject(day);
+    console.log("firssssssssstDATE", dayDate)
     const dayNum = dayDate.getDay();
+    console.log("day num", dayNum)
   
     // Convert custom boundaries to minutes
     const customStartMinutes = convertTimeToMinutes(dayStart);
@@ -206,11 +209,29 @@ export function mergeStaticAndDynamicSlotsForWorkingDayCustom(
         // CASE 2: Static slots on the next day.
         // Only include slots from the next day if they start before the custom end.
         if (slot.day === (dayNum + 1) % 7 && !slotCrosses) {
+          // check if slot is canceled but give it the next day
+          
+          const dayDate_ = dateStringtoObject(day);
+          console.log("day", dayDate)
+          dayDate_.setDate(dayDate_.getDate() + 1)
+
+          console.log("the flipped date", dayDate_.toISOString().split('T')[0])
+          console.log("slot", slot)
+          const isCanceled = isStaticSlotCanceld(slot, dayDate_.toISOString().split('T')[0])
+          console.log(isCanceled)
+          if(isCanceled){
+            return
+          }
+
+          // 
+          
           if (slotFromMinutes < customEndMinutes) {
             const nextDate = new Date(dayDate);
             nextDate.setDate(nextDate.getDate() + 1);
             slot.from = convertToISOTime(slot.from, nextDate);
             slot.to = convertToISOTime(slot.to, nextDate);
+
+            console.log("sloooot", slot)
             if(!isStaticSlotHasNotStartedYet(slot)){
                 slots.push(slot);
             }
