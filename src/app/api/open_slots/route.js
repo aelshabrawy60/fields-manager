@@ -65,7 +65,7 @@ export async function POST(request) {
 
     if(date == convertDateFormat(currentDate)){
         if(convertTimeToMinutes(fromTimestamp) < convertTimeToMinutes(currentDate)){
-            fromTimestamp = currentDate + ":60"
+            fromTimestamp = currentDate + ":59"
         }
     }
 
