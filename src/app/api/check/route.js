@@ -81,7 +81,9 @@ export async function POST(request) {
     }
 
     // Check if it's a parent field
-    const isParent = fieldsData.data[0]?.fieldData?.type === "parent";
+    const isParent = fieldsData.data[0]?.type == "parent";
+
+    console.log("isParent", isParent)
 
     const res = isReservationTimeAllowed(
         fromTimestamp,
@@ -128,9 +130,9 @@ export async function POST(request) {
     }    
     
     // Handle parent fields differently
-    if (isParent && fieldsData.data[0]?.fieldData?.childs && fieldsData.data[0].fieldData.childs.length === 2) {
+    if (isParent && fieldsData.data[0]?.childs && fieldsData.data[0].childs.length > 1) {
         // Get child field IDs
-        const childFields = fieldsData.data[0].fieldData.childs;
+        const childFields = fieldsData.data[0].childs;
         
         // Check availability for each child field
         const childChecks = await Promise.all(
