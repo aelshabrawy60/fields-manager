@@ -111,7 +111,7 @@ export default function FieldDetailPage() {
   }
 
   const handleBackClick = () => {
-    router.push('platform/fields');
+    router.push('/fields');
   };
 
   const handleDelete = () => {
