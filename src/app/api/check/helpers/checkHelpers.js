@@ -418,3 +418,20 @@ function flipDate(dateStr){
     const [day, month, year] = dateStr.split("-")
     return `${year}-${month}-${day}`
 }
+
+
+export async function checkParentFieldAvalability(params) {
+    
+}
+
+export async function addSlotToParentField(params) {
+    
+}
+
+export async function cancelSlotFromParentField(params) {
+    
+}
+
+export async function editSlotFromParentField(params) {
+    
+}
