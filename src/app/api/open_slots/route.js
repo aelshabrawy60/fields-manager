@@ -84,9 +84,12 @@ export async function POST(request) {
     console.log("from", fromTimestamp)
     console.log("to", toTimestamp)
 
-    if(checkIfSlotInThePast(currentDate, fromTimestamp)){
-        return NextResponse.json({message: "لا يمكنك حجز معاد من الماضي"}, {status: 400})
+    if(date != convertDateFormat(currentDate)){
+        if(checkIfSlotInThePast(currentDate, fromTimestamp)){
+            return NextResponse.json({message: "لا يمكنك حجز معاد من الماضي"}, {status: 400})
+        }
     }
+    
 
     // Fetch all required data in parallel
     const [slotsData, staticSlotsData] = await timeOperation(
