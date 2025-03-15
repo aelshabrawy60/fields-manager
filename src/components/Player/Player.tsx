@@ -7,13 +7,27 @@ interface PlayerProps {
   phone: string;
   avatar?: string;
   onDelete: (id: number) => void;
+  initialBlockStatus?: boolean;
 }
 
-const Player: React.FC<PlayerProps> = ({ id, name, phone, avatar, onDelete }) => {
+const Player: React.FC<PlayerProps> = ({ 
+  id, 
+  name, 
+  phone, 
+  avatar, 
+  onDelete,
+  initialBlockStatus = false
+}) => {
   const [isLoading, setIsLoading] = useState(false);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [deleteError, setDeleteError] = useState<string | null>(null);
   const [showSuccessToast, setShowSuccessToast] = useState(false);
+  const [toastMessage, setToastMessage] = useState('');
+  
+  // Block player state
+  const [isBlocked, setIsBlocked] = useState(initialBlockStatus);
+  const [isBlockLoading, setIsBlockLoading] = useState(false);
+  const [blockError, setBlockError] = useState<string | null>(null);
 
   async function deleteUser() {
     setIsLoading(true);
@@ -29,6 +43,7 @@ const Player: React.FC<PlayerProps> = ({ id, name, phone, avatar, onDelete }) =>
       });
 
       if (response.ok) {
+        setToastMessage('تم حذف اللاعب بنجاح');
         setShowSuccessToast(true);
         setIsModalOpen(false);
         setTimeout(() => onDelete(id), 300);
@@ -41,6 +56,35 @@ const Player: React.FC<PlayerProps> = ({ id, name, phone, avatar, onDelete }) =>
       setDeleteError(error instanceof Error ? error.message : 'An unknown error occurred');
     } finally {
       setIsLoading(false);
+    }
+  }
+
+  async function toggleBlockPlayer() {
+    setIsBlockLoading(true);
+    setBlockError(null);
+    
+    try {
+      const response = await fetch('/api/block_player', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ id, block: !isBlocked }),
+      });
+
+      if (response.ok) {
+        setIsBlocked(!isBlocked);
+        setToastMessage(isBlocked ? 'تم إلغاء حظر اللاعب بنجاح' : 'تم حظر اللاعب بنجاح');
+        setShowSuccessToast(true);
+      } else {
+        const errorData = await response.json().catch(() => null);
+        throw new Error(errorData?.message || 'Failed to toggle block status');
+      }
+    } catch (error) {
+      console.error('Error toggling block status:', error);
+      setBlockError(error instanceof Error ? error.message : 'An unknown error occurred');
+    } finally {
+      setIsBlockLoading(false);
     }
   }
 
@@ -74,12 +118,12 @@ const Player: React.FC<PlayerProps> = ({ id, name, phone, avatar, onDelete }) =>
               <motion.img 
                 src={avatar} 
                 alt={`${name}'s avatar`} 
-                className="w-14 h-14 rounded-full object-cover border-2 border-[#1db954] shadow-md"
+                className={`w-14 h-14 rounded-full object-cover border-2 ${isBlocked ? 'border-red-500 opacity-60' : 'border-[#1db954]'} shadow-md`}
                 whileHover={{ scale: 1.05 }}
               />
             ) : (
               <motion.div 
-                className="w-14 h-14 rounded-full bg-gradient-to-br from-indigo-400 to-green-600 flex items-center justify-center text-white font-bold text-xl shadow-md"
+                className={`w-14 h-14 rounded-full ${isBlocked ? 'bg-gradient-to-br from-gray-400 to-red-500 opacity-75' : 'bg-gradient-to-br from-indigo-400 to-green-600'} flex items-center justify-center text-white font-bold text-xl shadow-md`}
                 whileHover={{ scale: 1.05 }}
               >
                 {name.charAt(0).toUpperCase()}
@@ -87,9 +131,12 @@ const Player: React.FC<PlayerProps> = ({ id, name, phone, avatar, onDelete }) =>
             )}
           </div>
           <div>
-            <h3 className="text-lg font-semibold text-gray-800">{name}</h3>
-            <p className="text-sm text-gray-600 flex items-center mt-1 gap-1">
-              <svg className="w-4 h-4 text-[#1db954]" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+            <h3 className={`text-lg font-semibold ${isBlocked ? 'text-gray-500' : 'text-gray-800'}`}>
+              {name}
+              {isBlocked && <span className="mr-2 text-xs text-red-500 font-normal">(محظور)</span>}
+            </h3>
+            <p className={`text-sm ${isBlocked ? 'text-gray-400' : 'text-gray-600'} flex items-center mt-1 gap-1`}>
+              <svg className={`w-4 h-4 ${isBlocked ? 'text-gray-400' : 'text-[#1db954]'}`} fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
               </svg>
               <span dir="ltr">{phone}</span>
@@ -97,28 +144,59 @@ const Player: React.FC<PlayerProps> = ({ id, name, phone, avatar, onDelete }) =>
           </div>
         </div>
 
-        <motion.button 
-          onClick={openModal}
-          className="relative inline-flex items-center justify-center px-4 py-2.5 rounded-md text-sm font-medium text-white bg-gradient-to-br from-red-500 to-red-600 hover:from-red-600 hover:to-red-700 shadow-sm"
-          disabled={isLoading}
-          whileTap={{ scale: 0.95 }}
-        >
-          {isLoading ? (
-            <>
-              <svg className="animate-spin -ml-1 mr-2 h-4 w-4 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+        <div className="flex items-center gap-2">
+          {/* Block Toggle Button */}
+          <motion.button 
+            onClick={toggleBlockPlayer}
+            className={`relative inline-flex items-center justify-center px-4 py-2.5 rounded-md text-sm font-medium text-white ${
+              isBlocked 
+                ? 'bg-gradient-to-br from-orange-400 to-orange-500 hover:from-orange-500 hover:to-orange-600' 
+                : 'bg-gradient-to-br from-gray-500 to-gray-600 hover:from-gray-600 hover:to-gray-700'
+            } shadow-sm`}
+            disabled={isBlockLoading}
+            whileTap={{ scale: 0.95 }}
+            title={isBlocked ? "إلغاء الحظر" : "حظر اللاعب"}
+          >
+            {isBlockLoading ? (
+              <svg className="animate-spin h-4 w-4 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
                 <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
                 <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
               </svg>
-              <span>جارٍ التحميل</span>
-            </>
-          ) : (
-            <>
+            ) : isBlocked ? (
               <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 15V3m0 12l-4 4m4-4l4 4M3 12h18"></path>
               </svg>
-            </>
-          )}
-        </motion.button>
+            ) : (
+              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636"></path>
+              </svg>
+            )}
+          </motion.button>
+
+          {/* Delete Button */}
+          <motion.button 
+            onClick={openModal}
+            className="relative inline-flex items-center justify-center px-4 py-2.5 rounded-md text-sm font-medium text-white bg-gradient-to-br from-red-500 to-red-600 hover:from-red-600 hover:to-red-700 shadow-sm"
+            disabled={isLoading}
+            whileTap={{ scale: 0.95 }}
+          >
+            {isLoading ? (
+              <>
+                <svg className="animate-spin -ml-1 mr-2 h-4 w-4 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                  <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
+                  <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                </svg>
+                <span>جارٍ التحميل</span>
+              </>
+            ) : (
+              <>
+                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                </svg>
+              </>
+            )}
+          </motion.button>
+        </div>
       </motion.div>
 
       {/* Success Toast */}
@@ -136,7 +214,7 @@ const Player: React.FC<PlayerProps> = ({ id, name, phone, avatar, onDelete }) =>
               </svg>
             </div>
             <div>
-              <p className="text-sm font-medium text-green-900">تم حذف اللاعب بنجاح</p>
+              <p className="text-sm font-medium text-green-900">{toastMessage}</p>
             </div>
           </motion.div>
         )}

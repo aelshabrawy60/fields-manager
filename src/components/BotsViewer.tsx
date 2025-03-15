@@ -132,6 +132,7 @@ const BotsViewer: React.FC<BotsViewerProps> = ({ groupId, title = "الحجز  �
       {!loading && !isError && filteredBots.length > 0 && (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {filteredBots.map((bot) => (
+            
             <BotCard 
               key={bot.id}
               id={bot.id} 

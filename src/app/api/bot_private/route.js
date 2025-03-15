@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { supabase } from '@/lib/supabase'
+import { id } from "date-fns/locale";
 
 
 export async function POST(request){
@@ -25,20 +26,20 @@ export async function POST(request){
         }, { status: 400 })
     }
 
-    const { id } = body
+    const { id, isPrivate} = body
 
-    const response = await blockPlayer(id)
+    const response = await editBot(id, isPrivate)
 
     if(!response){
         return NextResponse.json({ message: `حدث خطاء`}, {status: 400})
     }
 
-    return NextResponse.json({ message: `تم الحظر `}, {status: 200})
+    return NextResponse.json({ message: `تم تعديل `}, {status: 200})
 
 }
 
-async function blockPlayer(id) {
-    const {data, error} = await supabase.from("Users").update([{"is_blocked": true}]).eq("id", id)
+async function editBot(id, isPrivate) {
+    const {data, error} = await supabase.from("Bots").update([{"private": isPrivate}]).eq("id", id)
 
     if(error){
         console.log(error)

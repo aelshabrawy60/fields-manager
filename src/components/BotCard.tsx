@@ -12,9 +12,11 @@ interface BotProps {
   allFieldsNames: FieldName[];
   type: string;
   active: boolean;
+  isPrivate?: boolean; // Added new prop for private/public status
   activeFields?: FieldType[]; // Make it optional
   onDetailsClick?: () => void;
   onStatusChange?: (newStatus: boolean) => void;
+  onPrivateChange?: (newPrivateStatus: boolean) => void; // Added callback for private status change
 }
 
 interface FieldName {
@@ -24,11 +26,11 @@ interface FieldName {
 
 // Platform logo components
 const TelegramLogo = () => (
-  <img src='cdnlogo.com_telegram.svg' width={40}></img>
+  <img src='/cdnlogo.com_telegram.svg' width={40}></img>
 );
 
 const WhatsAppLogo = () => (
-  <img src='cdnlogo.com_whatsapp-icon.svg' width={40}></img>
+  <img src='/cdnlogo.com_whatsapp-icon.svg' width={40}></img>
 );
 
 const DefaultBotLogo = () => (
@@ -43,14 +45,20 @@ const BotCard: React.FC<BotProps> = ({
   allFieldsNames = [], // Default to empty array
   type, 
   name, 
-  active, 
+  active,
+  isPrivate = false, // Default to public if not provided 
   onDetailsClick,
-  onStatusChange 
+  onStatusChange,
+  onPrivateChange
 }) => {
   const [isActive, setIsActive] = useState(active);
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState('');
   const [showFieldsSelector, setShowFieldsSelector] = useState(false);
+  
+  // New state for private/public status
+  const [isBotPrivate, setIsBotPrivate] = useState(isPrivate);
+  const [privateLoading, setPrivateLoading] = useState(false);
   
   // States for welcome message
   const [welcomeMessage, setWelcomeMessage] = useState('');
@@ -64,15 +72,14 @@ const BotCard: React.FC<BotProps> = ({
     if (!activeFields || !Array.isArray(activeFields)) {
       return [];
     }
-    
     return activeFields
-      .filter(field => field && field.id !== undefined)
+      .filter(field => field && field !== undefined)
       .map(field => {
-        if (typeof field.id === 'number') {
-          return field.id;
+        if (typeof field === 'number') {
+          return field;
         }
-        if (typeof field.id === 'string') {
-          const parsed = parseInt(field.id);
+        if (typeof field === 'string') {
+          const parsed = parseInt(field);
           return isNaN(parsed) ? -1 : parsed; // Use -1 as fallback or some other logic
         }
         return -1; // Default fallback
@@ -83,12 +90,16 @@ const BotCard: React.FC<BotProps> = ({
   const [selectedFields, setSelectedFields] = useState<number[]>(getInitialSelectedFields());
   const [fieldUpdateLoading, setFieldUpdateLoading] = useState(false);
 
+ 
   // Fetch welcome message when component mounts or when id changes
   useEffect(() => {
     if (id) {
       fetchWelcomeMessage();
     }
+    
   }, [id]);
+
+
 
   // Function to fetch welcome message
   const fetchWelcomeMessage = async () => {
@@ -202,6 +213,41 @@ const BotCard: React.FC<BotProps> = ({
     }
   };
 
+  // Function to toggle private status
+  const togglePrivateStatus = async () => {
+    setPrivateLoading(true);
+    setMessage('');
+    
+    try {
+      const response = await fetch('/api/bot_private', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          id,
+          isPrivate: !isBotPrivate,
+        }),
+      });
+      
+      const data = await response.json();
+      
+      if (response.ok) {
+        setIsBotPrivate(!isBotPrivate);
+        if (onPrivateChange) onPrivateChange(!isBotPrivate);
+        setMessage(data.message || 'تم تحديث إعدادات الخصوصية بنجاح');
+      } else {
+        setMessage(data.message || 'حدث خطأ أثناء تحديث إعدادات الخصوصية');
+      }
+    } catch (error) {
+      setMessage('حدث خطأ في الاتصال');
+      console.error('Error toggling private status:', error);
+    } finally {
+      setPrivateLoading(false);
+      setTimeout(() => setMessage(''), 3000); // Clear message after 3 seconds
+    }
+  };
+
   // Function to toggle a field selection
   const toggleField = (fieldId: number) => {
     setSelectedFields(prev => {
@@ -211,6 +257,7 @@ const BotCard: React.FC<BotProps> = ({
         return [...prev, fieldId];
       }
     });
+    
   };
 
   // Function to update fields
@@ -264,24 +311,44 @@ const BotCard: React.FC<BotProps> = ({
 
   return (
     <div className="bg-white rounded-lg shadow-md p-6 hover:shadow-xl transition-all duration-300 border border-gray-100" dir="rtl">
-      {/* Status Badge and ID */}
+      {/* Status Badges and ID */}
       <div className="flex justify-between items-center mb-5">
-        <button 
-          onClick={toggleActiveStatus}
-          disabled={loading}
-          className={`inline-flex items-center px-3 py-1 rounded-full text-sm font-medium cursor-pointer transition-colors ${
-            isActive ? 'bg-green-100 text-green-800 hover:bg-green-200' : 'bg-red-100 text-red-800 hover:bg-red-200'
-          }`}
-        >
-          {loading ? (
-            <span className="ml-2">جاري التحديث...</span>
-          ) : (
-            <>
-              <span className={`w-2 h-2 rounded-full ml-2 ${isActive ? 'bg-green-600 animate-pulse' : 'bg-red-600'}`}></span>
-              {isActive ? "فعال" : "متوقف"}
-            </>
-          )}
-        </button>
+        <div className="flex space-x-2 gap-2">
+          <button 
+            onClick={toggleActiveStatus}
+            disabled={loading}
+            className={`inline-flex items-center px-3 py-1 rounded-full text-sm font-medium cursor-pointer transition-colors ${
+              isActive ? 'bg-green-100 text-green-800 hover:bg-green-200' : 'bg-red-100 text-red-800 hover:bg-red-200'
+            }`}
+          >
+            {loading ? (
+              <span className="ml-2">جاري التحديث...</span>
+            ) : (
+              <>
+                <span className={`w-2 h-2 rounded-full ml-2 ${isActive ? 'bg-green-600 animate-pulse' : 'bg-red-600'}`}></span>
+                {isActive ? "فعال" : "متوقف"}
+              </>
+            )}
+          </button>
+          
+          {/* New button for private/public toggle */}
+          <button 
+            onClick={togglePrivateStatus}
+            disabled={privateLoading}
+            className={`mr-2 inline-flex items-center px-3 py-1 rounded-full text-sm font-medium cursor-pointer transition-colors ${
+              isBotPrivate ? 'bg-purple-100 text-purple-800 hover:bg-purple-200' : 'bg-blue-100 text-blue-800 hover:bg-blue-200'
+            }`}
+          >
+            {privateLoading ? (
+              <span className="ml-2">جاري التحديث...</span>
+            ) : (
+              <>
+                <span className={`w-2 h-2 rounded-full ml-2 ${isBotPrivate ? 'bg-purple-600' : 'bg-blue-600'}`}></span>
+                {isBotPrivate ? "خاص" : "عام"}
+              </>
+            )}
+          </button>
+        </div>
         <span className="text-xs text-gray-500 font-mono bg-gray-100 px-2 py-1 rounded">#{id}</span>
       </div>
       
@@ -294,6 +361,13 @@ const BotCard: React.FC<BotProps> = ({
           <h3 className="text-xl font-bold text-gray-800">{name}</h3>
         </div>
         <span className="text-sm text-gray-600 block">{type}</span>
+        
+        {/* Display the private mode description */}
+        {isBotPrivate && (
+          <span className="text-xs text-purple-600 mt-1 block">
+            خاص يرد فقط علي الاعبين المسجلين
+          </span>
+        )}
       </div>
       
       {/* Welcome Message Section */}
@@ -351,7 +425,7 @@ const BotCard: React.FC<BotProps> = ({
                     تعديل
                   </button>
                 </div>
-                <div className="p-2 bg-white border border-gray-200 rounded-md text-sm whitespace-pre-wrap">
+                <div className="p-2 bg-white border border-gray-200 rounded-md text-sm">
                   {renderWelcomeMessage()}
                 </div>
               </div>
@@ -360,22 +434,30 @@ const BotCard: React.FC<BotProps> = ({
         )}
       </div>
       
-      {/* Field Management Section */}
+      {/* Fields Selection Section */}
       <div className="mt-4">
         <div className="flex justify-between items-center">
           <button 
             onClick={() => setShowFieldsSelector(!showFieldsSelector)}
             className="text-blue-600 hover:text-blue-800 text-sm font-medium"
           >
-            {showFieldsSelector ? 'إغلاق' : 'إدارة الملاعب'}
+            {showFieldsSelector ? 'إغلاق إدارة الحقول' : 'إدارة الحقول'}
           </button>
-          <span className="text-xs text-gray-500">{selectedFields.length} ملعب نشط</span>
+          <button
+            onClick={onDetailsClick}
+            className="text-blue-600 hover:text-blue-800 text-sm font-medium flex items-center"
+          >
+            <span>التفاصيل</span>
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" className="w-4 h-4 mr-1">
+              <path fillRule="evenodd" d="M7.21 14.77a.75.75 0 01.02-1.06L11.168 10 7.23 6.29a.75.75 0 111.04-1.08l4.5 4.25a.75.75 0 010 1.08l-4.5 4.25a.75.75 0 01-1.06-.02z" clipRule="evenodd" />
+            </svg>
+          </button>
         </div>
         
         {showFieldsSelector && (
           <div className="mt-4 p-3 bg-gray-50 rounded-md">
-            <h4 className="text-sm font-semibold mb-2">تحديد الملاعب النشطة:</h4>
-            <div className="space-y-2 max-h-40 overflow-y-auto">
+            <h4 className="text-sm font-semibold mb-2">اختر الحقول المطلوبة:</h4>
+            <div className="grid grid-cols-2 gap-2">
               {allFieldsNames.map(field => (
                 <div key={field.id} className="flex items-center">
                   <input
@@ -383,9 +465,11 @@ const BotCard: React.FC<BotProps> = ({
                     id={`field-${field.id}`}
                     checked={selectedFields.includes(field.id)}
                     onChange={() => toggleField(field.id)}
-                    className="ml-2"
+                    className="text-blue-600 focus:ring-blue-500 h-4 w-4 ml-2"
                   />
-                  <label htmlFor={`field-${field.id}`} className="text-sm">{field.name}</label>
+                  <label htmlFor={`field-${field.id}`} className="text-sm text-gray-700">
+                    {field.name}
+                  </label>
                 </div>
               ))}
             </div>
@@ -395,29 +479,17 @@ const BotCard: React.FC<BotProps> = ({
                 disabled={fieldUpdateLoading}
                 className="bg-blue-600 text-white px-3 py-1 rounded text-sm hover:bg-blue-700"
               >
-                {fieldUpdateLoading ? 'جاري الحفظ...' : 'حفظ التغييرات'}
+                {fieldUpdateLoading ? 'جاري التحديث...' : 'تحديث الحقول'}
               </button>
             </div>
           </div>
         )}
       </div>
       
-      {/* Feedback Message */}
+      {/* Status Message */}
       {message && (
-        <div className={`mt-4 py-2 px-3 rounded-md text-sm ${message.includes('خطأ') ? 'bg-red-100 text-red-800' : 'bg-green-100 text-green-800'}`}>
+        <div className="mt-4 p-2 bg-blue-50 text-blue-700 rounded-md text-sm text-center">
           {message}
-        </div>
-      )}
-      
-      {/* Detail button */}
-      {onDetailsClick && (
-        <div className="mt-4">
-          <button
-            onClick={onDetailsClick}
-            className="text-gray-600 hover:text-gray-800 text-sm"
-          >
-            عرض التفاصيل
-          </button>
         </div>
       )}
     </div>
