@@ -63,9 +63,19 @@ export async function POST(request) {
 
     // get the today slots without be in past
 
-    if(date == convertDateFormat(currentDate)){
-        if(convertTimeToMinutes(fromTimestamp) < convertTimeToMinutes(currentDate)){
-            fromTimestamp = currentDate + ":59"
+    function floorHourTimestamp(timestamp) {
+        // Extract hour from timestamp and set minutes/seconds to 00
+        const date = new Date(timestamp);
+        date.setMinutes(0);
+        date.setSeconds(0);
+        return date;
+    }
+    
+    // Your existing logic with added hour flooring
+    if(date == convertDateFormat(currentDate)) {
+        if(convertTimeToMinutes(fromTimestamp) < convertTimeToMinutes(currentDate)) {
+            // Set to current time with minutes at :00 (floored hour)
+            fromTimestamp = floorHourTimestamp(currentDate).toISOString().slice(0, -8) + ":00";
         }
     }
 
