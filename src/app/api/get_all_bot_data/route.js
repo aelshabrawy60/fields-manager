@@ -28,8 +28,8 @@ export async function POST(request) {
 
     try {
         // Fetch all data in parallel
-        const [isPlayerBlocked,userName, chatHistory, allFields] = await Promise.all([
-            isPlayerBlocked(payload.phone, payload.groupId),
+        const [isPlayerBlocked ,userName, chatHistory, allFields] = await Promise.all([
+            getIsPlayerBlocked(payload.phone, payload.groupId),
             getUserName(payload.phone, payload.groupId),
             getChat(payload.phone, payload.groupId),
             getFields(payload.groupId)
@@ -42,10 +42,12 @@ export async function POST(request) {
 
         let IsPLayerValid =  true
 
+        
         if(isPlayerBlocked){
             IsPLayerValid = false
         }
-        if(isPrivate && userName == false){
+        console.log("is private", payload.isPrivate)
+        if(payload.isPrivate && userName == false){
             IsPLayerValid = false
         }
         // Filter fields by fieldsIds
@@ -53,12 +55,13 @@ export async function POST(request) {
             payload.fieldsIds.includes(field.id)
         ) : [];
 
+        console.log("userNamee", userName)
         // Structure response according to requested format
         const response = {
             user: {
                 name: userName === false ? false : userName,
                 chat_history: chatHistory,
-                isValid: isPlayerBlocked
+                isValid: IsPLayerValid
             },
             fields: filteredFields
         };
@@ -96,7 +99,7 @@ async function getUserName(phone, groupId) {
     return data[0].name
 }
 
-async function isPlayerBlocked(phone, groupId) {
+async function getIsPlayerBlocked(phone, groupId) {
     const {data, error} = await supabase.from("Users").select("is_blocked").eq("phone", phone).eq("group_id", groupId)
 
     if(error){
@@ -106,7 +109,7 @@ async function isPlayerBlocked(phone, groupId) {
     if(data.length < 1){
         return false
     }
-    isBlocked = data[0].is_blocked
+    const isBlocked = data[0].is_blocked
     return isBlocked
 }
 
