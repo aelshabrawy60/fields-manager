@@ -55,10 +55,6 @@ const AddField: React.FC<AddFieldProps> = ({ onFieldAdded, fieldsData, groupsDat
         throw new Error('اسم الملعب مطلوب');
       }
 
-      if (fieldType === 'parent' && selectedChildFields.length < 2) {
-        throw new Error('يجب اختيار ملعبين على الأقل كملاعب فرعية');
-      }
-
       // Insert into database
       const {data, error} = await supabase.from("Fields").insert([{
         group_id: groupId, 
@@ -274,21 +270,6 @@ const AddField: React.FC<AddFieldProps> = ({ onFieldAdded, fieldsData, groupsDat
                       />
                     </div>
 
-                    <div>
-                      <label htmlFor="fieldType" className="block text-sm font-medium text-gray-700 mb-1">
-                        نوع الملعب <span className="text-red-500">*</span>
-                      </label>
-                      <select
-                        id="fieldType"
-                        value={fieldType}
-                        onChange={(e) => setFieldType(e.target.value as 'separate' | 'parent')}
-                        className="w-full px-4 py-2 border text-black border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-500"
-                        required
-                      >
-                        <option value="separate">ملعب منفصل</option>
-                        <option value="parent">مجموعة ملاعب</option>
-                      </select>
-                    </div>
                   </motion.div>
                 )}
 
@@ -299,44 +280,7 @@ const AddField: React.FC<AddFieldProps> = ({ onFieldAdded, fieldsData, groupsDat
                     animate={{ opacity: 1 }}
                     exit={{ opacity: 0 }}
                     className="space-y-4"
-                  >
-                    {/* Child fields selection section */}
-                    {fieldType === 'parent' && (
-                      <div>
-                        <label className="block text-sm font-medium text-gray-700 mb-1">
-                          الملاعب الفرعية <span className="text-red-500">*</span>
-                          <span className="text-xs text-gray-500 mr-2">(اختر ملعبين على الأقل)</span>
-                        </label>
-                        <div className="mt-2 max-h-60 overflow-y-auto border border-gray-300 rounded-md p-2">
-                          {availableChildFields.length > 0 ? (
-                            availableChildFields.map((field) => (
-                              <div key={field.id} className="flex items-center p-2 hover:bg-gray-100 rounded mb-1">
-                                <input
-                                  type="checkbox"
-                                  id={`field-${field.id}`}
-                                  checked={selectedChildFields.includes(String(field.id))}
-                                  onChange={() => handleChildFieldToggle(String(field.id))}
-                                  className="h-4 w-4 text-green-600 focus:ring-green-500 border-gray-300 rounded ml-2"
-                                />
-                                <label htmlFor={`field-${field.id}`} className="block text-sm text-gray-900 cursor-pointer w-full">
-                                  {field.name}
-                                </label>
-                              </div>
-                            ))
-                          ) : (
-                            <p className="text-center text-gray-500 p-2">لا توجد ملاعب متاحة للاختيار</p>
-                          )}
-                        </div>
-                        {fieldType === 'parent' && selectedChildFields.length < 2 && touched.childFields && (
-                          <p className="mt-1 text-sm text-red-600">يجب اختيار ملعبين على الأقل</p>
-                        )}
-                        {selectedChildFields.length > 0 && (
-                          <div className="mt-2 text-sm text-gray-600">
-                            تم اختيار {selectedChildFields.length} ملعب
-                          </div>
-                        )}
-                      </div>
-                    )}
+                  >                    
 
                     {/* Working hours */}
                     <div className="grid grid-cols-2 gap-4">
@@ -385,13 +329,6 @@ const AddField: React.FC<AddFieldProps> = ({ onFieldAdded, fieldsData, groupsDat
                           <p className="text-base text-gray-900">{name || '-'}</p>
                         </div>
                         
-                        <div>
-                          <p className="text-sm font-medium text-gray-600">نوع الملعب:</p>
-                          <p className="text-base text-gray-900">
-                            {fieldType === 'separate' ? 'ملعب منفصل' : 'مجموعة ملاعب'}
-                          </p>
-                        </div>
-                        
                         {description && (
                           <div className="col-span-2">
                             <p className="text-sm font-medium text-gray-600">الوصف:</p>
@@ -403,15 +340,6 @@ const AddField: React.FC<AddFieldProps> = ({ onFieldAdded, fieldsData, groupsDat
                           <p className="text-sm font-medium text-gray-600">ساعات العمل:</p>
                           <p className="text-base text-gray-900">من {workingFrom} إلى {workingTo}</p>
                         </div>
-                        
-                        {fieldType === 'parent' && selectedChildFields.length > 0 && (
-                          <div className="col-span-2">
-                            <p className="text-sm font-medium text-gray-600">الملاعب الفرعية:</p>
-                            <p className="text-base text-gray-900">
-                              {selectedChildFields.length} ملاعب فرعية محددة
-                            </p>
-                          </div>
-                        )}
                         
                       </div>
                     </div>
@@ -445,10 +373,7 @@ const AddField: React.FC<AddFieldProps> = ({ onFieldAdded, fieldsData, groupsDat
                           markAsTouched('name');
                           return;
                         }
-                        if (currentStep === 2 && fieldType === 'parent' && selectedChildFields.length < 2) {
-                          markAsTouched('childFields');
-                          return;
-                        }
+                        
                         nextStep();
                       }}
                       className="px-6 py-2 bg-green-600 text-white rounded-md hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-green-500 focus:ring-opacity-50 transition-all duration-300 flex-1"

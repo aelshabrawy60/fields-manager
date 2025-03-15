@@ -91,7 +91,7 @@ export default function FieldsPage() {
   }, [fields, searchQuery, activeFilter, sortBy]);
 
   const handleFieldClick = (fieldId: string | number) => {
-    router.push(`/fields/${fieldId}`);
+    router.push(`/platform/fields/${fieldId}`);
   };
 
   // Field types for filter options (would normally come from API)
