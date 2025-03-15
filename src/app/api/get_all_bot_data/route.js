@@ -14,7 +14,7 @@ export async function POST(request) {
     }
     
     // Validate required parameters
-    const requiredParams = ['phone', 'groupId', 'fieldsIds']
+    const requiredParams = ['phone', 'groupId', 'fieldsIds', 'isPrivate']
     const missingParams = requiredParams.filter(param => !body[param])
     
     if (missingParams.length > 0) {
@@ -28,7 +28,8 @@ export async function POST(request) {
 
     try {
         // Fetch all data in parallel
-        const [userName, chatHistory, allFields] = await Promise.all([
+        const [isPlayerBlocked,userName, chatHistory, allFields] = await Promise.all([
+            isPlayerBlocked(payload.phone, payload.groupId),
             getUserName(payload.phone, payload.groupId),
             getChat(payload.phone, payload.groupId),
             getFields(payload.groupId)
@@ -39,6 +40,14 @@ export async function POST(request) {
             return NextResponse.json({message: "Error retrieving chat history"}, {status: 400});
         }
 
+        let IsPLayerValid =  true
+
+        if(isPlayerBlocked){
+            IsPLayerValid = false
+        }
+        if(isPrivate && userName == false){
+            IsPLayerValid = false
+        }
         // Filter fields by fieldsIds
         const filteredFields = allFields ? allFields.filter(field => 
             payload.fieldsIds.includes(field.id)
@@ -48,7 +57,8 @@ export async function POST(request) {
         const response = {
             user: {
                 name: userName === false ? false : userName,
-                chat_history: chatHistory
+                chat_history: chatHistory,
+                isValid: isPlayerBlocked
             },
             fields: filteredFields
         };
@@ -84,6 +94,20 @@ async function getUserName(phone, groupId) {
     }
     console.log(data)
     return data[0].name
+}
+
+async function isPlayerBlocked(phone, groupId) {
+    const {data, error} = await supabase.from("Users").select("is_blocked").eq("phone", phone).eq("group_id", groupId)
+
+    if(error){
+        console.log(error)
+    }
+
+    if(data.length < 1){
+        return false
+    }
+    isBlocked = data[0].is_blocked
+    return isBlocked
 }
 
 async function getChat(phone, groupId) {

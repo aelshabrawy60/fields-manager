@@ -35,7 +35,7 @@ export async function POST(request){
 }
 
 async function getBots() {
-    const {data, error} = await supabase.from("Bots").select("group_id, phone_id, id, phone_number, token, fields, welcome_message").eq("type", "whatsapp").eq("active", true)
+    const {data, error} = await supabase.from("Bots").select("group_id, phone_id, id, phone_number, token, fields, welcome_message, private").eq("type", "whatsapp").eq("active", true)
 
     if(error){
         console.log(error)
