@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 
 interface FieldType {
   id: string | number;
@@ -52,6 +52,13 @@ const BotCard: React.FC<BotProps> = ({
   const [message, setMessage] = useState('');
   const [showFieldsSelector, setShowFieldsSelector] = useState(false);
   
+  // States for welcome message
+  const [welcomeMessage, setWelcomeMessage] = useState('');
+  const [welcomeMessageLoading, setWelcomeMessageLoading] = useState(false);
+  const [isEditingWelcome, setIsEditingWelcome] = useState(false);
+  const [welcomeMessageInput, setWelcomeMessageInput] = useState('');
+  const [showWelcomeMessage, setShowWelcomeMessage] = useState(false);
+  
   // Safely extract field IDs with proper error handling
   const getInitialSelectedFields = () => {
     if (!activeFields || !Array.isArray(activeFields)) {
@@ -75,6 +82,77 @@ const BotCard: React.FC<BotProps> = ({
   
   const [selectedFields, setSelectedFields] = useState<number[]>(getInitialSelectedFields());
   const [fieldUpdateLoading, setFieldUpdateLoading] = useState(false);
+
+  // Fetch welcome message when component mounts or when id changes
+  useEffect(() => {
+    if (id) {
+      fetchWelcomeMessage();
+    }
+  }, [id]);
+
+  // Function to fetch welcome message
+  const fetchWelcomeMessage = async () => {
+    setWelcomeMessageLoading(true);
+    try {
+      const response = await fetch('/api/welcome_message', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          botId: id
+        }),
+      });
+      const data = await response.json();
+      
+      if (response.ok) {
+        setWelcomeMessage(data.message || '');
+        setWelcomeMessageInput(data.message || '');
+      } else {
+        setMessage(data.message || 'حدث خطأ أثناء جلب رسالة الترحيب');
+        setTimeout(() => setMessage(''), 3000);
+      }
+    } catch (error) {
+      console.error('Error fetching welcome message:', error);
+      setMessage('حدث خطأ في الاتصال');
+      setTimeout(() => setMessage(''), 3000);
+    } finally {
+      setWelcomeMessageLoading(false);
+    }
+  };
+
+  // Function to update welcome message
+  const updateWelcomeMessage = async () => {
+    setWelcomeMessageLoading(true);
+    try {
+      const response = await fetch('/api/edit_welcome_message', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          botId: id,
+          message: welcomeMessageInput,
+        }),
+      });
+      
+      const data = await response.json();
+      
+      if (response.ok) {
+        setWelcomeMessage(welcomeMessageInput);
+        setIsEditingWelcome(false);
+        setMessage(data.message || 'تم تحديث رسالة الترحيب بنجاح');
+      } else {
+        setMessage(data.message || 'حدث خطأ أثناء تحديث رسالة الترحيب');
+      }
+    } catch (error) {
+      console.error('Error updating welcome message:', error);
+      setMessage('حدث خطأ في الاتصال');
+    } finally {
+      setWelcomeMessageLoading(false);
+      setTimeout(() => setMessage(''), 3000);
+    }
+  };
 
   // Function to determine which logo to display
   const getPlatformLogo = () => {
@@ -169,6 +247,21 @@ const BotCard: React.FC<BotProps> = ({
     }
   };
 
+  // Function to display welcome message with line breaks preserved
+  const renderWelcomeMessage = () => {
+    if (!welcomeMessage) {
+      return <span className="text-gray-400">لا توجد رسالة ترحيب محددة</span>;
+    }
+    
+    // Split the message by newlines and render each line with a <br> tag
+    return welcomeMessage.split('\n').map((line, index) => (
+      <React.Fragment key={index}>
+        {line}
+        {index < welcomeMessage.split('\n').length - 1 && <br />}
+      </React.Fragment>
+    ));
+  };
+
   return (
     <div className="bg-white rounded-lg shadow-md p-6 hover:shadow-xl transition-all duration-300 border border-gray-100" dir="rtl">
       {/* Status Badge and ID */}
@@ -201,6 +294,70 @@ const BotCard: React.FC<BotProps> = ({
           <h3 className="text-xl font-bold text-gray-800">{name}</h3>
         </div>
         <span className="text-sm text-gray-600 block">{type}</span>
+      </div>
+      
+      {/* Welcome Message Section */}
+      <div className="mt-4 border-b border-gray-200 pb-4 mb-4">
+        <div className="flex justify-between items-center">
+          <button 
+            onClick={() => setShowWelcomeMessage(!showWelcomeMessage)}
+            className="text-blue-600 hover:text-blue-800 text-sm font-medium"
+          >
+            {showWelcomeMessage ? 'إغلاق رسالة الترحيب' : 'إدارة رسالة الترحيب'}
+          </button>
+        </div>
+        
+        {showWelcomeMessage && (
+          <div className="mt-4 p-3 bg-gray-50 rounded-md">
+            {welcomeMessageLoading ? (
+              <div className="text-center py-2">
+                <span className="text-sm text-gray-600">جاري التحميل...</span>
+              </div>
+            ) : isEditingWelcome ? (
+              <div>
+                <h4 className="text-sm font-semibold mb-2">تعديل رسالة الترحيب:</h4>
+                <textarea
+                  value={welcomeMessageInput}
+                  onChange={(e) => setWelcomeMessageInput(e.target.value)}
+                  className="w-full p-2 border border-gray-300 rounded-md text-sm"
+                  rows={4}
+                  placeholder="أدخل رسالة الترحيب..."
+                  style={{ whiteSpace: "pre-wrap" }}
+                />
+                <div className="mt-3 flex justify-end space-x-2">
+                  <button
+                    onClick={() => setIsEditingWelcome(false)}
+                    className="bg-gray-300 text-gray-700 px-3 py-1 rounded text-sm hover:bg-gray-400 ml-2"
+                  >
+                    إلغاء
+                  </button>
+                  <button
+                    onClick={updateWelcomeMessage}
+                    disabled={welcomeMessageLoading}
+                    className="bg-blue-600 text-white px-3 py-1 rounded text-sm hover:bg-blue-700"
+                  >
+                    {welcomeMessageLoading ? 'جاري الحفظ...' : 'حفظ'}
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <div>
+                <div className="flex justify-between items-center mb-2">
+                  <h4 className="text-sm font-semibold">رسالة الترحيب:</h4>
+                  <button
+                    onClick={() => setIsEditingWelcome(true)}
+                    className="text-xs text-blue-600 hover:underline"
+                  >
+                    تعديل
+                  </button>
+                </div>
+                <div className="p-2 bg-white border border-gray-200 rounded-md text-sm whitespace-pre-wrap">
+                  {renderWelcomeMessage()}
+                </div>
+              </div>
+            )}
+          </div>
+        )}
       </div>
       
       {/* Field Management Section */}
