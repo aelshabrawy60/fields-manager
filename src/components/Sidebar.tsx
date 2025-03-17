@@ -61,6 +61,11 @@ const items: SidebarItem[] = [
     title: "الحجز  الآلي",
     path: '/platform/bots',
     icon: <RiRobot2Line size={20}/>
+  },
+  {
+    title: "الأعدادات",
+    path: '/platform/clube_name',
+    icon: <Settings size={20}/>
   }
 ];
 
