@@ -127,7 +127,7 @@ async function editSlot(id, newFrom, newTo, newDay, newFieldId, currentDate) {
         return err;
       }
 
-      const {data, error} = await supabase.from('Slots').update({"from" : fromTimestamp, "to": toTimestamp}).eq("id", id)
+      const {data, error} = await supabase.from('Slots').update({"from" : fromTimestamp, "to": toTimestamp, "field_id": newFieldId}).eq("id", id)
         if(error){
         console.log(error)
             return false
