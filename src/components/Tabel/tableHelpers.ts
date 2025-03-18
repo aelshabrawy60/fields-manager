@@ -132,7 +132,6 @@ export const generateTimeSlotsNew = (
       }
   }
 
-  
   return slots
 };
 
@@ -357,17 +356,23 @@ export const formatCurrentDateForApi = (date: Date): string => {
 };
 
 // Check if a slot is closed
-export const isSlotClosed = (timeSlot: string, closedSlots: ClosedSlot[], selectedDate: Date, workingTo: number): ClosedSlot | undefined => {
+export const isSlotClosed = (timeSlot: string, closedSlots: ClosedSlot[], selectedDate: Date, workingTo: number, workingFrom: number): ClosedSlot | undefined => {
   const [hourStr, minutesStr = '0'] = timeSlot.split(':');
   const hour = parseInt(hourStr);
   const minutes = parseInt(minutesStr);
 
   const slotDate = new Date(selectedDate);
   slotDate.setHours(hour, minutes, 0, 0);
-  if (hour >= 0 && hour < workingTo) {
-    slotDate.setDate(slotDate.getDate() + 1);
+
+  
+  // check if its span midnight
+  if(workingTo <= workingFrom){
+    if (hour >= 0 && hour < workingTo) {
+      slotDate.setDate(slotDate.getDate() + 1);
+    }
   }
 
+  console.log("slotDate", slotDate)
   
   return closedSlots.find(slot => {
     const fromTime = new Date(slot.from);

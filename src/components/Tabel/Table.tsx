@@ -224,7 +224,7 @@ const ClosedSlotsTable: React.FC<ClosedSlotsTableProps> = ({groupId ,fieldId, se
               </thead>
               <tbody className="divide-y divide-gray-200">
                 {timeSlots.map((slot, index) => {
-                  const closedSlot = isSlotClosed(slot.time24, closedSlots, selectedDate, workingTo);
+                  const closedSlot = isSlotClosed(slot.time24, closedSlots, selectedDate, workingTo, workingFrom);
                   const [hourStr] = slot.time24.split(':');
                   const hour = parseInt(hourStr);
                   let isNextDay = hour >= 0 && hour < workingTo;
