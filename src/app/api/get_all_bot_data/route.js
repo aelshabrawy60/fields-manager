@@ -14,7 +14,7 @@ export async function POST(request) {
     }
     
     // Validate required parameters
-    const requiredParams = ['phone', 'groupId', 'fieldsIds']
+    const requiredParams = ['phone', 'groupId', 'fieldsIds', 'currentDate']
     const missingParams = requiredParams.filter(param => !body[param])
     
     if (missingParams.length > 0) {
@@ -55,6 +55,12 @@ export async function POST(request) {
             payload.fieldsIds.includes(field.id)
         ) : [];
 
+        const available_to = filteredFields[0]?.available_to
+        const working_from = filteredFields[0]?.working_from
+        const working_to = filteredFields[0]?.working_to
+
+        const {fromDate, toDate} = calcFromAndToDays(payload.currentDate, working_to, working_from , available_to)
+        const available_days = getDatesInRange(fromDate, toDate)
         console.log("userNamee", userName)
         // Structure response according to requested format
         const response = {
@@ -63,7 +69,8 @@ export async function POST(request) {
                 chat_history: chatHistory,
                 isValid: IsPLayerValid
             },
-            fields: filteredFields
+            fields: filteredFields,
+            available_days: available_days
         };
 
         return NextResponse.json(response);
@@ -123,4 +130,50 @@ async function getChat(phone, groupId) {
         return data[0].chat_history
     }
     return []
+}
+
+
+
+
+function calcFromAndToDays(currentDate, workingTo, workingFrom, available_to) {
+    let current = new Date(currentDate);
+  
+    console.log('current date', currentDate);
+    const hours = getHourWithDecimal(current); // Pass the Date object, not the string
+  
+    if (workingTo < workingFrom) {
+      if (hours >= 0 && hours < workingTo) {
+        current.setDate(current.getDate() - 1); // Set date directly
+      }
+    }
+    
+    let fromDate = current;
+    let toDate = new Date(current); // Create a new Date object
+    toDate.setDate(toDate.getDate() + available_to); // Set date directly
+    
+    return { fromDate, toDate };
+}
+  
+function getHourWithDecimal(date) {
+    const hours = date.getHours(); // Add parentheses
+    const minutes = date.getMinutes(); // Add parentheses
+    return hours + minutes / 60;
+}
+
+function getDatesInRange(startDate, endDate) {
+    let dates = [];
+    let currentDate = new Date(startDate); // Clone the start date
+  
+    while (currentDate <= endDate) {
+        // Format the date as "DD-MM-YYYY"
+        const day = String(currentDate.getDate()).padStart(2, '0');
+        const month = String(currentDate.getMonth() + 1).padStart(2, '0');
+        const year = currentDate.getFullYear();
+        const dateString = `${day}-${month}-${year}`;
+        
+        dates.push(dateString);
+        currentDate.setDate(currentDate.getDate() + 1); // Move to the next day
+    }
+  
+    return dates;
 }
