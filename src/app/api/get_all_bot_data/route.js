@@ -55,10 +55,14 @@ export async function POST(request) {
             payload.fieldsIds.includes(field.id)
         ) : [];
 
-        const available_to = filteredFields[0]?.available_to
-        const working_from = filteredFields[0]?.working_from
-        const working_to = filteredFields[0]?.working_to
+        console.log("filterd_fields", filteredFields)
+        const available_to = filteredFields[0].available_to
+        const working_from = filteredFields[0].working_from
+        const working_to = filteredFields[0].working_to
 
+        console.log("available_to",available_to)
+        console.log("working_from", working_from)
+        console.log("working_to", working_to)
         const {fromDate, toDate} = calcFromAndToDays(payload.currentDate, working_to, working_from , available_to)
         const available_days = getDatesInRange(fromDate, toDate)
         console.log("userNamee", userName)
@@ -81,7 +85,7 @@ export async function POST(request) {
 }
 
 async function getFields(groupId) {
-    const {data, error} = await supabase.from("Fields").select("name, description , id").eq("group_id", groupId)
+    const {data, error} = await supabase.from("Fields").select("name, description , id, available_to, working_from, working_to").eq("group_id", groupId)
 
     if(error){
         console.log(error)
