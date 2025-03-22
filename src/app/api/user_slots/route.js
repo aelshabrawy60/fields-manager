@@ -14,7 +14,7 @@ export async function POST(request) {
     }
 
     // Validate required parameters
-    const requiredParams = ['phone', 'groupId']
+    const requiredParams = ['phone', 'groupId', 'currentDate']
     const missingParams = requiredParams.filter(param => !body[param])
 
     if (missingParams.length > 0) {
@@ -31,6 +31,7 @@ export async function POST(request) {
         .select('id, from, field_id')
         .eq('phone', payload.phone)
         .eq('group_id', payload.groupId)
+        .gt('from', payload.currentDate) // Filter slots with 'from' greater than current date
 
     return NextResponse.json(data)
 }
