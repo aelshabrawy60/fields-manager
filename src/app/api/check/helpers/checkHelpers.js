@@ -186,7 +186,7 @@ export function mergeStaticAndDynamicSlotsForWorkingDayCustom(
         // CASE 1: Static slots on the current day.
         if (slot.day === dayNum) {
           // For a non-crossing slot, include only if it starts at or after the custom start.
-          if (!slotCrosses && slotFromMinutes >= customStartMinutes) {
+          if (!slotCrosses) {
             slot.from = convertToISOTime(slot.from, dayDate);
             slot.to = convertToISOTime(slot.to, dayDate);
             if(!isStaticSlotHasNotStartedYet(slot)){
@@ -221,9 +221,7 @@ export function mergeStaticAndDynamicSlotsForWorkingDayCustom(
           console.log(isCanceled)
           if(isCanceled){
             return
-          }
-
-          // 
+          }          
           
           if (slotFromMinutes < customEndMinutes) {
             const nextDate = new Date(dayDate);
@@ -255,6 +253,7 @@ export function mergeStaticAndDynamicSlotsForWorkingDayCustom(
       }
     });
   
+    console.log("slots in the merge", slots)
     return slots;
   }
   
