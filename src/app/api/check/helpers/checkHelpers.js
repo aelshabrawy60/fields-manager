@@ -107,6 +107,17 @@ export function mergeStaticAndDynamicSlots(day, dynamicSlots, staticSlotsData) {
 function isStaticSlotCanceld(slot, day){
     const canceldDays = slot.canceld_days || []
 
+    if(convertTimeToMinutes(slot.from) > convertTimeToMinutes(slot.to)){
+        let beforeDate = new Date(day)
+        beforeDate.setDate(beforeDate.getDate() - 1)
+        beforeDate = beforeDate.toISOString().split('T')[0]
+
+        console.log()
+        const isInCurrentDay = canceldDays.includes(day);
+        const isInNextDay = canceldDays.includes(beforeDate);
+        return isInNextDay || isInCurrentDay
+    }
+
     // Check if the given day is in the canceled days list
     console.log("canceld_day", canceldDays)
     console.log("day", day)
@@ -163,8 +174,9 @@ export function mergeStaticAndDynamicSlotsForWorkingDayCustom(
     const customStartMinutes = convertTimeToMinutes(dayStart);
     const customEndMinutes = convertTimeToMinutes(dayEnd);
     // Determine if working day spans midnight
-    const spansMidnight = customEndMinutes <= customStartMinutes;
+    const spansMidnight = customEndMinutes <= customStartMinutes && customEndMinutes != 0;
   
+
     staticSlotsData.forEach(originalSlot => {
       // Work on a copy so we don't mutate the original
       const slot = { 
@@ -241,7 +253,7 @@ export function mergeStaticAndDynamicSlotsForWorkingDayCustom(
         // ───────────────
         // CASE: Working day is within one calendar day.
         if (!slotCrosses && slot.day === dayNum) {
-          if (slotFromMinutes >= customStartMinutes && slotToMinutes <= customEndMinutes) {
+          if (slotFromMinutes >= customStartMinutes && slotToMinutes <= customEndMinutes || customEndMinutes == 0) {
             slot.from = convertToISOTime(slot.from, dayDate);
             slot.to = convertToISOTime(slot.to, dayDate);
             if(!isStaticSlotHasNotStartedYet(slot)){
@@ -250,10 +262,26 @@ export function mergeStaticAndDynamicSlotsForWorkingDayCustom(
           }
         }
         // (If you want to handle crossing slots differently here, add logic as needed.)
+        if (slotCrosses && slot.day === dayNum) {
+            slot.from = convertToISOTime(slot.from, dayDate);
+            const nextDate = new Date(dayDate);
+            nextDate.setDate(nextDate.getDate() + 1);
+            slot.to = convertToISOTime(slot.to, nextDate);
+            if(!isStaticSlotHasNotStartedYet(slot)){
+                slots.push(slot);
+            }
+        }else if(slotCrosses && slot.day === dayNum -1){
+            const beforeDate = new Date(dayDate);
+            beforeDate.setDate(beforeDate.getDate() - 1)
+            slot.from = convertToISOTime(slot.from, beforeDate)
+            slot.to = convertToISOTime(slot.to, dayDate);
+            if(!isStaticSlotHasNotStartedYet(slot)){
+                slots.push(slot);
+            }
+        }
       }
     });
   
-    console.log("slots in the merge", slots)
     return slots;
   }
   

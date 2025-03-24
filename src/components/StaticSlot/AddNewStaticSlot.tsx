@@ -100,10 +100,11 @@ const AddNewStaticSlot: React.FC<AppointmentModalProps> = ({
   useEffect(() => {
     setFormData(prev => ({
       ...prev,
+      tableId: fieldId,
       day: selectedDay,
       occurrenceOffset: getOccurrenceOffset(weekOption)
     }));
-  }, [selectedDay, weekOption]);
+  }, [selectedDay, weekOption, fieldId]);
 
   // Update form data when time changes
   useEffect(() => {
