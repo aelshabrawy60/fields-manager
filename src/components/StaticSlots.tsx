@@ -332,6 +332,7 @@ const StaticSlots: React.FC<StaticSlotsProps> = ({groupId}) => {
                       startDate={slot.start_date}
                       groupId={slot.group_id}
                       fieldId={slot.field_id}
+                      fieldName={fieldsData.find(f => f.id == fieldId)?.name}
                       from={slot.from}
                       to={slot.to}
                       day={slot.day}

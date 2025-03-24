@@ -7,19 +7,34 @@ interface PlayerProps {
   startDate: string;
   groupId: number;
   fieldId: number;
+  fieldName: string | undefined;
   from: string;
   to: string;
   day: number;
   onDelete: (id: number) => void;
 }
 
-const StaticSlot: React.FC<PlayerProps> = ({ id, name, phone, startDate, groupId, fieldId, from, to, day, onDelete }) => {
+const StaticSlot: React.FC<PlayerProps> = ({ id, name, phone, startDate, groupId, fieldId, fieldName, from, to, day, onDelete }) => {
   const [isLoading, setIsLoading] = useState(false);
   const [isModalOpen, setIsModalOpen] = useState(false);
 
   const getDayName = (day: number) => {
     const days = ['الأحد', 'الإثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
     return days[day];
+  };
+
+  const formatTimeTo12Hour = (time: string) => {
+    // Assuming time is in format "HH:MM" (24-hour)
+    const [hourStr, minutes] = time.split(':');
+    const hour = parseInt(hourStr, 10);
+    
+    if (hour < 12) {
+      // Morning (AM)
+      return `${hour === 0 ? 12 : hour}:${minutes} ص`;
+    } else {
+      // Evening (PM)
+      return `${hour === 12 ? 12 : hour - 12}:${minutes} م`;
+    }
   };
 
   const handleDelete = async () => {
@@ -68,12 +83,12 @@ const StaticSlot: React.FC<PlayerProps> = ({ id, name, phone, startDate, groupId
           
           <div className="space-y-1">
             <p className="text-sm text-gray-500">الوقت</p>
-            <p className="font-medium">{from} - {to}</p>
+            <p className="font-medium">{formatTimeTo12Hour(from)} - {formatTimeTo12Hour(to)}</p>
           </div>
           
           <div className="space-y-1">
             <p className="text-sm text-gray-500">الملعب</p>
-            <p className="font-medium">ملعب {fieldId}</p>
+            <p className="font-medium">{fieldName}</p>
           </div>
           
           <div className="flex items-end justify-end">
@@ -121,4 +136,3 @@ const StaticSlot: React.FC<PlayerProps> = ({ id, name, phone, startDate, groupId
 };
 
 export default StaticSlot;
-
