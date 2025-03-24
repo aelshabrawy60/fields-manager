@@ -301,7 +301,7 @@ export function isWithinOperatingHours(from, to, workingFrom, workingTo) {
                (fromMin >= 0 && toMin <= workingToMin)
     }
 
-    return fromMin >= workingFromMin && toMin <= workingToMin
+    return fromMin >= workingFromMin && (toMin <= workingToMin && toMin > workingFromMin)
 }
 
 function convertTimeToMinutes(timeString) {
