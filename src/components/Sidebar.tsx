@@ -77,12 +77,7 @@ const logo = (
 );
 
 // Footer content
-const footerContent = (
-  <div className="text-sm text-gray-500">
-    <p>مستخدم: محمد أحمد</p>
-    <p className="text-xs mt-1">الإصدار 1.0.0</p>
-  </div>
-);
+const footerContent = null
 
 const Sidebar: React.FC<SidebarProps> = ({
   title = 'لوحة التحكم',

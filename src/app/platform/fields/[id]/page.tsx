@@ -111,7 +111,7 @@ export default function FieldDetailPage() {
   }
 
   const handleBackClick = () => {
-    router.push('/fields');
+    router.push('/platform/fields');
   };
 
   const handleDelete = () => {
@@ -241,9 +241,9 @@ export default function FieldDetailPage() {
       <div className="bg-white border-b">
         <div className="container mx-auto px-4 py-3">
           <nav className="flex items-center text-sm">
-            <button onClick={() => router.push('/')} className="text-gray-500 hover:text-gray-700">الرئيسية</button>
+            <button onClick={() => router.push('/platform/tabels')} className="text-gray-500 hover:text-gray-700">الرئيسية</button>
             <span className="mx-2 text-gray-400">/</span>
-            <button onClick={() => router.push('/fields')} className="text-gray-500 hover:text-gray-700">الملاعب</button>
+            <button onClick={() => router.push('/platform/fields')} className="text-gray-500 hover:text-gray-700">الملاعب</button>
             <span className="mx-2 text-gray-400">/</span>
             <span className="text-blue-600 font-medium">{field.name}</span>
           </nav>
