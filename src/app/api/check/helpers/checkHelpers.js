@@ -296,6 +296,11 @@ export function isWithinOperatingHours(from, to, workingFrom, workingTo) {
         throw new Error('Invalid time format')
     }
 
+    if(workingToMin != workingFromMin && workingToMin == 0){
+        workingToMin = 1440
+        return fromMin >= workingFromMin && (toMin <= workingToMin && toMin > workingFromMin)
+    }
+
     if (workingToMin < workingFromMin) {
         return (fromMin >= workingFromMin && toMin <= 1440) || 
                (fromMin >= 0 && toMin <= workingToMin)
