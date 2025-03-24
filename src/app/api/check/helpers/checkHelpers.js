@@ -298,6 +298,9 @@ export function isWithinOperatingHours(from, to, workingFrom, workingTo) {
 
     if(workingToMin != workingFromMin && workingToMin == 0){
         workingToMin = 1440
+        if(toMin == 0){
+            toMin = 1440
+        }
         return fromMin >= workingFromMin && (toMin <= workingToMin && toMin > workingFromMin)
     }
 
