@@ -7,6 +7,7 @@ export async function POST(request) {
     const body = await request.json();
     const { username, message } = body;
     
+    console.log("user name",username)
     // Validate inputs
     if (!username || !message) {
       return NextResponse.json(
@@ -18,25 +19,21 @@ export async function POST(request) {
     // Telegram bot token
     const botToken = "7814850649:AAGf4nAZXcJME-jiHlC7Td917yNVW1g_UF8";
     
-    // First, get chat ID from username
-    const getChatResponse = await axios.get(
-      `https://api.telegram.org/bot${botToken}/getChat`,
-      { params: { chat_id: `@${username.replace('@', '')}` } }
-    );
-
-    const chatId = getChatResponse.data.result.id;
-
+    // Instead of using getChat (which often fails), try sending directly to the username
+    const chatId = username.startsWith('@') ? username : `@${username}`;
+    
     // Prepare message text - stringify the message object if it's not a string
     const messageText = typeof message === 'string' 
       ? message 
       : JSON.stringify(message, null, 2);
 
-    // Send message using the chat ID
+    // Send message using the username directly
     const sendMessageResponse = await axios.post(
       `https://api.telegram.org/bot${botToken}/sendMessage`,
       {
         chat_id: chatId,
         text: messageText,
+        parse_mode: 'HTML'  // Optional: allows some HTML formatting
       }
     );
 
@@ -47,10 +44,12 @@ export async function POST(request) {
   } catch (error) {
     console.error('Error sending Telegram message:', error.response?.data || error.message);
     
+    // More detailed error response
     return NextResponse.json(
       {
         error: 'Failed to send message',
-        details: error.response?.data || error.message
+        details: error.response?.data || error.message,
+        message: "The user may not have started a conversation with your bot yet. Users must interact with your bot first before it can message them."
       },
       { status: 500 }
     );
