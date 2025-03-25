@@ -96,13 +96,19 @@ async function add(phone, chat_history, groupId) {
 }
 
 function add_message_count(groupId) {
-    // Using raw SQL via rpc with a more specific function name
-    const { data, error } = supabase.rpc('increment_messages_count_int', {
+    // Fire and forget - no await
+    supabase.rpc('increment_messages_count_int', {
       row_id: parseInt(groupId, 10)
     })
+    .then(({ data }) => {
+      // Optional success handling
+      console.log('Increment successful', data)
+    })
+    .catch(error => {
+      // Optional error handling
+      console.error('Increment failed', error)
+    })
     
-    if(error) {
-      console.log(error)
-    }
-    console.log(data)
-  }
+    // Code continues immediately without waiting
+    console.log('Continuing execution...')
+}
