@@ -77,7 +77,7 @@ async function addMessagesToChat(phone, messages, groupId){
     console.log(chat_history)
 
     if(await add(phone, chat_history, groupId)){
-        await add_message_count(groupId)
+        add_message_count(groupId)
         return true
     }
 
@@ -95,9 +95,9 @@ async function add(phone, chat_history, groupId) {
     return true
 }
 
-async function add_message_count(groupId) {
+function add_message_count(groupId) {
     // Using raw SQL via rpc with a more specific function name
-    const { data, error } = await supabase.rpc('increment_messages_count_int', {
+    const { data, error } = supabase.rpc('increment_messages_count_int', {
       row_id: parseInt(groupId, 10)
     })
     
