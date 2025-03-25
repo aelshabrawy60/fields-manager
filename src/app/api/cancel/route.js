@@ -92,7 +92,7 @@ export async function POST(request) {
         return NextResponse.json({message: data}, {status: 407})
     }
     
-    return NextResponse.json({message: "ss"})
+    return NextResponse.json({message: "حدث خطاء"})
     
 }
 

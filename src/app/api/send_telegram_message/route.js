@@ -21,28 +21,25 @@ export async function POST(request) {
     if(message.action == "add"){
         created_message = `
         🆕 حجز جديد
+
         👤 ${message.name}
-
         🗓️ يوم ${formatDateTime(message.from).dayName} ${formatDateTime(message.from).dayDate} 
-
         ⏰ ${formatDateTime(message.from).time} ${formatDateTime(message.from).period} ⬅️ ${formatDateTime(message.to).time} ${formatDateTime(message.to).period}  
         `;
     }else if(message.action == "edit"){
         created_message = `
         ✏️ تعديل حجز
+
         👤 ${message.name}
-        
         🗓️ يوم ${formatDateTime(message.from).dayName} ${formatDateTime(message.from).dayDate}
-        
         ⏰ ${formatDateTime(message.from).time} ${formatDateTime(message.from).period} ⬅️ ${formatDateTime(message.to).time} ${formatDateTime(message.to).period}  
         `;
     }else if (message.action == "cancel"){
         created_message = `
         ❌ إلغاء حجز
+
         👤 ${message.name}
-
-        🗓️ يوم ${formatDateTime(message.from).dayName} ${formatDateTime(message.from).dayDate}
-
+        🗓️ يوم ${formatDateTime(message.from).dayName} ${formatDateTime(message.from).date}
         ⏰ ${formatDateTime(message.from).time} ${formatDateTime(message.from).period} ⬅️ ${formatDateTime(message.to).time} ${formatDateTime(message.to).period}  
         `;
     }
