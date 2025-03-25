@@ -8,6 +8,7 @@ import { usePathname } from 'next/navigation';
 import { GrSchedule } from 'react-icons/gr';
 import { RiRobot2Fill, RiRobot2Line } from 'react-icons/ri';
 import { Table2Icon } from 'lucide-react';
+import MessagesCounter from './MessagesCounter';
 
 // Define types for menu items
 export interface SidebarItem {
@@ -77,7 +78,9 @@ const logo = (
 );
 
 // Footer content
-const footerContent = null
+const footerContent = (
+  <MessagesCounter/>
+)
 
 const Sidebar: React.FC<SidebarProps> = ({
   title = 'لوحة التحكم',
@@ -318,7 +321,7 @@ const Sidebar: React.FC<SidebarProps> = ({
 
         {/* Footer */}
         {footerContent && (
-          <div className={`border-t p-4 ${!expanded && !isMobile ? 'text-center' : ''}`}>
+          <div className={`border-t mb-10 md:mb-0 p-4 ${!expanded && !isMobile ? 'text-center' : ''}`}>
             {footerContent}
           </div>
         )}
