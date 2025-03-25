@@ -27,51 +27,63 @@ export async function POST(request) {
     const payload = body
 
     try {
-        // Fetch all data in parallel
-        const [isPlayerBlocked ,userName, chatHistory, allFields] = await Promise.all([
-            getIsPlayerBlocked(payload.phone, payload.groupId),
-            getUserName(payload.phone, payload.groupId),
-            getChat(payload.phone, payload.groupId),
-            getFields(payload.groupId)
+        // Optimize: Combine user queries into a single query and filter fields directly in DB
+        const [userResult, chatResult, fieldsResult] = await Promise.all([
+            // Get user data in a single query instead of multiple separate queries
+            supabase.from("Users")
+                .select("name, is_blocked")
+                .eq("phone", payload.phone)
+                .eq("group_id", payload.groupId),
+                
+            // Get chat history
+            supabase.from("chats")
+                .select("chat_history")
+                .eq("phone", payload.phone)
+                .eq("group_id", payload.groupId),
+            
+            // Filter fields in database query instead of fetching all and filtering in code
+            supabase.from("Fields")
+                .select("name, description, id, available_to, working_from, working_to")
+                .eq("group_id", payload.groupId)
+                .in("id", payload.fieldsIds)
         ]);
 
-        // If there was an error fetching the chat history
-        if (chatHistory === null) {
-            return NextResponse.json({message: "Error retrieving chat history"}, {status: 400});
-        }
-
-        let IsPLayerValid =  true
-
+        // Process user data
+        const userData = userResult.data && userResult.data.length > 0 ? userResult.data[0] : null;
+        const userName = userData ? userData.name : false;
+        const isPlayerBlocked = userData ? userData.is_blocked : false;
         
-        if(isPlayerBlocked){
-            IsPLayerValid = false
+        // Process chat history
+        let chatHistory = [];
+        if (!chatResult.error && chatResult.data && chatResult.data.length > 0) {
+            chatHistory = chatResult.data[0].chat_history;
         }
-        console.log("is private", payload.isPrivate)
-        if(payload.isPrivate && userName == false){
-            IsPLayerValid = false
+
+        // Determine if player is valid
+        let isPlayerValid = !isPlayerBlocked;
+        if (payload.isPrivate && userName === false) {
+            isPlayerValid = false;
         }
-        // Filter fields by fieldsIds
-        const filteredFields = allFields ? allFields.filter(field => 
-            payload.fieldsIds.includes(field.id)
-        ) : [];
 
-        console.log("filterd_fields", filteredFields)
-        const available_to = filteredFields[0].available_to
-        const working_from = filteredFields[0].working_from
-        const working_to = filteredFields[0].working_to
+        // Get fields data
+        const filteredFields = fieldsResult.data || [];
+        
+        if (filteredFields.length === 0) {
+            return NextResponse.json({message: "No matching fields found"}, {status: 404});
+        }
+        
+        const { available_to, working_from, working_to } = filteredFields[0];
 
-        console.log("available_to",available_to)
-        console.log("working_from", working_from)
-        console.log("working_to", working_to)
-        const {fromDate, toDate} = calcFromAndToDays(payload.currentDate, working_to, working_from , available_to)
-        const available_days = getDatesInRange(fromDate, toDate)
-        console.log("userNamee", userName)
-        // Structure response according to requested format
+        // Calculate available dates
+        const {fromDate, toDate} = calcFromAndToDays(payload.currentDate, working_to, working_from, available_to);
+        const available_days = getDatesInRange(fromDate, toDate);
+        
+        // Structure response
         const response = {
             user: {
-                name: userName === false ? false : userName,
+                name: userName,
                 chat_history: chatHistory,
-                isValid: IsPLayerValid
+                isValid: isPlayerValid
             },
             fields: filteredFields,
             available_days: available_days
@@ -84,99 +96,35 @@ export async function POST(request) {
     }
 }
 
-async function getFields(groupId) {
-    const {data, error} = await supabase.from("Fields").select("name, description , id, available_to, working_from, working_to").eq("group_id", groupId)
-
-    if(error){
-        console.log(error)
-    }
-
-    console.log(data)
-    return data
-}
-
-async function getUserName(phone, groupId) {
-    console.log(phone)
-    const {data, error} = await supabase.from("Users").select("name").eq("phone", phone).eq("group_id", groupId)
-
-    if(error){
-        console.log(error)
-    }
-
-    if(data.length < 1){
-        return false
-    }
-    console.log(data)
-    return data[0].name
-}
-
-async function getIsPlayerBlocked(phone, groupId) {
-    const {data, error} = await supabase.from("Users").select("is_blocked").eq("phone", phone).eq("group_id", groupId)
-
-    if(error){
-        console.log(error)
-    }
-
-    if(data.length < 1){
-        return false
-    }
-    const isBlocked = data[0].is_blocked
-    return isBlocked
-}
-
-async function getChat(phone, groupId) {
-    const {data, error} = await supabase.from("chats").select("chat_history").eq("phone", phone).eq("group_id", groupId)
-
-    if(error){
-        return null
-    }
-    if(data.length > 0){
-        return data[0].chat_history
-    }
-    return []
-}
-
-
-
-
+// Optimized date calculation function
 function calcFromAndToDays(currentDate, workingTo, workingFrom, available_to) {
-    let current = new Date(currentDate);
+    const current = new Date(currentDate);
+    const hours = current.getHours() + current.getMinutes() / 60;
   
-    console.log('current date', currentDate);
-    const hours = getHourWithDecimal(current); // Pass the Date object, not the string
-  
-    if (workingTo < workingFrom) {
-      if (hours >= 0 && hours < workingTo) {
-        current.setDate(current.getDate() - 1); // Set date directly
-      }
+    // Adjust date if needed based on working hours
+    if (workingTo < workingFrom && hours >= 0 && hours < workingTo) {
+        current.setDate(current.getDate() - 1);
     }
     
-    let fromDate = current;
-    let toDate = new Date(current); // Create a new Date object
-    toDate.setDate(toDate.getDate() + available_to); // Set date directly
+    const fromDate = new Date(current);
+    const toDate = new Date(current);
+    toDate.setDate(toDate.getDate() + available_to);
     
     return { fromDate, toDate };
 }
-  
-function getHourWithDecimal(date) {
-    const hours = date.getHours(); // Add parentheses
-    const minutes = date.getMinutes(); // Add parentheses
-    return hours + minutes / 60;
-}
 
 function getDatesInRange(startDate, endDate) {
-    let dates = [];
-    let currentDate = new Date(startDate); // Clone the start date
+    const dates = [];
+    const currentDate = new Date(startDate);
+    const end = new Date(endDate);
   
-    while (currentDate <= endDate) {
-        // Format the date as "DD-MM-YYYY"
+    while (currentDate <= end) {
         const day = String(currentDate.getDate()).padStart(2, '0');
         const month = String(currentDate.getMonth() + 1).padStart(2, '0');
         const year = currentDate.getFullYear();
-        const dateString = `${day}-${month}-${year}`;
         
-        dates.push(dateString);
-        currentDate.setDate(currentDate.getDate() + 1); // Move to the next day
+        dates.push(`${day}-${month}-${year}`);
+        currentDate.setDate(currentDate.getDate() + 1);
     }
   
     return dates;
