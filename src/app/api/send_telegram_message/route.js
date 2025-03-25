@@ -20,22 +20,31 @@ export async function POST(request) {
 
     if(message.action == "add"){
         created_message = `
-        \nحجز جديد
-        ${message.name}\n
-        ${message.from} الي ${message.to}        
-        `
+        🆕 حجز جديد\n
+        👤 ${message.name}\n
+
+        🗓️ يوم ${formatDateTime(message.from).dayName} ${formatDateTime(message.from).dayDate}\n 
+
+        ⏰ ${formatDateTime(message.from).time} ${formatDateTime(message.from).period} ⬅️ ${formatDateTime(message.to).time} ${formatDateTime(message.to).period}  
+        `;
     }else if(message.action == "edit"){
         created_message = `
-        \nتعديل حجز 
-        ${message.name}\n
-        ${message.from} الي ${message.to}        
-        `
+        ✏️ تعديل حجز \n 
+        👤 ${message.name} \n
+        
+        🗓️ يوم ${formatDateTime(message.from).dayName} ${formatDateTime(message.from).dayDate}\n  
+        
+        ⏰ ${formatDateTime(message.from).time} ${formatDateTime(message.from).period} ⬅️ ${formatDateTime(message.to).time} ${formatDateTime(message.to).period}  
+        `;
     }else if (message.action == "cancel"){
         created_message = `
-        \nالغاء حجز 
-        ${message.name}\n
-        ${message.from} الي ${message.to}        
-        `
+        ❌ إلغاء حجز \n 
+        👤 ${message.name}  \n
+
+        🗓️ يوم ${formatDateTime(message.from).dayName} ${formatDateTime(message.from).dayDate}\n  
+
+        ⏰ ${formatDateTime(message.from).time} ${formatDateTime(message.from).period} ⬅️ ${formatDateTime(message.to).time} ${formatDateTime(message.to).period}  
+        `;
     }
 
     // Telegram bot token
@@ -54,7 +63,7 @@ export async function POST(request) {
       `https://api.telegram.org/bot${botToken}/sendMessage`,
       {
         chat_id: chatId,
-        text: messageText,
+        text: created_message,
         parse_mode: 'HTML'  // Optional: allows some HTML formatting
       }
     );
@@ -76,4 +85,29 @@ export async function POST(request) {
       { status: 500 }
     );
   }
+}
+
+
+function formatDateTime(isoString) {
+    const daysInArabic = ["الأحد", "الإثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت"];
+    const amPmArabic = { AM: "صباحًا", PM: "مساءً" };
+
+    const date = new Date(isoString);
+
+    // Extract components
+    const dayDate = date.getDate();
+    const dayName = daysInArabic[date.getDay()];
+    let hours = date.getHours();
+    const minutes = date.getMinutes().toString().padStart(2, "0");
+
+    // Convert to 12-hour format
+    const period = hours >= 12 ? amPmArabic.PM : amPmArabic.AM;
+    hours = hours % 12 || 12;
+
+    return {
+        dayDate: dayDate,
+        dayName: dayName,
+        time: `${hours}:${minutes}`,
+        period: period
+    };
 }
