@@ -1,29 +1,24 @@
-// pages/api/sendTelegram.js
+// src/app/api/send_telegram_message/route.js
+import { NextResponse } from 'next/server';
 import axios from 'axios';
 
-export default async function handler(req, res) {
-  // Only allow POST requests
-  if (req.method !== 'POST') {
-    return res.status(405).json({ error: 'Method not allowed' });
-  }
-
+export async function POST(request) {
   try {
-    const { username, message } = req.body;
+    const body = await request.json();
+    const { username, message } = body;
     
     // Validate inputs
     if (!username || !message) {
-      return res.status(400).json({ error: 'Username and message are required' });
+      return NextResponse.json(
+        { error: 'Username and message are required' },
+        { status: 400 }
+      );
     }
 
-    // Your Telegram bot token should be stored in environment variables
+    // Telegram bot token
     const botToken = "7814850649:AAGf4nAZXcJME-jiHlC7Td917yNVW1g_UF8";
     
-    if (!botToken) {
-      return res.status(500).json({ error: 'Bot token not configured' });
-    }
-
     // First, get chat ID from username
-    // Note: This requires your bot to have had interaction with the user before
     const getChatResponse = await axios.get(
       `https://api.telegram.org/bot${botToken}/getChat`,
       { params: { chat_id: `@${username.replace('@', '')}` } }
@@ -31,25 +26,33 @@ export default async function handler(req, res) {
 
     const chatId = getChatResponse.data.result.id;
 
+    // Prepare message text - stringify the message object if it's not a string
+    const messageText = typeof message === 'string' 
+      ? message 
+      : JSON.stringify(message, null, 2);
+
     // Send message using the chat ID
     const sendMessageResponse = await axios.post(
       `https://api.telegram.org/bot${botToken}/sendMessage`,
       {
         chat_id: chatId,
-        text: message,
+        text: messageText,
       }
     );
 
-    return res.status(200).json({
+    return NextResponse.json({
       success: true,
       messageId: sendMessageResponse.data.result.message_id
     });
   } catch (error) {
     console.error('Error sending Telegram message:', error.response?.data || error.message);
     
-    return res.status(500).json({
-      error: 'Failed to send message',
-      details: error.response?.data || error.message
-    });
+    return NextResponse.json(
+      {
+        error: 'Failed to send message',
+        details: error.response?.data || error.message
+      },
+      { status: 500 }
+    );
   }
 }
