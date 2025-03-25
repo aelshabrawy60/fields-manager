@@ -28,6 +28,12 @@ export async function POST(request){
 
     const bots = await getBots()
 
+    // Add service_phone to welcome_message for each bot
+    bots.forEach(bot => {
+        if (bot.welcome_message && bot.service_phone) {
+            bot.welcome_message = `${bot.welcome_message}\n\n اذا واجهتك ايه مشكلة يرجي التواصل علي الرقم التالي : ${bot.service_phone}`;
+        }
+    });
 
     return NextResponse.json({bots}, {status: 200})
 
@@ -35,7 +41,7 @@ export async function POST(request){
 }
 
 async function getBots() {
-    const {data, error} = await supabase.from("Bots").select("group_id, phone_id, id, phone_number, token, fields, welcome_message, private").eq("type", "whatsapp").eq("active", true)
+    const {data, error} = await supabase.from("Bots").select("group_id, phone_id, id, phone_number, token, fields, welcome_message, private, service_phone").eq("type", "whatsapp").eq("active", true)
 
     if(error){
         console.log(error)
