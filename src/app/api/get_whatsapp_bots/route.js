@@ -31,7 +31,7 @@ export async function POST(request){
     // Add service_phone to welcome_message for each bot
     bots.forEach(bot => {
         if (bot.welcome_message && bot.service_phone) {
-            bot.welcome_message = `${bot.welcome_message}\n\n اذا واجهتك ايه مشكلة يرجي التواصل علي الرقم التالي : ${bot.service_phone}`;
+            bot.welcome_message = `${bot.welcome_message}\n\n اذا واجهتك اي مشكلة يرجي التواصل علي الرقم التالي : ${bot.service_phone}`;
         }
     });
 

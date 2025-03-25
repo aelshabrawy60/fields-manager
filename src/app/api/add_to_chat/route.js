@@ -100,14 +100,6 @@ function add_message_count(groupId) {
     supabase.rpc('increment_messages_count_int', {
       row_id: parseInt(groupId, 10)
     })
-    .then(({ data }) => {
-      // Optional success handling
-      console.log('Increment successful', data)
-    })
-    .catch(error => {
-      // Optional error handling
-      console.error('Increment failed', error)
-    })
     
     // Code continues immediately without waiting
     console.log('Continuing execution...')
