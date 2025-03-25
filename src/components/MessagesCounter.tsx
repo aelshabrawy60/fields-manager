@@ -49,7 +49,7 @@ const MessagesCounter = () => {
         <button 
           onClick={handleRefresh}
           disabled={isLoading || authLoading}
-          className="text-blue-500 hover:text-blue-700 focus:outline-none transition-colors duration-200"
+          className="text-green-500 hover:text-green-700 focus:outline-none transition-colors duration-200"
           aria-label="تحديث"
         >
           <svg 
