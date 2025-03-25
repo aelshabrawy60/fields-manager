@@ -16,11 +16,33 @@ export async function POST(request) {
       );
     }
 
+    let created_message = ""
+
+    if(message.action == "add"){
+        created_message = `
+        \nحجز جديد
+        ${message.name}\n
+        ${message.from} الي ${message.to}        
+        `
+    }else if(message.action == "edit"){
+        created_message = `
+        \nتعديل حجز 
+        ${message.name}\n
+        ${message.from} الي ${message.to}        
+        `
+    }else if (message.action == "cancel"){
+        created_message = `
+        \nالغاء حجز 
+        ${message.name}\n
+        ${message.from} الي ${message.to}        
+        `
+    }
+
     // Telegram bot token
     const botToken = "7814850649:AAGf4nAZXcJME-jiHlC7Td917yNVW1g_UF8";
     
     // Instead of using getChat (which often fails), try sending directly to the username
-    const chatId = username.startsWith('@') ? username : `@${username}`;
+    const chatId = username
     
     // Prepare message text - stringify the message object if it's not a string
     const messageText = typeof message === 'string' 
