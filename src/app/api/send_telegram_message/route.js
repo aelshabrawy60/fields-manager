@@ -20,28 +20,28 @@ export async function POST(request) {
 
     if(message.action == "add"){
         created_message = `
-        🆕 حجز جديد\n
-        👤 ${message.name}\n
+        🆕 حجز جديد
+        👤 ${message.name}
 
-        🗓️ يوم ${formatDateTime(message.from).dayName} ${formatDateTime(message.from).dayDate}\n 
+        🗓️ يوم ${formatDateTime(message.from).dayName} ${formatDateTime(message.from).dayDate} 
 
         ⏰ ${formatDateTime(message.from).time} ${formatDateTime(message.from).period} ⬅️ ${formatDateTime(message.to).time} ${formatDateTime(message.to).period}  
         `;
     }else if(message.action == "edit"){
         created_message = `
-        ✏️ تعديل حجز \n 
-        👤 ${message.name} \n
+        ✏️ تعديل حجز
+        👤 ${message.name}
         
-        🗓️ يوم ${formatDateTime(message.from).dayName} ${formatDateTime(message.from).dayDate}\n  
+        🗓️ يوم ${formatDateTime(message.from).dayName} ${formatDateTime(message.from).dayDate}
         
         ⏰ ${formatDateTime(message.from).time} ${formatDateTime(message.from).period} ⬅️ ${formatDateTime(message.to).time} ${formatDateTime(message.to).period}  
         `;
     }else if (message.action == "cancel"){
         created_message = `
-        ❌ إلغاء حجز \n 
-        👤 ${message.name}  \n
+        ❌ إلغاء حجز
+        👤 ${message.name}
 
-        🗓️ يوم ${formatDateTime(message.from).dayName} ${formatDateTime(message.from).dayDate}\n  
+        🗓️ يوم ${formatDateTime(message.from).dayName} ${formatDateTime(message.from).dayDate}
 
         ⏰ ${formatDateTime(message.from).time} ${formatDateTime(message.from).period} ⬅️ ${formatDateTime(message.to).time} ${formatDateTime(message.to).period}  
         `;
@@ -87,7 +87,6 @@ export async function POST(request) {
   }
 }
 
-
 function formatDateTime(isoString) {
     const daysInArabic = ["الأحد", "الإثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت"];
     const amPmArabic = { AM: "صباحًا", PM: "مساءً" };
@@ -95,7 +94,7 @@ function formatDateTime(isoString) {
     const date = new Date(isoString);
 
     // Extract components
-    const dayDate = date.getDate();
+    const fullDate = date.toISOString().split("T")[0]; // Get YYYY-MM-DD format
     const dayName = daysInArabic[date.getDay()];
     let hours = date.getHours();
     const minutes = date.getMinutes().toString().padStart(2, "0");
@@ -105,7 +104,7 @@ function formatDateTime(isoString) {
     hours = hours % 12 || 12;
 
     return {
-        dayDate: dayDate,
+        date: fullDate,   // Returns YYYY-MM-DD
         dayName: dayName,
         time: `${hours}:${minutes}`,
         period: period
