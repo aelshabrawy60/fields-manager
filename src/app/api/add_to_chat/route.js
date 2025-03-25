@@ -96,10 +96,8 @@ async function add(phone, chat_history, groupId) {
 }
 
 function add_message_count(groupId){
-    const { data, error } = supabase
-    .from("Group")
-    .update({ 
-      messages_count: supabase.sql`messages_count + 1` 
-    })
-    .eq("id", groupId)
+    const { data, error } =  supabase
+    .from('your_table')
+    .update({ messages_count: supabase.rpc('increment', { row_count: 1 }) })
+    .eq('id', groupId)
 }
