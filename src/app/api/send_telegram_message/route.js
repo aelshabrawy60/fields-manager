@@ -7,8 +7,9 @@ import { fetchFieldData, createHTMLTable, create_message, createTableImg } from 
 export async function POST(request) {
   try {
     const body = await request.json();
-    const { username, message } = body;
+    const { username, message, record } = body;
     
+    console.log("record", record)
     console.log("user name", username);
     // Validate inputs
     if (!username || !message) {
