@@ -66,7 +66,7 @@ export async function POST(request){
                     id, createdat, group_id, type, childs, // These will be removed
                     available_to, working_from, working_to, 
                     min_charge, max_charge, min_unit, 
-                    min_to_cancel, min_to_edit, description, name
+                    min_to_cancel, min_to_edit, description, name, hour_price
                 } = field;
                 
                 // Return transformed field with renamed attributes
@@ -79,6 +79,7 @@ export async function POST(request){
                     minTimeUnitUserCanBookInMinutes: min_unit,
                     minimumTimeUserHaveToCancelTheBookingInHours: min_to_cancel,
                     minimumTimeUserHaveToEditTheBookingInHours: min_to_edit,
+                    hour_price: hour_price,
                     fieldDescription: description,
                     fieldName: name
                 };

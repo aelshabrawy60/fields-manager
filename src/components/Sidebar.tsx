@@ -78,9 +78,7 @@ const logo = (
 );
 
 // Footer content
-const footerContent = (
-  <MessagesCounter/>
-)
+const footerContent = null
 
 const Sidebar: React.FC<SidebarProps> = ({
   title = 'لوحة التحكم',
