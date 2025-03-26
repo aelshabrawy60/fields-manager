@@ -31,7 +31,7 @@ export async function POST(request) {
     }
 
     const created_message = create_message(message, fieldData);
-    const imageBuffer = createTableImg(fieldData, message);
+    const imageBuffer = await createTableImg(fieldData, message);
 
     // Send text message
     const sendMessageResponse = await axios.post(
