@@ -3,11 +3,13 @@
 import { NextResponse } from 'next/server';
 import axios from 'axios';
 import { fetchFieldData, createHTMLTable, create_message, createTableImg } from './helpers';
+import { supabase } from '@/lib/supabase';
+import { da } from 'date-fns/locale';
 
 export async function POST(request) {
   try {
     const body = await request.json();
-    const { username, message, record } = body;
+    const { username, record } = body;
     
     console.log("record", record)
     console.log("user name", username);
@@ -23,20 +25,20 @@ export async function POST(request) {
     const botToken = "7814850649:AAGf4nAZXcJME-jiHlC7Td917yNVW1g_UF8";
     
     // Use username as chat ID
-    const chatId = username;
+    const chatId = await fetchChatId(record.group_id);
 
-    const fieldData = await fetchFieldData(message.field_id);
+    const fieldData = await fetchFieldData(record.field_id);
 
     if(!fieldData){
       return NextResponse.json({message: "failed to fetch fields data"}, {status: 500});
     }
 
-    const created_message = create_message(message, fieldData);
+    const created_message = create_message(record, fieldData);
     console.log(created_message)
     setTimeout(() => {
       console.log("Waited 2 seconds");
     }, 3000); // 2000 milliseconds = 2 seconds
-    const imageBuffer = await createTableImg(fieldData, message);
+    const imageBuffer = await createTableImg(fieldData, record);
 
     // Send text message
     const sendMessageResponse = await axios.post(
@@ -87,3 +89,16 @@ export async function POST(request) {
   }
 }
 
+
+async function fetchChatId(groupId) {
+  const {data, error} = await supabase.from("Group").select("telegram_username").eq("id", groupId)
+
+  if(error){
+    console.log(error)
+    return null
+  }
+  if(data[0].telegram_username){
+    return data[0].telegram_username
+  }
+  return null
+}
