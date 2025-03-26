@@ -294,9 +294,16 @@ function formatDateTime(dateTimeString) {
     // Ensure dateTimeString is a string
     dateTimeString = String(dateTimeString);
     
-    // Parse the date correctly
-    const [datePart, timePart] = dateTimeString.split(' ');
-    const date = new Date(`${datePart}T${timePart}`);
+    // Handle both formats (with space or with 'T')
+    let date;
+    if (dateTimeString.includes('T')) {
+        // Format is already "2025-03-27T19:00:00"
+        date = new Date(dateTimeString);
+    } else {
+        // Format is "2025-03-27 19:00:00"
+        const [datePart, timePart] = dateTimeString.split(' ');
+        date = new Date(`${datePart}T${timePart}`);
+    }
 
     // Check if date is valid
     if (isNaN(date.getTime())) {
@@ -320,7 +327,6 @@ function formatDateTime(dateTimeString) {
         period: period
     };
 }
-
 export async function fetchFieldData(fieldId){
     const {data, error} = await supabase.from("Fields").select("*").eq("id", fieldId)
 
