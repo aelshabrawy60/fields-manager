@@ -102,7 +102,7 @@ export default function FieldDetailPage() {
       }
       
       // If successful, redirect to fields list
-      router.push('platform/fields');
+      router.push('/platform/fields');
     } catch (err: any) {
       setDeleteError(err.message || 'حدث خطأ أثناء حذف الملعب');
     } finally {

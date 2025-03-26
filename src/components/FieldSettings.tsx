@@ -53,7 +53,7 @@ const FieldSettings: React.FC<FieldSettingsProps> = ({ fieldId }) => {
     const { name, value } = e.target;
     
     // Handle time inputs differently from numeric inputs
-    if (name === 'working_from' || name === 'working_to') {
+    if (name === 'working_from' || name === 'working_to' || name == 'hour_price') {
       setSettings({
         ...settings,
         [name]: value
@@ -127,7 +127,7 @@ const FieldSettings: React.FC<FieldSettingsProps> = ({ fieldId }) => {
           </label>
           <div className="relative">
             <input
-              type="number"
+              type="text"
               id="hour_price"
               name="hour_price"
               value={settings.hour_price}
