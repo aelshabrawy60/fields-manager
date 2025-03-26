@@ -31,6 +31,7 @@ export async function POST(request) {
     }
 
     const created_message = create_message(message, fieldData);
+    console.log(created_message)
     const imageBuffer = await createTableImg(fieldData, message);
 
     // Send text message

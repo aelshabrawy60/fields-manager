@@ -1,6 +1,8 @@
 import { supabase } from '@/lib/supabase'
-import {generateTimeSlotsNew, formatCurrentDateForApi, isSlotClosed} from '../../../components/Tabel/tableHelpers'
+import {generateTimeSlotsNew, formatCurrentDateForApi, isSlotClosed, formatDateForApi} from '../../../components/Tabel/tableHelpers'
 import nodeHtmlToImage from 'node-html-to-image';
+import axios from 'axios';
+
 
 
 export function create_message(message, fieldData){
@@ -10,7 +12,7 @@ export function create_message(message, fieldData){
         🆕 حجز جديد
 
         👤 ${message.name}
-        🗓️ يوم ${formatDateTime(message.from).dayName} ${formatDateTime(message.from).dayDate}
+        🗓️ يوم ${formatDateTime(message.from).dayName} ${formatDateTime(message.from).date}
         ⏰ ${formatDateTime(message.from).time} ${formatDateTime(message.from).period} ⬅️ ${formatDateTime(message.to).time} ${formatDateTime(message.to).period}
         🏟️ ${fieldData.name}
 
@@ -20,7 +22,7 @@ export function create_message(message, fieldData){
         ✏️ تعديل حجز
 
         👤 ${message.name}
-        🗓️ يوم ${formatDateTime(message.from).dayName} ${formatDateTime(message.from).dayDate}
+        🗓️ يوم ${formatDateTime(message.from).dayName} ${formatDateTime(message.from).date}
         ⏰ ${formatDateTime(message.from).time} ${formatDateTime(message.from).period} ⬅️ ${formatDateTime(message.to).time} ${formatDateTime(message.to).period}
         🏟️ ${fieldData.name} 
         `;
@@ -34,12 +36,15 @@ export function create_message(message, fieldData){
         🏟️ ${fieldData.name} 
         `;
     }
+    console.log("created message", created_message)
     return created_message
 
 }
 
 export async function createTableImg(fieldData, message) {
-    const selectedDate = formatDateTime(message).date
+    const selectedDate = formatDateTime(message.from).date
+
+    console.log("selceted_data", selectedDate)
     try {
       // Generate the HTML table
       const tableHtml = await createHTMLTable(fieldData, selectedDate);
@@ -56,12 +61,49 @@ export async function createTableImg(fieldData, message) {
                 margin: 0;
                 padding: 0;
               }
+              .rtl {
+                direction: rtl;
+                text-align: right;
+              }
+              .flex {
+                display: flex;
+              }
+              .justify-between {
+                justify-content: space-between;
+              }
+              .items-center {
+                align-items: center;
+              }
+              .p-4 {
+                padding: 16px;
+              }
+              .text-2xl {
+                font-size: 24px;
+              }
+              .font-bold {
+                font-weight: bold;
+              }
+              .text-gray-800 {
+                color: #2d3748;
+              }
+              .bg-white {
+                background-color: white;
+              }
+              .rounded-lg {
+                border-radius: 8px;
+              }
+              .shadow-lg {
+                box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+              }
+              .overflow-x-auto {
+                overflow-x: auto;
+              }
               table {
                 width: 100%;
                 border-collapse: collapse;
               }
               th, td {
-                padding: 12px;
+                padding: 12px 24px;
                 text-align: right;
                 border-bottom: 1px solid #e2e8f0;
               }
@@ -70,19 +112,58 @@ export async function createTableImg(fieldData, message) {
                 font-weight: bold;
                 color: #4b5563;
               }
-              .available {
-                background-color: #d1fae5;
-                color: #065f46;
-                border-radius: 9999px;
-                padding: 4px 12px;
-                display: inline-block;
+              .text-sm {
+                font-size: 14px;
               }
-              .booked {
-                background-color: #fee2e2;
-                color: #b91c1c;
+              .font-semibold {
+                font-weight: 600;
+              }
+              .text-gray-600 {
+                color: #4b5563;
+              }
+              .text-gray-700 {
+                color: #374151;
+              }
+              .bg-gray-50 {
+                background-color: #f9fafb;
+              }
+              .bg-red-50 {
+                background-color: #fef2f2;
+              }
+              .divide-y {
+                border-top: 1px solid #e5e7eb;
+              }
+              .divide-gray-200 > * + * {
+                border-top: 1px solid #e5e7eb;
+              }
+              .inline-flex {
+                display: inline-flex;
+              }
+              .px-3 {
+                padding-left: 12px;
+                padding-right: 12px;
+              }
+              .py-1 {
+                padding-top: 4px;
+                padding-bottom: 4px;
+              }
+              .rounded-full {
                 border-radius: 9999px;
-                padding: 4px 12px;
-                display: inline-block;
+              }
+              .font-medium {
+                font-weight: 500;
+              }
+              .bg-red-100 {
+                background-color: #fee2e2;
+              }
+              .text-red-800 {
+                color: #991b1b;
+              }
+              .bg-green-100 {
+                background-color: #d1fae5;
+              }
+              .text-green-800 {
+                color: #065f46;
               }
             </style>
           </head>
@@ -110,110 +191,117 @@ export async function createTableImg(fieldData, message) {
     }
 }
 
-
+    
 
 export async function createHTMLTable(fieldData, selectedDate){
     let closedSlots = []
     let timeSlots = []
-    const workingTo = fieldData.working_to
-    const workingFrom = fieldData.working_from
+    const workingTo = extractHour(fieldData.working_to)
+    const workingFrom = extractHour(fieldData.working_from)
+
+    
     // Function to refresh the closed slots
     try {
-      const response = await axios.post('/api/closed_slots', {
-        date: formatDateForApi(selectedDate),
-        fieldId: fieldId,
-        currentDate: formatCurrentDateForApi(new Date())
-      });
-      const fetchedSlots = response.data.message;
-      closedSlots = fetchedSlots;
-      const generatedTimeSlots = generateTimeSlotsNew(workingFrom, workingTo, fetchedSlots, selectedDate);
-      timeSlots = generatedTimeSlots;
-    } catch (err) {
-      console.error('Error fetching closed slots:', err);
-    } finally {
-    }
+        const response = await axios.post(`${process.env.NEXT_PUBLIC_SITE_URL}/api/closed_slots`, {
+          date: formatDateForApi(new Date(selectedDate)),
+          fieldId: fieldData.id,
+          currentDate: formatCurrentDateForApi(new Date())
+        });
+        const fetchedSlots = response.data.message;
+        closedSlots = fetchedSlots;
+        const generatedTimeSlots = generateTimeSlotsNew(workingFrom, workingTo, fetchedSlots, selectedDate);
+        timeSlots = generatedTimeSlots;
+      } catch (err) {
+        console.error('Error fetching closed slots:', err);
+      } finally {
+      }
 
-    html = `
+    // Build the table rows as plain HTML string
+    let tableRows = '';
+    timeSlots.forEach((slot, index) => {
+        const closedSlot = isSlotClosed(slot.time24, closedSlots, selectedDate, workingTo, workingFrom);
+        const [hourStr] = slot.time24.split(':');
+        const hour = parseInt(hourStr);
+        let isNextDay = hour >= 0 && hour < workingTo;
 
-    <div className="rtl font-arabic p-md-6" dir="rtl">
-      <div className="bg-white rounded-lg shadow-lg p-md-6">
-        <div className="flex justify-between items-center p-4">
-          <h2 className="text-2xl font-bold text-gray-800">
-            جدول الحجوزات ليوم ${selectedDate.toLocaleDateString('ar-EG', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}
+        if (workingTo > workingFrom){
+            isNextDay = false
+        }
+
+        const rowClass = closedSlot ? 'bg-red-50' : (slot.isHalfHour ? 'bg-gray-50' : '');
+        const statusClass = closedSlot ? 
+            'inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-red-100 text-red-800' :
+            'inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-green-100 text-green-800';
+        const statusText = closedSlot ? 'محجوز' : 'متاح';
+        const bookedBy = closedSlot ? closedSlot.name : '-';
+        
+        tableRows += `
+            <tr class="${rowClass}">
+                <td class="px-6 py-4 text-right">
+                    <span class="text-gray-700">
+                        ${slot.time12} ${isNextDay ? '(اليوم التالي)' : ''}
+                    </span>
+                </td>
+                <td class="px-6 py-4 text-right">
+                    <span class="${statusClass}">
+                        ${statusText}
+                    </span>
+                </td>
+                <td class="px-6 py-4 text-right text-gray-700">
+                    ${bookedBy}
+                </td>
+            </tr>
+        `;
+    });
+
+    const html = `
+    <div class="rtl font-arabic p-md-6" dir="rtl">
+      <div class="bg-white rounded-lg shadow-lg p-md-6">
+        <div class="flex justify-between items-center p-4">
+          <h2 class="text-2xl font-bold text-gray-800">
+            جدول الحجوزات ليوم ${new Date(selectedDate).toLocaleDateString('ar-EG', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}
           </h2>
         </div>
 
-        <div className="overflow-x-auto">
-          <table className="w-full border-collapse">
+        <div class="overflow-x-auto">
+          <table class="w-full border-collapse">
             <thead>
-              <tr className="bg-gray-50">
-                <th className="px-6 py-4 text-right text-sm font-semibold text-gray-600">الوقت</th>
-                <th className="px-6 py-4 text-right text-sm font-semibold text-gray-600">الحالة</th>
-                <th className="px-6 py-4 text-right text-sm font-semibold text-gray-600">محجوز بواسطة</th>
+              <tr class="bg-gray-50">
+                <th class="px-6 py-4 text-right text-sm font-semibold text-gray-600">الوقت</th>
+                <th class="px-6 py-4 text-right text-sm font-semibold text-gray-600">الحالة</th>
+                <th class="px-6 py-4 text-right text-sm font-semibold text-gray-600">محجوز بواسطة</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-gray-200">
-              ${timeSlots.map((slot, index) => {
-                const closedSlot = isSlotClosed(slot.time24, closedSlots, selectedDate, workingTo, workingFrom);
-                const [hourStr] = slot.time24.split(':');
-                const hour = parseInt(hourStr);
-                let isNextDay = hour >= 0 && hour < workingTo;
-
-
-                // start and end in the same day
-                if (workingTo > workingFrom){
-                  isNextDay = false
-                }
-
-                return (
-                  <tr 
-                    key={index}
-                    className={`
-                      ${!closedSlot ? 'hover:bg-gray-50' : 'hover:bg-red-100'} transition-colors 
-                      ${closedSlot ? 'bg-red-50' : ''} 
-                      ${slot.isHalfHour ? 'bg-gray-50' : ''}
-                    `}
-
-                  >
-                    <td className="px-6 py-4 text-right">
-                      <span className="text-gray-700">
-                        {slot.time12} {isNextDay ? '(اليوم التالي)' : ''}
-                      </span>
-                    </td>
-                    <td className="px-6 py-4 text-right">
-                      {closedSlot ? (
-                        <span className="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-red-100 text-red-800">
-                          محجوز
-                        </span>
-                      ) : (
-                        <span className="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-green-100 text-green-800">
-                          متاح
-                        </span>
-                      )}
-                    </td>
-                    <td className="px-6 py-4 text-right text-gray-700">
-                      {closedSlot ? closedSlot.name : '-'}
-                    </td>
-                  </tr>
-                );
-              })}
+            <tbody class="divide-y divide-gray-200">
+              ${tableRows}
             </tbody>
           </table>
         </div>
       </div>
     </div>
-    `
+    `;
 
-    return html
+    console.log(html);
+    return html;
 }
 
 
 
-function formatDateTime(isoString) {
+function formatDateTime(dateTimeString) {
     const daysInArabic = ["الأحد", "الإثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت"];
     const amPmArabic = { AM: "صباحًا", PM: "مساءً" };
 
-    const date = new Date(isoString);
+    // Ensure dateTimeString is a string
+    dateTimeString = String(dateTimeString);
+    
+    // Parse the date correctly
+    const [datePart, timePart] = dateTimeString.split(' ');
+    const date = new Date(`${datePart}T${timePart}`);
+
+    // Check if date is valid
+    if (isNaN(date.getTime())) {
+        return { error: "Invalid date" };
+    }
 
     // Extract components
     const fullDate = date.toISOString().split("T")[0]; // Get YYYY-MM-DD format
@@ -226,13 +314,12 @@ function formatDateTime(isoString) {
     hours = hours % 12 || 12;
 
     return {
-        date: fullDate,   // Returns YYYY-MM-DD
+        date: fullDate,
         dayName: dayName,
         time: `${hours}:${minutes}`,
         period: period
     };
 }
-
 
 export async function fetchFieldData(fieldId){
     const {data, error} = await supabase.from("Fields").select("*").eq("id", fieldId)
@@ -243,4 +330,12 @@ export async function fetchFieldData(fieldId){
     }
 
     return data[0]
+}
+
+function extractHour(timeString) {
+    // Split the time string at the colon and take the first part
+    const hourString = timeString?.split(':')[0];
+    
+    // Convert the hour string to a number
+    return parseInt(hourString || "0", 10);
 }
