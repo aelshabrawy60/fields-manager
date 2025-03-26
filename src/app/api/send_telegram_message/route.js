@@ -34,7 +34,7 @@ export async function POST(request) {
     console.log(created_message)
     setTimeout(() => {
       console.log("Waited 2 seconds");
-    }, 500); // 2000 milliseconds = 2 seconds
+    }, 2000); // 2000 milliseconds = 2 seconds
     const imageBuffer = await createTableImg(fieldData, message);
 
     // Send text message
