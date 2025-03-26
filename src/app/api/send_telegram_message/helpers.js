@@ -2,7 +2,9 @@ import { supabase } from '@/lib/supabase'
 import {generateTimeSlotsNew, formatCurrentDateForApi, isSlotClosed, formatDateForApi} from '../../../components/Tabel/tableHelpers'
 import nodeHtmlToImage from 'node-html-to-image';
 import axios from 'axios';
-
+import { createCanvas, registerFont, loadImage } from 'canvas';
+import path from 'path';
+import fs from 'fs';
 
 
 export function create_message(message, fieldData){
@@ -42,155 +44,214 @@ export function create_message(message, fieldData){
 }
 
 export async function createTableImg(fieldData, message) {
-    const selectedDate = formatDateTime(message.from).date
-
-    console.log("selceted_data", selectedDate)
+  const selectedDate = formatDateTime(message.from).date;
+  
+  try {
+    // Get closed slots and time slots first
+    const workingTo = extractHour(fieldData.working_to);
+    const workingFrom = extractHour(fieldData.working_from);
+    
+    let closedSlots = [];
+    let timeSlots = [];
+    
     try {
-      // Generate the HTML table
-      const tableHtml = await createHTMLTable(fieldData, selectedDate);
-      
-      // Add necessary styling for proper rendering
-      const fullHtml = `
-        <html>
-          <head>
-            <style>
-              body {
-                font-family: 'Arial', sans-serif;
-                direction: rtl;
-                width: 800px;
-                margin: 0;
-                padding: 0;
-              }
-              .rtl {
-                direction: rtl;
-                text-align: right;
-              }
-              .flex {
-                display: flex;
-              }
-              .justify-between {
-                justify-content: space-between;
-              }
-              .items-center {
-                align-items: center;
-              }
-              .p-4 {
-                padding: 16px;
-              }
-              .text-2xl {
-                font-size: 24px;
-              }
-              .font-bold {
-                font-weight: bold;
-              }
-              .text-gray-800 {
-                color: #2d3748;
-              }
-              .bg-white {
-                background-color: white;
-              }
-              .rounded-lg {
-                border-radius: 8px;
-              }
-              .shadow-lg {
-                box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
-              }
-              .overflow-x-auto {
-                overflow-x: auto;
-              }
-              table {
-                width: 100%;
-                border-collapse: collapse;
-              }
-              th, td {
-                padding: 12px 24px;
-                text-align: right;
-                border-bottom: 1px solid #e2e8f0;
-              }
-              th {
-                background-color: #f8fafc;
-                font-weight: bold;
-                color: #4b5563;
-              }
-              .text-sm {
-                font-size: 14px;
-              }
-              .font-semibold {
-                font-weight: 600;
-              }
-              .text-gray-600 {
-                color: #4b5563;
-              }
-              .text-gray-700 {
-                color: #374151;
-              }
-              .bg-gray-50 {
-                background-color: #f9fafb;
-              }
-              .bg-red-50 {
-                background-color: #fef2f2;
-              }
-              .divide-y {
-                border-top: 1px solid #e5e7eb;
-              }
-              .divide-gray-200 > * + * {
-                border-top: 1px solid #e5e7eb;
-              }
-              .inline-flex {
-                display: inline-flex;
-              }
-              .px-3 {
-                padding-left: 12px;
-                padding-right: 12px;
-              }
-              .py-1 {
-                padding-top: 4px;
-                padding-bottom: 4px;
-              }
-              .rounded-full {
-                border-radius: 9999px;
-              }
-              .font-medium {
-                font-weight: 500;
-              }
-              .bg-red-100 {
-                background-color: #fee2e2;
-              }
-              .text-red-800 {
-                color: #991b1b;
-              }
-              .bg-green-100 {
-                background-color: #d1fae5;
-              }
-              .text-green-800 {
-                color: #065f46;
-              }
-            </style>
-          </head>
-          <body>
-            ${tableHtml}
-          </body>
-        </html>
-      `;
-      
-      // Convert HTML to image
-      const image = await nodeHtmlToImage({
-        html: fullHtml,
-        quality: 100,
-        type: 'jpeg',
-        puppeteerArgs: {
-          args: ['--no-sandbox', '--disable-setuid-sandbox']
-        }
+      const response = await axios.post(`${process.env.NEXT_PUBLIC_SITE_URL}/api/closed_slots`, {
+        date: formatDateForApi(new Date(selectedDate)),
+        fieldId: fieldData.id,
+        currentDate: formatCurrentDateForApi(new Date())
       });
-      
-      // Return the image buffer ready to be sent to Telegram
-      return image;
-    } catch (error) {
-      console.error('Error creating table image:', error);
-      throw error;
+      closedSlots = response.data.message;
+      timeSlots = generateTimeSlotsNew(workingFrom, workingTo, closedSlots, selectedDate);
+    } catch (err) {
+      console.error('Error fetching closed slots:', err);
     }
+    
+    // Determine canvas height based on number of slots
+    const rowHeight = 50;
+    const headerHeight = 150; // Space for title + column headers
+    const footerSpace = 50;
+    const totalHeight = headerHeight + (timeSlots.length * rowHeight) + footerSpace;
+    
+    // Create canvas with dynamic height
+    const canvas = createCanvas(800, totalHeight);
+    const ctx = canvas.getContext('2d');
+    
+    // Set white background
+    ctx.fillStyle = 'white';
+    ctx.fillRect(0, 0, 800, totalHeight);
+    
+    // Draw header
+    ctx.fillStyle = '#f8fafc';
+    ctx.fillRect(50, 50, 700, 70);
+    ctx.strokeStyle = '#e2e8f0';
+    ctx.strokeRect(50, 50, 700, 70);
+    
+    // Load Arabic font (optional, but helps with Arabic text rendering)
+    try {
+      registerFont('./public/fonts/NotoSansArabic-Regular.ttf', { family: 'NotoSansArabic' });
+      ctx.font = 'bold 24px NotoSansArabic';
+    } catch (e) {
+      // Fallback to system font if loading fails
+      ctx.font = 'bold 24px Arial';
+      console.log("Arabic font not loaded, using system font", e);
+    }
+    
+    ctx.fillStyle = '#2d3748';
+    ctx.textAlign = 'right';
+    ctx.fillText(
+      `جدول الحجوزات ليوم ${new Date(selectedDate).toLocaleDateString('ar-EG', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}`, 
+      700, 
+      95
+    );
+    
+    // Define column boundaries for consistent positioning
+    const columnBoundaries = [50, 300, 550, 750]; // Left, Middle Left, Middle Right, Right
+    const rightMargin = 20; // Right margin for text within columns
+    
+    // Calculate column centers and positions
+    const columnCenters = [
+      (columnBoundaries[0] + columnBoundaries[1]) / 2, // Booked by - center
+      (columnBoundaries[1] + columnBoundaries[2]) / 2, // Status - center
+    ];
+    const timeColumnRight = columnBoundaries[3] - rightMargin; // Time - right edge with margin
+    
+    // Draw table header
+    const headerY = 150;
+    ctx.fillStyle = '#f8fafc';
+    ctx.fillRect(50, headerY, 700, 50);
+    ctx.strokeStyle = '#e2e8f0';
+    ctx.strokeRect(50, headerY, 700, 50);
+    
+    // Draw header columns
+    ctx.fillStyle = '#4b5563';
+    ctx.font = 'bold 16px Arial'; // Change to NotoSansArabic if loaded
+    
+    // Draw column headers with appropriate alignment
+    ctx.textAlign = 'center';
+    ctx.fillText('محجوز بواسطة', columnCenters[0], headerY + 30); // Centered
+    ctx.fillText('الحالة', columnCenters[1], headerY + 30); // Centered
+    
+    ctx.textAlign = 'right';
+    ctx.fillText('الوقت', timeColumnRight, headerY + 30); // Right aligned with margin
+    
+    // Draw table rows
+    let rowY = headerY + 50;
+    timeSlots.forEach((slot, index) => {
+      const closedSlot = isSlotClosed(slot.time24, closedSlots, selectedDate, workingTo, workingFrom);
+      const [hourStr] = slot.time24.split(':');
+      const hour = parseInt(hourStr);
+      let isNextDay = hour >= 0 && hour < workingTo;
+
+      if (workingTo > workingFrom) {
+        isNextDay = false;
+      }
+      
+      // Row background
+      if (closedSlot) {
+        ctx.fillStyle = '#fef2f2';  // Light red for closed slots
+      } else if (slot.isHalfHour) {
+        ctx.fillStyle = '#f9fafb';  // Light gray for half-hour slots
+      } else {
+        ctx.fillStyle = '#ffffff';  // White for available slots
+      }
+      
+      ctx.fillRect(50, rowY, 700, 50);
+      ctx.strokeStyle = '#e2e8f0';
+      ctx.strokeRect(50, rowY, 700, 50);
+      
+      // 1. Draw time (right column) - right aligned with margin
+      ctx.fillStyle = '#374151';
+      ctx.font = '16px Arial';
+      ctx.textAlign = 'right';
+      
+      // Get time text to calculate width for positioning
+      const timeText = `${slot.time12}`;
+      
+      // Make "next day" text more prominent
+      if (isNextDay) {
+        // Draw the time
+        ctx.fillText(timeText, timeColumnRight, rowY + 30);
+        
+        // Draw "next day" indicator directly below the time
+        ctx.fillStyle = '#f59e0b'; // amber color
+        ctx.font = 'bold 14px Arial';
+        ctx.fillText('(اليوم التالي)', timeColumnRight, rowY + 50);
+      } else {
+        ctx.fillText(timeText, timeColumnRight, rowY + 30);
+      }
+      
+      // 2. Draw status (middle column) - centered
+      const statusWidth = 70;
+      const statusHeight = 30;
+      const radius = 15;
+      
+      if (closedSlot) {
+        ctx.fillStyle = '#fee2e2';  // Red background
+        drawRoundedRect(ctx, columnCenters[1] - statusWidth/2, rowY + 10, statusWidth, statusHeight, radius);
+        
+        ctx.fillStyle = '#991b1b';  // Red text
+        ctx.font = 'bold 14px Arial';
+        ctx.textAlign = 'center';
+        ctx.fillText('محجوز', columnCenters[1], rowY + 30);
+      } else {
+        ctx.fillStyle = '#d1fae5';  // Green background
+        drawRoundedRect(ctx, columnCenters[1] - statusWidth/2, rowY + 10, statusWidth, statusHeight, radius);
+        
+        ctx.fillStyle = '#065f46';  // Green text
+        ctx.font = 'bold 14px Arial';
+        ctx.textAlign = 'center';
+        ctx.fillText('متاح', columnCenters[1], rowY + 30);
+      }
+      
+      // 3. Draw booked by (left column) - centered
+      ctx.fillStyle = '#374151';
+      ctx.font = '16px Arial';
+      ctx.textAlign = 'center';
+      ctx.fillText(
+        closedSlot ? closedSlot.name : '-', 
+        columnCenters[0],
+        rowY + 30
+      );
+      
+      rowY += 50;
+    });
+    
+    // Add vertical grid lines to separate columns
+    ctx.strokeStyle = '#e2e8f0';
+    ctx.beginPath();
+    ctx.moveTo(columnBoundaries[1], headerY);
+    ctx.lineTo(columnBoundaries[1], rowY);
+    ctx.stroke();
+    
+    ctx.beginPath();
+    ctx.moveTo(columnBoundaries[2], headerY);
+    ctx.lineTo(columnBoundaries[2], rowY);
+    ctx.stroke();
+    
+    // Convert canvas to buffer and return
+    return canvas.toBuffer('image/jpeg', { quality: 0.95 });
+    
+  } catch (error) {
+    console.error('Error creating table image:', error);
+    throw error;
+  }
 }
 
+// Helper function to draw rounded rectangles
+function drawRoundedRect(ctx, x, y, width, height, radius) {
+  ctx.beginPath();
+  ctx.moveTo(x + radius, y);
+  ctx.lineTo(x + width - radius, y);
+  ctx.quadraticCurveTo(x + width, y, x + width, y + radius);
+  ctx.lineTo(x + width, y + height - radius);
+  ctx.quadraticCurveTo(x + width, y + height, x + width - radius, y + height);
+  ctx.lineTo(x + radius, y + height);
+  ctx.quadraticCurveTo(x, y + height, x, y + height - radius);
+  ctx.lineTo(x, y + radius);
+  ctx.quadraticCurveTo(x, y, x + radius, y);
+  ctx.closePath();
+  ctx.fill();
+}
     
 
 export async function createHTMLTable(fieldData, selectedDate){
