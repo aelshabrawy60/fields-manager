@@ -47,7 +47,27 @@ export async function createTableImg(fieldData, message) {
   const selectedDate = formatDateTime(message.from).date;
   
   try {
-    // Get closed slots and time slots first
+    // Load custom font for Arabic text
+    try {
+      // Check for local development vs Vercel environment
+      const fontPath = process.env.NODE_ENV === 'production'
+        ? '/tmp/NotoSansArabic-Regular.ttf' // Vercel tmp directory
+        : path.join(process.cwd(), 'public', 'fonts', 'NotoSansArabic-Regular.ttf');
+        
+      // For Vercel: Download font to /tmp if it doesn't exist
+      if (process.env.NODE_ENV === 'production' && !fs.existsSync(fontPath)) {
+        const fontUrl = 'https://fonts.gstatic.com/s/notosansarabic/v18/nwpxtLGrOAZMl5nJ_wfgRg3DrWFZWsnVBJ_sS6tlqHHFlhQ5l3sQWIHPqzCfyG2vu3CBFQe9XYc.ttf';
+        const fontResponse = await axios.get(fontUrl, { responseType: 'arraybuffer' });
+        fs.writeFileSync(fontPath, Buffer.from(fontResponse.data));
+      }
+      
+      registerFont(fontPath, { family: 'NotoSansArabic' });
+      console.log('Successfully registered Arabic font');
+    } catch (e) {
+      console.error('Error loading font:', e);
+    }
+    
+    // Rest of your code remains the same
     const workingTo = extractHour(fieldData.working_to);
     const workingFrom = extractHour(fieldData.working_from);
     
@@ -86,20 +106,18 @@ export async function createTableImg(fieldData, message) {
     ctx.strokeStyle = '#e2e8f0';
     ctx.strokeRect(50, 50, 700, 70);
     
-    // Load Arabic font (optional, but helps with Arabic text rendering)
-    try {
-      registerFont('./public/fonts/NotoSansArabic-Regular.ttf', { family: 'NotoSansArabic' });
-      ctx.font = 'bold 24px NotoSansArabic';
-    } catch (e) {
-      // Fallback to system font if loading fails
-      ctx.font = 'bold 24px Arial';
-      console.log("Arabic font not loaded, using system font", e);
-    }
-    
+    // Set the font to the registered Arabic font
     ctx.fillStyle = '#2d3748';
+    ctx.font = 'bold 24px NotoSansArabic, Arial';
     ctx.textAlign = 'right';
+    
+    // Use special handling for Arabic text (to ensure proper rendering)
+    const headerDate = new Date(selectedDate).toLocaleDateString('ar-EG', { 
+      weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' 
+    });
+    
     ctx.fillText(
-      `جدول الحجوزات ليوم ${new Date(selectedDate).toLocaleDateString('ar-EG', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}`, 
+      `جدول الحجوزات ليوم ${headerDate}`, 
       700, 
       95
     );
@@ -124,7 +142,7 @@ export async function createTableImg(fieldData, message) {
     
     // Draw header columns
     ctx.fillStyle = '#4b5563';
-    ctx.font = 'bold 16px Arial'; // Change to NotoSansArabic if loaded
+    ctx.font = 'bold 16px NotoSansArabic, Arial';
     
     // Draw column headers with appropriate alignment
     ctx.textAlign = 'center';
@@ -161,7 +179,7 @@ export async function createTableImg(fieldData, message) {
       
       // 1. Draw time (right column) - right aligned with margin
       ctx.fillStyle = '#374151';
-      ctx.font = '16px Arial';
+      ctx.font = '16px NotoSansArabic, Arial';
       ctx.textAlign = 'right';
       
       // Get time text to calculate width for positioning
@@ -174,7 +192,7 @@ export async function createTableImg(fieldData, message) {
         
         // Draw "next day" indicator directly below the time
         ctx.fillStyle = '#f59e0b'; // amber color
-        ctx.font = 'bold 14px Arial';
+        ctx.font = 'bold 14px NotoSansArabic, Arial';
         ctx.fillText('(اليوم التالي)', timeColumnRight, rowY + 50);
       } else {
         ctx.fillText(timeText, timeColumnRight, rowY + 30);
@@ -190,7 +208,7 @@ export async function createTableImg(fieldData, message) {
         drawRoundedRect(ctx, columnCenters[1] - statusWidth/2, rowY + 10, statusWidth, statusHeight, radius);
         
         ctx.fillStyle = '#991b1b';  // Red text
-        ctx.font = 'bold 14px Arial';
+        ctx.font = 'bold 14px NotoSansArabic, Arial';
         ctx.textAlign = 'center';
         ctx.fillText('محجوز', columnCenters[1], rowY + 30);
       } else {
@@ -198,14 +216,14 @@ export async function createTableImg(fieldData, message) {
         drawRoundedRect(ctx, columnCenters[1] - statusWidth/2, rowY + 10, statusWidth, statusHeight, radius);
         
         ctx.fillStyle = '#065f46';  // Green text
-        ctx.font = 'bold 14px Arial';
+        ctx.font = 'bold 14px NotoSansArabic, Arial';
         ctx.textAlign = 'center';
         ctx.fillText('متاح', columnCenters[1], rowY + 30);
       }
       
       // 3. Draw booked by (left column) - centered
       ctx.fillStyle = '#374151';
-      ctx.font = '16px Arial';
+      ctx.font = '16px NotoSansArabic, Arial';
       ctx.textAlign = 'center';
       ctx.fillText(
         closedSlot ? closedSlot.name : '-', 
