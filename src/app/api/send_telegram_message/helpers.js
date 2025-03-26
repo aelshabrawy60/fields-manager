@@ -6,6 +6,7 @@ import axios from 'axios';
 
 
 export function create_message(message, fieldData){
+    console.log("messasge", message)
     let created_message = ""
     if(message.action == "add"){
         created_message = `
@@ -36,7 +37,6 @@ export function create_message(message, fieldData){
         🏟️ ${fieldData.name} 
         `;
     }
-    console.log("created message", created_message)
     return created_message
 
 }
