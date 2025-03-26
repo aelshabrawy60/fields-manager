@@ -12,14 +12,8 @@ export async function POST(request) {
     const { username, record } = body;
     
     console.log("record", record)
-    console.log("user name", username);
-    // Validate inputs
-    if (!username || !message) {
-      return NextResponse.json(
-        { error: 'Username and message are required' },
-        { status: 400 }
-      );
-    }
+    
+    
 
     // Telegram bot token
     const botToken = "7814850649:AAGf4nAZXcJME-jiHlC7Td917yNVW1g_UF8";
@@ -35,9 +29,6 @@ export async function POST(request) {
 
     const created_message = create_message(record, fieldData);
     console.log(created_message)
-    setTimeout(() => {
-      console.log("Waited 2 seconds");
-    }, 3000); // 2000 milliseconds = 2 seconds
     const imageBuffer = await createTableImg(fieldData, record);
 
     // Send text message
