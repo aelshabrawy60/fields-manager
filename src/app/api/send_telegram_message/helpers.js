@@ -77,7 +77,7 @@ export async function createTableImg(fieldData, message) {
       
       // Register a font that supports Arabic
       // Make sure to place this font file in your project
-      registerFont('public/NotoSansArabic-Regular.ttf', { family: 'NotoSansArabic' });
+      registerFont('/public/NotoSansArabic-Regular.ttf', { family: 'NotoSansArabic' });
       
       const canvas = createCanvas(width, height);
       const ctx = canvas.getContext('2d');
