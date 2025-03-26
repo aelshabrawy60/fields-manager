@@ -20,6 +20,7 @@
     "jspdf": "^3.0.1",
     "lucide-react": "^0.479.0",
     "next": "^15.2.4",
+    "node-html-to-image": "^5.0.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
     "react-feather": "^2.0.10",
