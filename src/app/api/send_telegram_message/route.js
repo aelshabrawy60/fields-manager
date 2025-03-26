@@ -1,13 +1,15 @@
 // src/app/api/send_telegram_message/route.js
+
 import { NextResponse } from 'next/server';
 import axios from 'axios';
+import { fetchFieldData, createHTMLTable, create_message, createTableImg } from './helpers';
 
 export async function POST(request) {
   try {
     const body = await request.json();
     const { username, message } = body;
     
-    console.log("user name",username)
+    console.log("user name", username);
     // Validate inputs
     if (!username || !message) {
       return NextResponse.json(
@@ -16,46 +18,22 @@ export async function POST(request) {
       );
     }
 
-    let created_message = ""
-
-    if(message.action == "add"){
-        created_message = `
-        🆕 حجز جديد
-
-        👤 ${message.name}
-        🗓️ يوم ${formatDateTime(message.from).dayName} ${formatDateTime(message.from).dayDate} 
-        ⏰ ${formatDateTime(message.from).time} ${formatDateTime(message.from).period} ⬅️ ${formatDateTime(message.to).time} ${formatDateTime(message.to).period}  
-        `;
-    }else if(message.action == "edit"){
-        created_message = `
-        ✏️ تعديل حجز
-
-        👤 ${message.name}
-        🗓️ يوم ${formatDateTime(message.from).dayName} ${formatDateTime(message.from).dayDate}
-        ⏰ ${formatDateTime(message.from).time} ${formatDateTime(message.from).period} ⬅️ ${formatDateTime(message.to).time} ${formatDateTime(message.to).period}  
-        `;
-    }else if (message.action == "cancel"){
-        created_message = `
-        ❌ إلغاء حجز
-
-        👤 ${message.name}
-        🗓️ يوم ${formatDateTime(message.from).dayName} ${formatDateTime(message.from).date}
-        ⏰ ${formatDateTime(message.from).time} ${formatDateTime(message.from).period} ⬅️ ${formatDateTime(message.to).time} ${formatDateTime(message.to).period}  
-        `;
-    }
-
     // Telegram bot token
     const botToken = "7814850649:AAGf4nAZXcJME-jiHlC7Td917yNVW1g_UF8";
     
-    // Instead of using getChat (which often fails), try sending directly to the username
-    const chatId = username
-    
-    // Prepare message text - stringify the message object if it's not a string
-    const messageText = typeof message === 'string' 
-      ? message 
-      : JSON.stringify(message, null, 2);
+    // Use username as chat ID
+    const chatId = username;
 
-    // Send message using the username directly
+    const fieldData = await fetchFieldData(message.field_id);
+
+    if(!fieldData){
+      return NextResponse.json({message: "failed to fetch fields data"}, {status: 500});
+    }
+
+    const created_message = create_message(message, fieldData);
+    const imageBuffer = createTableImg(fieldData, message);
+
+    // Send text message
     const sendMessageResponse = await axios.post(
       `https://api.telegram.org/bot${botToken}/sendMessage`,
       {
@@ -64,10 +42,30 @@ export async function POST(request) {
         parse_mode: 'HTML'  // Optional: allows some HTML formatting
       }
     );
+    
+    // Create form data for sending image
+    const formData = new FormData();
+    formData.append('chat_id', chatId);
+    
+    // Create a Blob from the imageBuffer
+    const blob = new Blob([imageBuffer], { type: 'image/png' });
+    formData.append('photo', blob, 'field_image.png');
+    
+    // Send image as a second message
+    const sendPhotoResponse = await axios.post(
+      `https://api.telegram.org/bot${botToken}/sendPhoto`,
+      formData,
+      {
+        headers: {
+          'Content-Type': 'multipart/form-data'
+        }
+      }
+    );
 
     return NextResponse.json({
       success: true,
-      messageId: sendMessageResponse.data.result.message_id
+      messageId: sendMessageResponse.data.result.message_id,
+      photoMessageId: sendPhotoResponse.data.result.message_id
     });
   } catch (error) {
     console.error('Error sending Telegram message:', error.response?.data || error.message);
@@ -84,26 +82,3 @@ export async function POST(request) {
   }
 }
 
-function formatDateTime(isoString) {
-    const daysInArabic = ["الأحد", "الإثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت"];
-    const amPmArabic = { AM: "صباحًا", PM: "مساءً" };
-
-    const date = new Date(isoString);
-
-    // Extract components
-    const fullDate = date.toISOString().split("T")[0]; // Get YYYY-MM-DD format
-    const dayName = daysInArabic[date.getDay()];
-    let hours = date.getHours();
-    const minutes = date.getMinutes().toString().padStart(2, "0");
-
-    // Convert to 12-hour format
-    const period = hours >= 12 ? amPmArabic.PM : amPmArabic.AM;
-    hours = hours % 12 || 12;
-
-    return {
-        date: fullDate,   // Returns YYYY-MM-DD
-        dayName: dayName,
-        time: `${hours}:${minutes}`,
-        period: period
-    };
-}
