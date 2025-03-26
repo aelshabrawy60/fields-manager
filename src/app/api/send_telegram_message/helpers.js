@@ -44,233 +44,178 @@ export function create_message(message, fieldData){
 }
 
 export async function createTableImg(fieldData, message) {
-  const selectedDate = formatDateTime(message.from).date;
-  
-  try {
-    // Load custom font for Arabic text
+    const selectedDate = formatDateTime(message.from).date;
+    
     try {
-      // Check for local development vs Vercel environment
-      const fontPath = process.env.NODE_ENV === 'production'
-        ? '/tmp/NotoSansArabic-Regular.ttf' // Vercel tmp directory
-        : path.join(process.cwd(), 'public', 'fonts', 'NotoSansArabic-Regular.ttf');
-        
-      // For Vercel: Download font to /tmp if it doesn't exist
-      if (process.env.NODE_ENV === 'production' && !fs.existsSync(fontPath)) {
-        const fontUrl = 'https://fonts.gstatic.com/s/notosansarabic/v18/nwpxtLGrOAZMl5nJ_wfgRg3DrWFZWsnVBJ_sS6tlqHHFlhQ5l3sQWIHPqzCfyG2vu3CBFQe9XYc.ttf';
-        const fontResponse = await axios.get(fontUrl, { responseType: 'arraybuffer' });
-        fs.writeFileSync(fontPath, Buffer.from(fontResponse.data));
+      // Get closed slots and time slots
+      const workingTo = extractHour(fieldData.working_to);
+      const workingFrom = extractHour(fieldData.working_from);
+      
+      let closedSlots = [];
+      let timeSlots = [];
+      
+      try {
+        const response = await axios.post(`${process.env.NEXT_PUBLIC_SITE_URL}/api/closed_slots`, {
+          date: formatDateForApi(new Date(selectedDate)),
+          fieldId: fieldData.id,
+          currentDate: formatCurrentDateForApi(new Date())
+        });
+        closedSlots = response.data.message;
+        timeSlots = generateTimeSlotsNew(workingFrom, workingTo, closedSlots, selectedDate);
+      } catch (err) {
+        console.error('Error fetching closed slots:', err);
       }
       
-      registerFont(fontPath, { family: 'NotoSansArabic' });
-      console.log('Successfully registered Arabic font');
-    } catch (e) {
-      console.error('Error loading font:', e);
-    }
-    
-    // Rest of your code remains the same
-    const workingTo = extractHour(fieldData.working_to);
-    const workingFrom = extractHour(fieldData.working_from);
-    
-    let closedSlots = [];
-    let timeSlots = [];
-    
-    try {
-      const response = await axios.post(`${process.env.NEXT_PUBLIC_SITE_URL}/api/closed_slots`, {
-        date: formatDateForApi(new Date(selectedDate)),
-        fieldId: fieldData.id,
-        currentDate: formatCurrentDateForApi(new Date())
+      // Calculate dimensions
+      const rowHeight = 50;
+      const headerHeight = 150;
+      const width = 800;
+      const height = headerHeight + (timeSlots.length * rowHeight) + 50;
+      
+      // Generate SVG
+      const headerDate = new Date(selectedDate).toLocaleDateString('ar-EG', { 
+        weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' 
       });
-      closedSlots = response.data.message;
-      timeSlots = generateTimeSlotsNew(workingFrom, workingTo, closedSlots, selectedDate);
-    } catch (err) {
-      console.error('Error fetching closed slots:', err);
+      
+      // Start SVG content
+      let svgContent = `
+      <svg width="${width}" height="${height}" xmlns="http://www.w3.org/2000/svg">
+        <style>
+          @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+Arabic:wght@400;700&amp;display=swap');
+          
+          text {
+            font-family: 'Noto Sans Arabic', Arial, sans-serif;
+          }
+          .header-text {
+            font-size: 24px;
+            font-weight: bold;
+            fill: #2d3748;
+            text-anchor: middle;
+          }
+          .column-header {
+            font-size: 16px;
+            font-weight: bold;
+            fill: #4b5563;
+          }
+          .time-header {
+            font-size: 16px;
+            font-weight: bold;
+            fill: #4b5563;
+            text-anchor: middle;
+          }
+          .cell-text {
+            font-size: 16px;
+            fill: #374151;
+          }
+          .time-text {
+            font-size: 16px;
+            fill: #374151;
+            text-anchor: middle;
+          }
+          .next-day {
+            font-size: 14px;
+            font-weight: bold;
+            fill: #f59e0b;
+            text-anchor: middle;
+          }
+          .status-available {
+            font-size: 14px;
+            font-weight: bold;
+            fill: #065f46;
+            text-anchor: middle;
+          }
+          .status-booked {
+            font-size: 14px;
+            font-weight: bold;
+            fill: #991b1b;
+            text-anchor: middle;
+          }
+        </style>
+        
+        <!-- White background -->
+        <rect width="${width}" height="${height}" fill="white" />
+        
+        <!-- Header background -->
+        <rect x="50" y="50" width="700" height="70" fill="#f8fafc" stroke="#e2e8f0" />
+        
+        <!-- Header text (centered) -->
+        <text x="400" y="95" class="header-text" direction="rtl" xml:lang="ar">جدول الحجوزات ليوم ${headerDate}</text>
+        
+        <!-- Table header -->
+        <rect x="50" y="150" width="700" height="50" fill="#f8fafc" stroke="#e2e8f0" />
+        
+        <!-- Column headers -->
+        <text x="175" y="180" class="column-header" text-anchor="middle" direction="rtl" xml:lang="ar">محجوز بواسطة</text>
+        <text x="425" y="180" class="column-header" text-anchor="middle" direction="rtl" xml:lang="ar">الحالة</text>
+        <text x="650" y="180" class="time-header" direction="rtl" xml:lang="ar">الوقت</text>
+        
+        <!-- Column dividers -->
+        <line x1="300" y1="150" x2="300" y2="${height - 50}" stroke="#e2e8f0" />
+        <line x1="550" y1="150" x2="550" y2="${height - 50}" stroke="#e2e8f0" />
+      `;
+      
+      // Generate rows
+      let rowY = 150;
+      timeSlots.forEach((slot, index) => {
+        rowY += 50;
+        const closedSlot = isSlotClosed(slot.time24, closedSlots, selectedDate, workingTo, workingFrom);
+        const [hourStr] = slot.time24.split(':');
+        const hour = parseInt(hourStr);
+        let isNextDay = hour >= 0 && hour < workingTo;
+  
+        if (workingTo > workingFrom) {
+          isNextDay = false;
+        }
+        
+        // Row background color
+        let bgColor = '#ffffff';
+        if (closedSlot) {
+          bgColor = '#fef2f2';
+        } else if (slot.isHalfHour) {
+          bgColor = '#f9fafb';
+        }
+        
+        // Add row
+        svgContent += `
+          <!-- Row background -->
+          <rect x="50" y="${rowY}" width="700" height="50" fill="${bgColor}" stroke="#e2e8f0" />
+          
+          <!-- Time column (fixed position) -->
+          <text x="650" y="${rowY + 30}" class="time-text" direction="rtl" xml:lang="ar">${slot.time12}</text>
+          ${isNextDay ? `<text x="650" y="${rowY + 50}" class="next-day" direction="rtl" xml:lang="ar">(اليوم التالي)</text>` : ''}
+          
+          <!-- Status column -->
+          ${closedSlot 
+            ? `<rect x="375" y="${rowY + 10}" width="70" height="30" rx="15" fill="#fee2e2" />
+               <text x="410" y="${rowY + 30}" class="status-booked" direction="rtl" xml:lang="ar">محجوز</text>`
+            : `<rect x="375" y="${rowY + 10}" width="70" height="30" rx="15" fill="#d1fae5" />
+               <text x="410" y="${rowY + 30}" class="status-available" direction="rtl" xml:lang="ar">متاح</text>`
+          }
+          
+          <!-- Booked by column -->
+          <text x="175" y="${rowY + 30}" class="cell-text" text-anchor="middle" direction="rtl" xml:lang="ar">${closedSlot ? closedSlot.name : '-'}</text>
+        `;
+      });
+      
+      // Close SVG
+      svgContent += `</svg>`;
+      
+      // Convert SVG to image
+      const svgBuffer = Buffer.from(svgContent);
+      
+      // Use sharp to convert SVG to JPEG
+      const sharp = require('sharp');
+      const image = await sharp(svgBuffer)
+        .jpeg({ quality: 90 })
+        .toBuffer();
+      
+      return image;
+      
+    } catch (error) {
+      console.error('Error creating table image:', error);
+      throw error;
     }
-    
-    // Determine canvas height based on number of slots
-    const rowHeight = 50;
-    const headerHeight = 150; // Space for title + column headers
-    const footerSpace = 50;
-    const totalHeight = headerHeight + (timeSlots.length * rowHeight) + footerSpace;
-    
-    // Create canvas with dynamic height
-    const canvas = createCanvas(800, totalHeight);
-    const ctx = canvas.getContext('2d');
-    
-    // Set white background
-    ctx.fillStyle = 'white';
-    ctx.fillRect(0, 0, 800, totalHeight);
-    
-    // Draw header
-    ctx.fillStyle = '#f8fafc';
-    ctx.fillRect(50, 50, 700, 70);
-    ctx.strokeStyle = '#e2e8f0';
-    ctx.strokeRect(50, 50, 700, 70);
-    
-    // Set the font to the registered Arabic font
-    ctx.fillStyle = '#2d3748';
-    ctx.font = 'bold 24px NotoSansArabic, Arial';
-    ctx.textAlign = 'right';
-    
-    // Use special handling for Arabic text (to ensure proper rendering)
-    const headerDate = new Date(selectedDate).toLocaleDateString('ar-EG', { 
-      weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' 
-    });
-    
-    ctx.fillText(
-      `جدول الحجوزات ليوم ${headerDate}`, 
-      700, 
-      95
-    );
-    
-    // Define column boundaries for consistent positioning
-    const columnBoundaries = [50, 300, 550, 750]; // Left, Middle Left, Middle Right, Right
-    const rightMargin = 20; // Right margin for text within columns
-    
-    // Calculate column centers and positions
-    const columnCenters = [
-      (columnBoundaries[0] + columnBoundaries[1]) / 2, // Booked by - center
-      (columnBoundaries[1] + columnBoundaries[2]) / 2, // Status - center
-    ];
-    const timeColumnRight = columnBoundaries[3] - rightMargin; // Time - right edge with margin
-    
-    // Draw table header
-    const headerY = 150;
-    ctx.fillStyle = '#f8fafc';
-    ctx.fillRect(50, headerY, 700, 50);
-    ctx.strokeStyle = '#e2e8f0';
-    ctx.strokeRect(50, headerY, 700, 50);
-    
-    // Draw header columns
-    ctx.fillStyle = '#4b5563';
-    ctx.font = 'bold 16px NotoSansArabic, Arial';
-    
-    // Draw column headers with appropriate alignment
-    ctx.textAlign = 'center';
-    ctx.fillText('محجوز بواسطة', columnCenters[0], headerY + 30); // Centered
-    ctx.fillText('الحالة', columnCenters[1], headerY + 30); // Centered
-    
-    ctx.textAlign = 'right';
-    ctx.fillText('الوقت', timeColumnRight, headerY + 30); // Right aligned with margin
-    
-    // Draw table rows
-    let rowY = headerY + 50;
-    timeSlots.forEach((slot, index) => {
-      const closedSlot = isSlotClosed(slot.time24, closedSlots, selectedDate, workingTo, workingFrom);
-      const [hourStr] = slot.time24.split(':');
-      const hour = parseInt(hourStr);
-      let isNextDay = hour >= 0 && hour < workingTo;
-
-      if (workingTo > workingFrom) {
-        isNextDay = false;
-      }
-      
-      // Row background
-      if (closedSlot) {
-        ctx.fillStyle = '#fef2f2';  // Light red for closed slots
-      } else if (slot.isHalfHour) {
-        ctx.fillStyle = '#f9fafb';  // Light gray for half-hour slots
-      } else {
-        ctx.fillStyle = '#ffffff';  // White for available slots
-      }
-      
-      ctx.fillRect(50, rowY, 700, 50);
-      ctx.strokeStyle = '#e2e8f0';
-      ctx.strokeRect(50, rowY, 700, 50);
-      
-      // 1. Draw time (right column) - right aligned with margin
-      ctx.fillStyle = '#374151';
-      ctx.font = '16px NotoSansArabic, Arial';
-      ctx.textAlign = 'right';
-      
-      // Get time text to calculate width for positioning
-      const timeText = `${slot.time12}`;
-      
-      // Make "next day" text more prominent
-      if (isNextDay) {
-        // Draw the time
-        ctx.fillText(timeText, timeColumnRight, rowY + 30);
-        
-        // Draw "next day" indicator directly below the time
-        ctx.fillStyle = '#f59e0b'; // amber color
-        ctx.font = 'bold 14px NotoSansArabic, Arial';
-        ctx.fillText('(اليوم التالي)', timeColumnRight, rowY + 50);
-      } else {
-        ctx.fillText(timeText, timeColumnRight, rowY + 30);
-      }
-      
-      // 2. Draw status (middle column) - centered
-      const statusWidth = 70;
-      const statusHeight = 30;
-      const radius = 15;
-      
-      if (closedSlot) {
-        ctx.fillStyle = '#fee2e2';  // Red background
-        drawRoundedRect(ctx, columnCenters[1] - statusWidth/2, rowY + 10, statusWidth, statusHeight, radius);
-        
-        ctx.fillStyle = '#991b1b';  // Red text
-        ctx.font = 'bold 14px NotoSansArabic, Arial';
-        ctx.textAlign = 'center';
-        ctx.fillText('محجوز', columnCenters[1], rowY + 30);
-      } else {
-        ctx.fillStyle = '#d1fae5';  // Green background
-        drawRoundedRect(ctx, columnCenters[1] - statusWidth/2, rowY + 10, statusWidth, statusHeight, radius);
-        
-        ctx.fillStyle = '#065f46';  // Green text
-        ctx.font = 'bold 14px NotoSansArabic, Arial';
-        ctx.textAlign = 'center';
-        ctx.fillText('متاح', columnCenters[1], rowY + 30);
-      }
-      
-      // 3. Draw booked by (left column) - centered
-      ctx.fillStyle = '#374151';
-      ctx.font = '16px NotoSansArabic, Arial';
-      ctx.textAlign = 'center';
-      ctx.fillText(
-        closedSlot ? closedSlot.name : '-', 
-        columnCenters[0],
-        rowY + 30
-      );
-      
-      rowY += 50;
-    });
-    
-    // Add vertical grid lines to separate columns
-    ctx.strokeStyle = '#e2e8f0';
-    ctx.beginPath();
-    ctx.moveTo(columnBoundaries[1], headerY);
-    ctx.lineTo(columnBoundaries[1], rowY);
-    ctx.stroke();
-    
-    ctx.beginPath();
-    ctx.moveTo(columnBoundaries[2], headerY);
-    ctx.lineTo(columnBoundaries[2], rowY);
-    ctx.stroke();
-    
-    // Convert canvas to buffer and return
-    return canvas.toBuffer('image/jpeg', { quality: 0.95 });
-    
-  } catch (error) {
-    console.error('Error creating table image:', error);
-    throw error;
-  }
 }
-
-// Helper function to draw rounded rectangles
-function drawRoundedRect(ctx, x, y, width, height, radius) {
-  ctx.beginPath();
-  ctx.moveTo(x + radius, y);
-  ctx.lineTo(x + width - radius, y);
-  ctx.quadraticCurveTo(x + width, y, x + width, y + radius);
-  ctx.lineTo(x + width, y + height - radius);
-  ctx.quadraticCurveTo(x + width, y + height, x + width - radius, y + height);
-  ctx.lineTo(x + radius, y + height);
-  ctx.quadraticCurveTo(x, y + height, x, y + height - radius);
-  ctx.lineTo(x, y + radius);
-  ctx.quadraticCurveTo(x, y, x + radius, y);
-  ctx.closePath();
-  ctx.fill();
-}
-    
 
 export async function createHTMLTable(fieldData, selectedDate){
     let closedSlots = []
