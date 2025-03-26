@@ -26,6 +26,7 @@ interface AddFieldProps {
 const AddField: React.FC<AddFieldProps> = ({ onFieldAdded, fieldsData, groupsData = [], groupId }) => {
   // Form state
   const [name, setName] = useState('');
+  const [hourPrice, setHourPrice] = useState('')
   const [description, setDescription] = useState('');
   const [capacity, setCapacity] = useState<number>(0);
   const [location, setLocation] = useState('');
@@ -64,6 +65,7 @@ const AddField: React.FC<AddFieldProps> = ({ onFieldAdded, fieldsData, groupsDat
         childs: fieldType === 'parent' ? selectedChildFields : null,
         working_from: workingFrom,
         working_to: workingTo,
+        hour_price: hourPrice
       }]);
 
       if (error) {
@@ -308,6 +310,26 @@ const AddField: React.FC<AddFieldProps> = ({ onFieldAdded, fieldsData, groupsDat
                           className="w-full px-4 py-2 border text-black border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-500"
                         />
                       </div>
+                    </div>
+                    <div>
+                      <label htmlFor="name" className="block text-sm font-medium text-gray-700 mb-1">
+                        اسم الملعب <span className="text-red-500">*</span>
+                      </label>
+                      <input
+                        id="name"
+                        type="text"
+                        value={hourPrice}
+                        onChange={(e) => setHourPrice(e.target.value)}
+                        onBlur={() => markAsTouched('hourPrice')}
+                        className={`w-full px-4 py-2 border text-black border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-500 ${
+                          touched.name && !name.trim() ? 'border-red-500 bg-red-50' : ''
+                        }`}
+                        placeholder="ادخل سعر الساعة"
+                        required
+                      />
+                      {touched.name && !name.trim() && (
+                        <p className="mt-1 text-sm text-red-600">سعر الساعة مطلوب</p>
+                      )}
                     </div>
                   </motion.div>
                 )}

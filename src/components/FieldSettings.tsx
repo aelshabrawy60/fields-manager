@@ -14,7 +14,8 @@ interface FieldSettingsData {
   min_to_cancel: number;
   min_to_edit: number;
   working_from: string,
-  working_to: string
+  working_to: string,
+  hour_price: string
 }
 
 const FieldSettings: React.FC<FieldSettingsProps> = ({ fieldId }) => {
@@ -33,7 +34,7 @@ const FieldSettings: React.FC<FieldSettingsProps> = ({ fieldId }) => {
       setLoading(true);
       const { data, error } = await supabase
         .from('Fields')
-        .select('id, available_to, min_charge, max_charge, min_unit, min_to_cancel, min_to_edit, working_from, working_to')
+        .select('id, available_to, min_charge, max_charge, min_unit, min_to_cancel, min_to_edit, working_from, working_to, hour_price')
         .eq('id', fieldId)
         .single();
 
@@ -81,7 +82,8 @@ const FieldSettings: React.FC<FieldSettingsProps> = ({ fieldId }) => {
           min_to_cancel: settings.min_to_cancel,
           min_to_edit: settings.min_to_edit,
           working_from: settings.working_from,
-          working_to: settings.working_to
+          working_to: settings.working_to,
+          hour_price: settings.hour_price
         })
         .eq('id', fieldId);
 
@@ -119,6 +121,23 @@ const FieldSettings: React.FC<FieldSettingsProps> = ({ fieldId }) => {
       )}
       
       <form onSubmit={handleSubmit} className="space-y-5">
+      <div className="space-y-1">
+          <label htmlFor="hour_price" className="block text-gray-700 font-medium">
+            سعر الساعة
+          </label>
+          <div className="relative">
+            <input
+              type="number"
+              id="hour_price"
+              name="hour_price"
+              value={settings.hour_price}
+              onChange={handleChange}
+              min="0"
+              className="w-full px-3 py-2 pr-12 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+            />
+          </div>
+        </div>
+
         <div className="space-y-1">
           <label htmlFor="available_to" className="block text-gray-700 font-medium">
             متاح للحجز حتي
