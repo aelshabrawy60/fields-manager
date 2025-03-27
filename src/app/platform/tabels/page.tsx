@@ -56,15 +56,20 @@ const FieldSchedule = () => {
   const supabase = createClient();
 
   
-  async function fetchFieldsData(groupId: number){
+  async function fetchFieldsData(groupId: number) {
     try {
       setIsLoadingFields(true)
-      const {data, error} = await supabase.from("Fields").select("id, name, working_from, working_to, min_unit").eq("group_id" , groupId).eq("type", "separate")
+      const {data, error} = await supabase
+        .from("Fields")
+        .select("id, name, working_from, working_to, min_unit")
+        .eq("group_id", groupId)
+        .eq("type", "separate")
+        .order('id', { ascending: true }) // Sort by id in ascending order
       
       if (error) {
         throw error;
       }
-
+  
       const mappedData = (data || []).map(field => ({
         id: field.id,
         name: field.name,
@@ -72,8 +77,8 @@ const FieldSchedule = () => {
         workingTo: field.working_to,
         min_unit: field.min_unit
       }))
-
-      console.log("mapped data",mappedData)
+  
+      console.log("mapped data", mappedData)
       setFieldsData(mappedData)
       
       // Set the initial fieldId to the first field's id if available

@@ -1,5 +1,5 @@
 import { supabase } from '@/lib/supabase'
-import {generateTimeSlotsNew, formatCurrentDateForApi, isSlotClosed, formatDateForApi} from '../../../components/Tabel/tableHelpers'
+import {generateTimeSlotsNew, formatCurrentDateForApi, isSlotClosed, formatDateForApi, getMinutesFromDecimal} from '../../../components/Tabel/tableHelpers'
 import nodeHtmlToImage from 'node-html-to-image';
 import axios from 'axios';
 import { createCanvas, registerFont, loadImage } from 'canvas';
@@ -44,12 +44,26 @@ export function create_message(message, fieldData){
 }
 
 export async function createTableImg(fieldData, message) {
-    const selectedDate = formatDateTime(message.from).date;
-    
+    const workingTo = extractHour(fieldData.working_to);
+    const workingFrom = extractHour(fieldData.working_from);
+    let selectedDate = formatDateTime(message.from).date;
+
+    const startDate = new Date(selectedDate)
+    startDate.setHours(Math.floor(workingFrom), getMinutesFromDecimal(workingFrom), 0, 0);
+    const slotDate = new Date(message.from)
+    // if the slot starts before working_from and in the same day
+    const isSlotBefore = slotDate < startDate
+
+    if(isSlotBefore){
+      startDate.setDate(startDate.getDate() -1)
+      console.log("date", startDate)
+      selectedDate = startDate.toISOString().split('T')[0]
+      console.log("selected_date", selectedDate)
+    }
+
     try {
       // Get closed slots and time slots
-      const workingTo = extractHour(fieldData.working_to);
-      const workingFrom = extractHour(fieldData.working_from);
+      
       
       let closedSlots = [];
       let timeSlots = [];

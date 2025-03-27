@@ -228,7 +228,7 @@ function generateSlots(start: string, end:string): TimeSlot[]{
   return slots
 }
 
-function getMinutesFromDecimal(decimal: number) {
+export function getMinutesFromDecimal(decimal: number) {
     let fractionalPart = decimal - Math.floor(decimal); // Get the decimal part
     let minutes = Math.round(fractionalPart * 60); // Convert to minutes
     return minutes;

@@ -273,7 +273,7 @@ const AppointmentModal: React.FC<AppointmentModalProps> = ({
       }
     } catch (err: any) {
       console.error("Error adding slot:", err);
-      setError(err.message || 'فشل في إضافة الموعد. يرجى المحاولة مرة أخرى.');
+      setError(err.response.data.message || 'فشل في إضافة الموعد. يرجى المحاولة مرة أخرى.');
       throw err; // Rethrow to propagate the error
     }
   };

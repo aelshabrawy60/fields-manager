@@ -51,7 +51,8 @@ const StaticSlots: React.FC<StaticSlotsProps> = ({groupId}) => {
       const { data, error } = await supabase
         .from("Fields")
         .select("id, name, working_from, working_to, min_unit")
-        .eq("group_id", groupId);
+        .eq("group_id", groupId)
+        .order('id', { ascending: true }); // Added sorting by id
       
       if (error) {
         throw error;
