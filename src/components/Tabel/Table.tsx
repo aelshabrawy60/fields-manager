@@ -111,6 +111,7 @@ const ClosedSlotsTable: React.FC<ClosedSlotsTableProps> = ({groupId ,fieldId, se
         currentDate: formatCurrentDateForApi(new Date())
       });
       const fetchedSlots = response.data.message;
+      console.log("fetched slots", response)
       setClosedSlots(fetchedSlots);
       const generatedTimeSlots = generateTimeSlotsNew(workingFrom, workingTo, fetchedSlots, selectedDate);
       setTimeSlots(generatedTimeSlots);

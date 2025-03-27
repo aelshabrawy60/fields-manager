@@ -85,7 +85,7 @@ export async function POST(request) {
 
     const slots = await getSlots(date, slotsData.data, staticSlotsData.data, fieldId)
 
-    console.log("slots", slots)
+    console.log("returned slots, ", slots)
     return NextResponse.json({ message: slots}, {status: 200})
     
 }
@@ -93,8 +93,10 @@ export async function POST(request) {
 async function getSlots(day, slots, staticSlots, fieldId) {
     let {working_from, working_to} = await fetchWorkingHours_(fieldId)
 
-    const slots_ = mergeStaticAndDynamicSlotsForWorkingDayCustom(day, slots, staticSlots, working_from, working_to)
-    console.log(slots_)
+    let slots_ = mergeStaticAndDynamicSlotsForWorkingDayCustom(day, slots, staticSlots, working_from, working_to)
+    console.log("slots_", slots_)
+    slots_ = filterStaticSlotsThatStartsBeforeWorkingFrom(slots_, working_from, day)
+
     return slots_
 }
 
@@ -118,4 +120,38 @@ async function fetchWorkingHours_(fieldId) {
 
     console.log(working_from, working_to)
     return {working_from, working_to}
+}
+
+
+function filterStaticSlotsThatStartsBeforeWorkingFrom(slots, working_from, start_date) {
+    // Filter out slots that are before working hours
+    start_date = flipDateFormat(start_date)
+    console.log("filtering, ", slots, working_from, start_date)
+    return slots.filter(slot => !isSlotBeforeWorkingHours(slot, working_from, start_date));
+}
+
+function isSlotBeforeWorkingHours(slot, working_from, start_date){
+    working_from = timeToDecimal(working_from)
+    // if the to is less than working from and day is the same remove the slot
+    const slotDate = new Date(slot.to)
+    const startDate = new Date(start_date);
+    startDate.setHours(Math.floor(working_from), getMinutesFromDecimal(working_from), 0, 0);
+    console.log("slotDate", slotDate)
+    console.log("startDate", startDate)
+    return slotDate <= startDate
+}
+
+function timeToDecimal(timeString) {
+    const [hours, minutes] = timeString.split(':');
+    return parseInt(hours, 10) + parseInt(minutes, 10) / 60;
+}
+
+function getMinutesFromDecimal(decimal) {
+    let fractionalPart = decimal - Math.floor(decimal); // Get the decimal part
+    let minutes = Math.round(fractionalPart * 60); // Convert to minutes
+    return minutes;
+}
+function flipDateFormat(dateString) {
+    const [day, month, year] = dateString.split("-");
+    return `${year}-${month}-${day}`;
 }

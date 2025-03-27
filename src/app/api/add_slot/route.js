@@ -41,10 +41,11 @@ export async function POST(request) {
       },
       body: JSON.stringify(payload)
     });
-
+    
     
     const data = await response.json();
 
+    console.log("checked", data)
     if(response.status == 400){
       return NextResponse.json({message: data.message}, { status: 400 })
     }else if(response.ok){
