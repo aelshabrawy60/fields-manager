@@ -55,7 +55,6 @@ const AddField: React.FC<AddFieldProps> = ({ onFieldAdded, fieldsData, groupsDat
       if (!name.trim()) {
         throw new Error('اسم الملعب مطلوب');
       }
-
       // Insert into database
       const {data, error} = await supabase.from("Fields").insert([{
         group_id: groupId, 
@@ -74,23 +73,25 @@ const AddField: React.FC<AddFieldProps> = ({ onFieldAdded, fieldsData, groupsDat
 
       setSuccessMessage('تم إضافة الملعب بنجاح!');
       
-      // Reset form
-      setName('');
-      setDescription('');
-      setFieldType('separate');
-      setSelectedChildFields([]);
-      setWorkingFrom('09:00');
-      setWorkingTo('21:00');
-      setCurrentStep(1);
       
-      if (onFieldAdded) {
-        onFieldAdded();
-      }
+      
+     
 
       // Close modal after successful submission
       setTimeout(() => {
         setIsModalOpen(false);
-      }, 2000);
+        // Reset form
+        setName('');
+        setDescription('');
+        setFieldType('separate');
+        setSelectedChildFields([]);
+        setWorkingFrom('09:00');
+        setWorkingTo('21:00');
+        setCurrentStep(1);
+        if (onFieldAdded) {
+          onFieldAdded();
+        }
+      }, 1000);
 
     } catch (err) {
       setError(err instanceof Error ? err.message : 'حدث خطأ غير متوقع');
@@ -313,7 +314,7 @@ const AddField: React.FC<AddFieldProps> = ({ onFieldAdded, fieldsData, groupsDat
                     </div>
                     <div>
                       <label htmlFor="name" className="block text-sm font-medium text-gray-700 mb-1">
-                        اسم الملعب <span className="text-red-500">*</span>
+                       سعر الساعة <span className="text-red-500">*</span>
                       </label>
                       <input
                         id="name"

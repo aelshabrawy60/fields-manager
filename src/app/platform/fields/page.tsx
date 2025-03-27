@@ -124,7 +124,7 @@ export default function FieldsPage() {
       </div>
       <h2 className="text-2xl font-bold mb-2">لا توجد ملاعب متاحة</h2>
       <p className="text-gray-600 mb-8 max-w-md">لم يتم العثور على أي ملاعب. يمكنك إضافة ملعب جديد للبدء.</p>
-      <AddField fieldsData={fields} groupId={groupId}/>
+      <AddField fieldsData={fields} groupId={groupId} onFieldAdded={fetchFields}/>
     </div>
   );
 
@@ -156,7 +156,7 @@ export default function FieldsPage() {
         <div className="container mx-auto">
           <div className="flex flex-col md:flex-row justify-between items-center mb-6">
             <h1 className="text-3xl font-bold mb-4 md:mb-0">الملاعب</h1>
-            <AddField fieldsData={fields} groupId={groupId}/>
+            <AddField fieldsData={fields} groupId={groupId} onFieldAdded={fetchFields}/>
           </div>
           
           {!loading && !error && fields.length > 0 && (
