@@ -178,7 +178,7 @@ const FieldSchedule = () => {
                 id="date-picker"
                 type="date"
                 className="w-full p-2 px-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 transition-all"
-                value={selectedDate.toISOString().split('T')[0]}
+                value={selectedDate.toLocaleDateString('en-CA')}
                 onChange={handleDateChange}
               />
             </div>
