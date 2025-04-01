@@ -28,10 +28,12 @@ export async function POST(request) {
         const payload = body
 
         
-        const result = await getChat(payload.phone, payload.groupId)
+        let chatHistory = await getChat(payload.phone, payload.groupId)
 
-        if(result){
-            return NextResponse.json(result)
+
+        if(chatHistory){
+            chatHistory = chatHistory.splice(chatHistory.length - 6, chatHistory.length)
+            return NextResponse.json(chatHistory)
         }
         return NextResponse.json({messages: "error happend"}, {status: 400})
 }

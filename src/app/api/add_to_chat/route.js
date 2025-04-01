@@ -53,7 +53,7 @@ export async function POST(request) {
             let chat_history = existingChat.chat_history;
             
             // Apply the same chat history management logic as original
-            if (chat_history.length > 6) {
+            if (chat_history.length > 100) {
                 chat_history.splice(0, messages.length);
                 chat_history = [...chat_history, ...messages];
             } else {
