@@ -32,7 +32,7 @@ export async function POST(request) {
 
 
         if(chatHistory){
-            chatHistory = chatHistory.splice(0, chatHistory.length - 6);
+            chatHistory = chatHistory.length <= 6 ? chatHistory : chatHistory.slice(-6);
             return NextResponse.json(chatHistory)
         }
         return NextResponse.json({messages: "error happend"}, {status: 400})

@@ -60,7 +60,7 @@ export async function POST(request) {
         }
 
         // get the last 6 messages only from chatHistory
-        chatHistory = chatHistory.splice(0, chatHistory.length - 6);
+        chatHistory = chatHistory.length <= 6 ? chatHistory : chatHistory.slice(-6);
 
         // Determine if player is valid
         let isPlayerValid = !isPlayerBlocked;
