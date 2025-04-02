@@ -25,9 +25,9 @@ export async function POST(request){
         }, { status: 400 })
     }
 
-    const { intent, day, fromH, toH, fieldId, slotId, groupId , phone, confirmationId} = body
+    const { intent, day, fromH, toH, fieldId, slotId, groupId , phone, confirmationId, needDeposit} = body
 
-    const response = await editConfirmation(intent, day, fromH, toH, fieldId, slotId, groupId , phone, confirmationId)
+    const response = await editConfirmation(intent, day, fromH, toH, fieldId, slotId, groupId , phone, confirmationId, needDeposit)
 
     if(!response){
         return NextResponse.json({ message: `حدث خطاء`}, {status: 400})
@@ -37,7 +37,7 @@ export async function POST(request){
 
 }
 
-async function editConfirmation(intent, day, fromH, toH, fieldId, slotId, groupId , phone, confirmationId) {
+async function editConfirmation(intent, day, fromH, toH, fieldId, slotId, groupId , phone, confirmationId, needDeposit) {
     const confirmation = {
         "intent": intent,
         "day": day,
@@ -45,7 +45,8 @@ async function editConfirmation(intent, day, fromH, toH, fieldId, slotId, groupI
         "toH": toH,
         "fieldId": fieldId,
         "slotId": slotId,
-        "confirmationId": confirmationId
+        "confirmationId": confirmationId,
+        "needDeposit": needDeposit
     }
 
     console.log(confirmation, groupId, phone)
