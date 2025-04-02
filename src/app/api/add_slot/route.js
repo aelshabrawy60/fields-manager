@@ -80,16 +80,23 @@ export async function POST(request) {
 
     const data = await response.json();
 
-    let message = `تم اضافة الحجز بنجاح من ${convertTo12HourFormatArabic(payload.from)} الي ${convertTo12HourFormatArabic(payload.to)} يوم ${getDayNameInArabic(payload.day)} ${payload.day}`
-    message += "\n لتأكيد الحجز يرجي دفع العربون عن طريق فودافون كاش من خلال الرابط التالي"
-    if(response.status == 200){
-      const transaction_id = data.id
-      const duration = data.duration
-      message += `${process.env.NEXT_PUBLIC_SITE_URL}/downpayments/${transaction_id}`
-      message += `خلال ${duration} دقائق لكي لا يتم الغاء الحجز`
-      return NextResponse.json({ message: `تم اضافة الحجز بنجاح من ${convertTo12HourFormatArabic(payload.from)} الي ${convertTo12HourFormatArabic(payload.to)} يوم ${getDayNameInArabic(payload.day)} ${payload.day}` + "\n\n" +message})
-    }else{
-      return NextResponse.json({message: data.message}, {status: 400})
+    let message = `✅ تم إضافة الحجز بنجاح!  
+    📅 التاريخ: يوم ${getDayNameInArabic(payload.day)} ${payload.day}  
+    ⏰ من: ${convertTo12HourFormatArabic(payload.from)}  
+    ⏳ إلى: ${convertTo12HourFormatArabic(payload.to)}`
+
+    message += "\n\n💳 لتأكيد الحجز، يرجى دفع العربون عن طريق فودافون كاش من خلال الرابط التالي:"
+
+    if (response.status == 200) {
+      const transaction_id = data.id;
+      const duration = data.duration;
+      
+      message += `\n🔗 ${process.env.NEXT_PUBLIC_SITE_URL}/downpayments/${transaction_id}`;
+      message += `\n⏳ لديك ${duration} دقائق لإتمام الدفع قبل إلغاء الحجز.`
+
+      return NextResponse.json({ message: message });
+    } else {
+      return NextResponse.json({ message: `❌ ${data.message}` }, { status: 400 });
     }
   }else{
     return NextResponse.json({ message: `تم اضافة الحجز بنجاح من ${convertTo12HourFormatArabic(payload.from)} الي ${convertTo12HourFormatArabic(payload.to)} يوم ${getDayNameInArabic(payload.day)} ${payload.day}` })
