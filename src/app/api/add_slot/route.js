@@ -5,7 +5,6 @@ import {convertInputsToSupabaseDate, convertTo12HourFormatArabic, getDayNameInAr
 
 export async function POST(request) {
 
-
   let body;
 
   try {
@@ -62,8 +61,39 @@ export async function POST(request) {
 
   // add slot
   
-  await addSlot(payload.tableId, payload.name, payload.phone, payload.day, payload.from, payload.to, payload.groupId)
-  return NextResponse.json({ message: `تم اضافة الحجز بنجاح من ${convertTo12HourFormatArabic(payload.from)} الي ${convertTo12HourFormatArabic(payload.to)} يوم ${getDayNameInArabic(payload.day)} ${payload.day}` })
+  const slot = await addSlot(payload.tableId, payload.name, payload.phone, payload.day, payload.from, payload.to, payload.groupId)
+
+  if(payload.needDeposit){
+    const response = await fetch('https://fields-manager-five.vercel.app/api/create_down_payment', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: {
+        phone: payload.phone,
+        groupId: payload.groupId,
+        field_id: payload.field_id,
+        slotId: payload.slotId,
+        slotDuration: timeDifference(payload.from, payload.to),
+      }
+    });
+
+    const data = await response.json();
+
+    let message = `تم اضافة الحجز بنجاح من ${convertTo12HourFormatArabic(payload.from)} الي ${convertTo12HourFormatArabic(payload.to)} يوم ${getDayNameInArabic(payload.day)} ${payload.day}`
+    message += "\n لتأكيد الحجز يرجي دفع العربون عن طريق فودافون كاش من خلال الرابط التالي"
+    if(response.status == 200){
+      const transaction_id = data.id
+      const duration = data.duration
+      message += `${process.env.NEXT_PUBLIC_SITE_URL}/downpayments/${transaction_id}`
+      message += `خلال ${duration} دقائق لكي لا يتم الغاء الحجز`
+      return NextResponse.json({ message: `تم اضافة الحجز بنجاح من ${convertTo12HourFormatArabic(payload.from)} الي ${convertTo12HourFormatArabic(payload.to)} يوم ${getDayNameInArabic(payload.day)} ${payload.day}` + "\n\n" +message})
+    }else{
+      return NextResponse.json({message: data.message}, {status: 400})
+    }
+  }else{
+    return NextResponse.json({ message: `تم اضافة الحجز بنجاح من ${convertTo12HourFormatArabic(payload.from)} الي ${convertTo12HourFormatArabic(payload.to)} يوم ${getDayNameInArabic(payload.day)} ${payload.day}` })
+  }
 }
 
 
@@ -74,4 +104,21 @@ async function addSlot(tableId, name, phone, day, from, to, groupId){
     console.log(error)
   }
   console.log(data)
+
+  return data
+}
+
+function timeDifference(from, to) {
+  const [fromHours, fromMinutes] = from.split(":").map(Number);
+  const [toHours, toMinutes] = to.split(":").map(Number);
+  
+  const fromTime = fromHours + fromMinutes / 60;
+  const toTime = toHours + toMinutes / 60;
+  
+  let difference = toTime - fromTime;
+  if (difference < 0) {
+      difference += 24; // Handle cross-night scenarios
+  }
+  
+  return difference;
 }

@@ -43,7 +43,7 @@ export async function POST(request) {
             
             // Filter fields in database query instead of fetching all and filtering in code
             supabase.from("Fields")
-                .select("name, description, id, available_to, working_from, working_to")
+                .select("name, description, id, available_to, working_from, working_to, need_deposit")
                 .eq("group_id", payload.groupId)
                 .in("id", payload.fieldsIds)
         ]);
