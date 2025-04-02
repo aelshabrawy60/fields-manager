@@ -73,7 +73,7 @@ export async function POST(request) {
         phone: payload.phone,
         groupId: payload.groupId,
         field_id: payload.field_id,
-        slotId: payload.slotId,
+        slotId: slot.id,
         slotDuration: timeDifference(payload.from, payload.to),
       }
     });
@@ -105,7 +105,7 @@ async function addSlot(tableId, name, phone, day, from, to, groupId){
   }
   console.log(data)
 
-  return data
+  return data[0]
 }
 
 function timeDifference(from, to) {
