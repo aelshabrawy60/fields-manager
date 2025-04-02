@@ -99,13 +99,13 @@ export async function POST(request) {
 
 async function addSlot(tableId, name, phone, day, from, to, groupId){
   const {fromTimestamp, toTimestamp} = convertInputsToSupabaseDate(day,from, to)
-  const {data, error} = await supabase.from('Slots').insert([{field_id: tableId, name: name, phone, phone, from: fromTimestamp, to: toTimestamp, group_id: groupId}])
+  const {data, error} = await supabase.from('Slots').insert([{field_id: tableId, name: name, phone, phone, from: fromTimestamp, to: toTimestamp, group_id: groupId}]).select()
   if(error){
     console.log(error)
   }
   console.log(data)
 
-  return data
+  return data[0]
 }
 
 function timeDifference(from, to) {
