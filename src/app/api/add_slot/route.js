@@ -72,8 +72,8 @@ export async function POST(request) {
       body: JSON.stringify({
         phone: payload.phone,
         groupId: payload.groupId,
-        fieldId: payload.field_id,
-        slotId: slot.id,
+        fieldId: payload.tableId,
+        slotId: slot?.id,
         slotDuration: timeDifference(payload.from, payload.to),
       })
     });
@@ -99,13 +99,18 @@ export async function POST(request) {
 
 async function addSlot(tableId, name, phone, day, from, to, groupId){
   const {fromTimestamp, toTimestamp} = convertInputsToSupabaseDate(day,from, to)
-  const {data, error} = await supabase.from('Slots').insert([{field_id: tableId, name: name, phone, phone, from: fromTimestamp, to: toTimestamp, group_id: groupId}]).select()
+  const {data, error} = await supabase.from('Slots').insert([{field_id: tableId, name: name, phone: phone, from: fromTimestamp, to: toTimestamp, group_id: groupId}]).select()
   if(error){
     console.log(error)
   }
-  console.log(data)
 
-  return data[0]
+  if(data){
+    console.log(data)
+
+    return data[0]
+  }
+  return null
+  
 }
 
 function timeDifference(from, to) {

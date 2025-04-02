@@ -52,10 +52,11 @@ async function creatPayment(groupId, fieldId, amount, slot_id, transaction_id, p
     const {data, error} = await supabase.from("DownPayments").insert([{status: "pending", slot_id: slot_id, group_id: groupId, field_id: fieldId, amount: amount, transaction_id: transaction_id, client_phone: phone, valid_duration: valid_duration}]);
 
     if(error){
+        console.log(error)
         return null
     }
 
-    return data
+    return true
 }
 
 
