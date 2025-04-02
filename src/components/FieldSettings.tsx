@@ -15,7 +15,10 @@ interface FieldSettingsData {
   min_to_edit: number;
   working_from: string,
   working_to: string,
-  hour_price: string
+  hour_price: string,
+  need_deposit: boolean,
+  hour_deposit_amount: number,
+  depoist_wait_duration: number
 }
 
 const FieldSettings: React.FC<FieldSettingsProps> = ({ fieldId }) => {
@@ -34,7 +37,7 @@ const FieldSettings: React.FC<FieldSettingsProps> = ({ fieldId }) => {
       setLoading(true);
       const { data, error } = await supabase
         .from('Fields')
-        .select('id, available_to, min_charge, max_charge, min_unit, min_to_cancel, min_to_edit, working_from, working_to, hour_price')
+        .select('id, available_to, min_charge, max_charge, min_unit, min_to_cancel, min_to_edit, working_from, working_to, hour_price, need_deposit, hour_deposit_amount, depoist_wait_duration')
         .eq('id', fieldId)
         .single();
 
@@ -47,13 +50,18 @@ const FieldSettings: React.FC<FieldSettingsProps> = ({ fieldId }) => {
     }
   };
 
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
     if (!settings) return;
     
-    const { name, value } = e.target;
+    const { name, value, type } = e.target as HTMLInputElement;
     
-    // Handle time inputs differently from numeric inputs
-    if (name === 'working_from' || name === 'working_to' || name == 'hour_price') {
+    if (type === 'checkbox') {
+      const checked = (e.target as HTMLInputElement).checked;
+      setSettings({
+        ...settings,
+        [name]: checked
+      });
+    } else if (name === 'working_from' || name === 'working_to' || name === 'hour_price') {
       setSettings({
         ...settings,
         [name]: value
@@ -70,6 +78,18 @@ const FieldSettings: React.FC<FieldSettingsProps> = ({ fieldId }) => {
     e.preventDefault();
     if (!settings) return;
 
+    // Validate deposit fields only when saving and need_deposit is true
+    if (settings.need_deposit) {
+      if (settings.hour_deposit_amount < 10) {
+        setError('سعر العربون للساعة يجب أن يكون 10 على الأقل');
+        return;
+      }
+      if (settings.depoist_wait_duration < 5) {
+        setError('مدة انتظار العربون يجب أن تكون 5 دقائق على الأقل');
+        return;
+      }
+    }
+
     try {
       setSaving(true);
       const { error } = await supabase
@@ -83,7 +103,10 @@ const FieldSettings: React.FC<FieldSettingsProps> = ({ fieldId }) => {
           min_to_edit: settings.min_to_edit,
           working_from: settings.working_from,
           working_to: settings.working_to,
-          hour_price: settings.hour_price
+          hour_price: settings.hour_price,
+          need_deposit: settings.need_deposit,
+          hour_deposit_amount: settings.hour_deposit_amount,
+          depoist_wait_duration: settings.depoist_wait_duration
         })
         .eq('id', fieldId);
 
@@ -121,7 +144,7 @@ const FieldSettings: React.FC<FieldSettingsProps> = ({ fieldId }) => {
       )}
       
       <form onSubmit={handleSubmit} className="space-y-5">
-      <div className="space-y-1">
+        <div className="space-y-1">
           <label htmlFor="hour_price" className="block text-gray-700 font-medium">
             سعر الساعة
           </label>
@@ -292,6 +315,64 @@ const FieldSettings: React.FC<FieldSettingsProps> = ({ fieldId }) => {
               />
             </div>
           </div>
+        </div>
+
+        {/* Deposit Section */}
+        <div className="space-y-1 border-t pt-4 mt-4">
+          <div className="flex items-center mb-3">
+            <input
+              type="checkbox"
+              id="need_deposit"
+              name="need_deposit"
+              checked={settings.need_deposit || false}
+              onChange={handleChange}
+              className="h-5 w-5 text-blue-600 focus:ring-blue-500 border-gray-300 rounded"
+            />
+            <label htmlFor="need_deposit" className="mr-2 block text-gray-700 font-medium">
+              يتطلب عربون
+            </label>
+          </div>
+
+          {settings.need_deposit && (
+            <>
+              <div className="space-y-1 mt-3">
+                <label htmlFor="hour_deposit_amount" className="block text-gray-700 font-medium">
+                  سعر العربون للساعة
+                </label>
+                <div className="relative">
+                  <input
+                    type="number"
+                    id="hour_deposit_amount"
+                    name="hour_deposit_amount"
+                    value={settings.hour_deposit_amount}
+                    onChange={handleChange}
+                    className="w-full px-3 py-2 pr-12 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  />
+                </div>
+                <p className="text-sm text-gray-500 mt-1">الحد الأدنى 10</p>
+              </div>
+
+              <div className="space-y-1 mt-3">
+                <label htmlFor="depoist_wait_duration" className="block text-gray-700 font-medium">
+                  مدة انتظار العربون قبل الغاء الحجز
+                </label>
+                <div className="relative">
+                  <input
+                    type="number"
+                    id="depoist_wait_duration"
+                    name="depoist_wait_duration"
+                    value={settings.depoist_wait_duration}
+                    onChange={handleChange}
+                    className="w-full px-3 py-2 pr-12 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  />
+                  <div className="absolute inset-y-0 left-0 flex items-center px-3 pointer-events-none text-gray-500 border-r border-gray-300">
+                    دقائق
+                  </div>
+                </div>
+                <p className="text-sm text-gray-500 mt-1">الحد الأدنى 5 دقائق</p>
+              </div>
+            </>
+          )}
         </div>
         
         <div className="pt-4">
