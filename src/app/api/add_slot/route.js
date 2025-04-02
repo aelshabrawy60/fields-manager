@@ -72,7 +72,7 @@ export async function POST(request) {
       body: {
         phone: payload.phone,
         groupId: payload.groupId,
-        field_id: payload.field_id,
+        fieldId: payload.field_id,
         slotId: slot.id,
         slotDuration: timeDifference(payload.from, payload.to),
       }
