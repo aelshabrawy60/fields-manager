@@ -105,7 +105,7 @@ async function addSlot(tableId, name, phone, day, from, to, groupId){
   }
   console.log(data)
 
-  return data[0]
+  return data
 }
 
 function timeDifference(from, to) {
