@@ -69,13 +69,13 @@ export async function POST(request) {
       headers: {
         'Content-Type': 'application/json'
       },
-      body: {
+      body: JSON.stringify({
         phone: payload.phone,
         groupId: payload.groupId,
         fieldId: payload.field_id,
         slotId: slot.id,
         slotDuration: timeDifference(payload.from, payload.to),
-      }
+      })
     });
 
     const data = await response.json();
