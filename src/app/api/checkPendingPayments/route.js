@@ -80,6 +80,13 @@ async function callPaymentApi(transactionId) {
         body: JSON.stringify({ id: transactionId })
       });
       
+      // Check content type before parsing
+      const contentType = response.headers.get('content-type');
+      if (!contentType || !contentType.includes('application/json')) {
+        console.error('Non-JSON response:', await response.text());
+        return false;
+      }
+      
       const data = await response.json();
 
       if (data.status == 200){
@@ -88,6 +95,6 @@ async function callPaymentApi(transactionId) {
       return false;
     } catch (error) {
       console.error('Error calling payment API:', error);
-      throw error;
+      return false; // Handle the error more gracefully
     }
 }
