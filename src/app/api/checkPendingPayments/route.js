@@ -30,6 +30,8 @@ export async function POST(request) {
                 
                 const result = await callPaymentApi(payment.vf_cash_track_id)
 
+
+                console.log("result", result)
                 if(!result){
                     // Delete the corresponding slot if status is pending
                     const { error: deleteError } = await supabase.from('Slots').delete().eq('id', payment.slot_id);
