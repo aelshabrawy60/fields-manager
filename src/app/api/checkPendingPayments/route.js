@@ -27,18 +27,20 @@ export async function POST(request) {
         for (const payment of downPayments){
             try {
             if (payment.status == 'pending') {
-                
-                const result = await callPaymentApi(payment.vf_cash_track_id)
+
+                if(checkLinkExpiration(payment)){
+                    const result = await callPaymentApi(payment.vf_cash_track_id)
 
 
-                console.log("result", result)
-                if(!result){
-                    // Delete the corresponding slot if status is pending
-                    const { error: deleteError } = await supabase.from('Slots').delete().eq('id', payment.slot_id);
-                    console.log("delete error",deleteError)
-                    if (deleteError) throw deleteError;
+                    console.log("result", result)
+                    if(!result){
+                        // Delete the corresponding slot if status is pending
+                        const { error: deleteError } = await supabase.from('Slots').delete().eq('id', payment.slot_id);
+                        console.log("delete error",deleteError)
+                        if (deleteError) throw deleteError;
+                    }
                 }
-                
+            
             } else if (payment.status === 'confirmed') {
                 // Update the slot status to confirmed
                 const { error: updateError } = await supabase.from('Slots').update({
@@ -101,3 +103,15 @@ async function callPaymentApi(transactionId) {
       return false; // Handle the error more gracefully
     }
 }
+
+// Function to check if the payment link is expired
+function checkLinkExpiration(data) {
+    if (!data.valid_duration) return false;
+    
+    const createdDate = new Date(data.created_at).getTime();
+    // Convert minutes to milliseconds (1 minute = 60,000 milliseconds)
+    const expirationDate = createdDate + (data.valid_duration * 60 * 1000);
+    const currentDate = new Date().getTime();
+    
+    return currentDate > expirationDate;
+};
