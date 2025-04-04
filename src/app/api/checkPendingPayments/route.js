@@ -72,7 +72,7 @@ export async function POST(request) {
 
 async function callPaymentApi(transactionId) {
     try {
-      const response = await fetch('https://fields-manager-five.vercel.app/api/checkPendingPayments', {
+      const response = await fetch('https://fields-manager-five.vercel.app/api/vfcash_payment_info', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json'
