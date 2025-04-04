@@ -28,7 +28,7 @@ export async function POST(request) {
             try {
             if (payment.status == 'pending') {
                 
-                const result = await callPaymentApi(payment.track_id)
+                const result = await callPaymentApi(payment.vf_cash_track_id)
 
                 if(!result){
                     // Delete the corresponding slot if status is pending
