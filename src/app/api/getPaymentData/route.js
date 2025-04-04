@@ -40,6 +40,5 @@ async function getPayment(transactionId) {
         console.log(error)
     }
 
-    console.log(data)
-    return data
+    return data[0]
 }

@@ -1,6 +1,7 @@
 // app/api/payment/create/route.js
 import { NextResponse } from 'next/server';
 import {supabase} from '../../../lib/supabase'
+import { da } from 'date-fns/locale';
 
 
 const BASE_URL = "https://gate.sha7nawy.com/api";
@@ -51,7 +52,8 @@ export async function POST(request) {
     // Parse the response
     const data = await response.json();
 
-    const result = await updateVfcashTransactionId(data.reference, client)
+    console.log(data)
+    const result = await updateVfcashTransactionId(data.data.reference, client)
     
     if (!result){
       return NextResponse.json(
@@ -79,9 +81,12 @@ export async function POST(request) {
 
 
 async function updateVfcashTransactionId(new_id, transactionId){
+  console.log(transactionId)
+  console.log(new_id)
   const {data, error} = await supabase.from("DownPayments").update({"vf_cash_transaction_id": new_id}).eq("transaction_id", transactionId)
 
   if (error){
+    console.log(error)
     return null
   }
 
