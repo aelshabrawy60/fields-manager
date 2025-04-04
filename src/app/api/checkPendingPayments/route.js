@@ -13,6 +13,8 @@ export async function POST(request) {
         const { data: downPayments, error: fetchError } = await supabase.from('DownPayments').select('*').gte('created_at', twentyFourHoursAgoISOString);
         if (fetchError) throw fetchError;
         // Process results and track operations
+
+        console.log(downPayments)
         const results = {
             processed: 0,
             deleted: 0,
@@ -24,10 +26,16 @@ export async function POST(request) {
         // Process each row based on its status
         for (const payment of downPayments){
             try {
-            if (payment.status === 'pending') {
-                // Delete the corresponding slot if status is pending
-                const { error: deleteError } = await supabase.from('Slots').delete().eq('id', payment.slot_id);
-                if (deleteError) throw deleteError;
+            if (payment.status == 'pending') {
+                
+                const result = await callPaymentApi(payment.track_id)
+
+                if(!result){
+                    // Delete the corresponding slot if status is pending
+                    const { error: deleteError } = await supabase.from('Slots').delete().eq('id', payment.slot_id);
+                    if (deleteError) throw deleteError;
+                }
+                
             } else if (payment.status === 'confirmed') {
                 // Update the slot status to confirmed
                 const { error: updateError } = await supabase.from('Slots').update({
@@ -59,5 +67,27 @@ export async function POST(request) {
             },
             status: 400
         });
+    }
+}
+
+async function callPaymentApi(transactionId) {
+    try {
+      const response = await fetch('https://fields-manager-five.vercel.app/api/checkPendingPayments', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({ id: transactionId })
+      });
+      
+      const data = await response.json();
+
+      if (data.status == 200){
+        return true
+      }
+      return false;
+    } catch (error) {
+      console.error('Error calling payment API:', error);
+      throw error;
     }
 }
