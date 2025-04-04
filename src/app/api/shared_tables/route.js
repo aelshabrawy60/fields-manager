@@ -1,0 +1,137 @@
+// File: app/api/shared-tables/route.js
+import { table } from 'console';
+import { NextResponse } from 'next/server';
+import {supabase} from '../../../lib/supabase'
+
+/**
+ * CREATE - POST endpoint to create a new shared table
+ * @param {Request} request
+ * @returns {Promise<NextResponse>}
+ */
+export async function POST(request) {
+  try {
+    // Parse request body
+    const body = await request.json();
+    
+    // Extract parameters
+    const { fieldsIds, group_id, from, to, isprivate } = body;
+    
+    // Validate required parameters
+    if (!fieldsIds || !Array.isArray(fieldsIds) || !group_id || !from || !to) {
+      return NextResponse.json(
+        { error: 'Missing required parameters' },
+        { status: 400 }
+      );
+    }
+
+    // TODO: Implement your logic for creating a shared table here
+    
+    const tableId = generateTabelId(group_id, from, to)
+
+    const result = await addTabel(group_id, tableId, from, to , fieldsIds, isprivate)
+    return NextResponse.json(
+      { message: 'Shared table created successfully', table_id: tableId },
+      { status: 201 }
+    );
+  } catch (error) {
+    console.error('Error creating shared table:', error);
+    return NextResponse.json(
+      { error: 'Failed to create shared table' },
+      { status: 500 }
+    );
+  }
+}
+
+async function addTabel(groupId, tableId, from, to , fieldsIds, isprivate) {
+    const {data, error} = await supabase.from("SharedTables").insert([{group_id: groupId, hashed_id: tableId, fields: fieldsIds, from: from, to: to, private: isprivate}]);
+
+    if(error){
+        console.log(error)
+        return null
+    }
+
+    return true
+}
+
+
+/**
+ * UPDATE - PUT endpoint to edit a shared table
+ * @param {Request} request
+ * @returns {Promise<NextResponse>}
+ */
+export async function PUT(request) {
+  try {
+    // Parse request body
+    const body = await request.json();
+    
+    // Extract parameters
+    const { table_id, fieldsIds, group_id, from, to, ...otherParams } = body;
+    
+    // Validate required parameters
+    if (!table_id || !fieldsIds || !Array.isArray(fieldsIds) || !group_id || !from || !to) {
+      return NextResponse.json(
+        { error: 'Missing required parameters' },
+        { status: 400 }
+      );
+    }
+
+    // TODO: Implement your logic for updating a shared table here
+    
+    return NextResponse.json(
+      { message: 'Shared table updated successfully' },
+      { status: 200 }
+    );
+  } catch (error) {
+    console.error('Error updating shared table:', error);
+    return NextResponse.json(
+      { error: 'Failed to update shared table' },
+      { status: 500 }
+    );
+  }
+}
+
+/**
+ * DELETE - DELETE endpoint to remove a shared table
+ * @param {Request} request
+ * @returns {Promise<NextResponse>}
+ */
+export async function DELETE(request) {
+  try {
+    // Get URL and search parameters
+    const { searchParams } = new URL(request.url);
+    
+    // Extract parameters
+    const table_id = searchParams.get('table_id');
+    const group_id = searchParams.get('group_id');
+    
+    // Validate required parameters
+    if (!table_id || !group_id) {
+      return NextResponse.json(
+        { error: 'Missing required parameters' },
+        { status: 400 }
+      );
+    }
+
+    // TODO: Implement your logic for deleting a shared table here
+    
+    return NextResponse.json(
+      { message: 'Shared table deleted successfully' },
+      { status: 200 }
+    );
+  } catch (error) {
+    console.error('Error deleting shared table:', error);
+    return NextResponse.json(
+      { error: 'Failed to delete shared table' },
+      { status: 500 }
+    );
+  }
+}
+
+
+function generateTabelId(group_id, from, to) {
+    const timestamp = Date.now(); // Current timestamp
+    const uniqueString = `${group_id.toString()}-${from}-${to}-${timestamp}`;
+    
+    // Generate a hash for uniqueness
+    return btoa(uniqueString).replace(/[^a-zA-Z0-9]/g, '');
+}
