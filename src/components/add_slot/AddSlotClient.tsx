@@ -30,6 +30,7 @@ interface InitialData {
   to?: string;
   tableId: string;
   needDeposit: boolean;
+  isPrivate: boolean
 }
 
 // Interface for component props
@@ -150,6 +151,11 @@ const AddSlotClient: React.FC<AppointmentModalProps> = ({
       
       if (response.status === 400 && data.message === "هذا المستخدم غير مسجل") {
         // User doesn't exist, move to registration
+        if(initialData.isPrivate){
+          
+          alert("لايمكنك الحجز");
+          return
+        }
         setStep('registration');
         return;
       }

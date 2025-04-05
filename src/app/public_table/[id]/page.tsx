@@ -258,6 +258,7 @@ const FieldSchedule = () => {
             workingTo={fieldWorkingHours[1]} 
             client={true}
             needDeposit={fieldsData.find(field=> field.id == fieldId)?.need_deposit}
+            isPrivate={sharedTableDate.private}
           />
         </div>
       )}

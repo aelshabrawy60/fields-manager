@@ -7,7 +7,7 @@ import { Home, Users, Settings, Calendar, FileText, HelpCircle } from 'react-fea
 import { usePathname } from 'next/navigation';
 import { GrSchedule } from 'react-icons/gr';
 import { RiRobot2Fill, RiRobot2Line } from 'react-icons/ri';
-import { Table2Icon } from 'lucide-react';
+import { Share, Table2Icon } from 'lucide-react';
 import MessagesCounter from './MessagesCounter';
 
 // Define types for menu items
@@ -35,6 +35,11 @@ const items: SidebarItem[] = [
     title: 'الجداول',
     path: '/platform/tabels',
     icon: <Table2Icon size={20} />,
+  },
+  { 
+    title: 'مشاركة الجداول',
+    path: '/platform/shared_tables',
+    icon: <Share size={20} />,
   },
   {
     title : 'الحجوزات المثبتة',

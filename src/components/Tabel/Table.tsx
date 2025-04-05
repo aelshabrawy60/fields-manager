@@ -33,6 +33,7 @@ interface ClosedSlotsTableProps {
   workingTo: number;
   client?: boolean;
   needDeposit?: boolean
+  isPrivate? : boolean
 }
 
 interface TimeSlot {
@@ -47,7 +48,7 @@ interface SelectedSlotInfo {
   to: string;
 }
 
-const ClosedSlotsTable: React.FC<ClosedSlotsTableProps> = ({groupId ,fieldId, selectedDate, minUnit = 30 , workingFrom = 12, workingTo = 4, needDeposit = false ,client = false}) => {
+const ClosedSlotsTable: React.FC<ClosedSlotsTableProps> = ({groupId ,fieldId, selectedDate, minUnit = 30 , workingFrom = 12, workingTo = 4, needDeposit = false ,client = false, isPrivate = false}) => {
   const [closedSlots, setClosedSlots] = useState<ClosedSlot[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
@@ -331,6 +332,7 @@ const ClosedSlotsTable: React.FC<ClosedSlotsTableProps> = ({groupId ,fieldId, se
               to: selectedSlot.to,
               tableId: fieldId,
               needDeposit: needDeposit,
+              isPrivate: isPrivate,
             }}
             isOpen={isModalOpen}
             onClose={() => setIsModalOpen(false)}

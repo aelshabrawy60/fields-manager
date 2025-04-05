@@ -65,7 +65,7 @@ export async function PUT(request) {
     const body = await request.json();
     
     // Extract parameters
-    const { table_id, fieldsIds, group_id, from, to, ...otherParams } = body;
+    const { table_id, fieldsIds, group_id, from, to, isprivate } = body;
     
     // Validate required parameters
     if (!table_id || !fieldsIds || !Array.isArray(fieldsIds) || !group_id || !from || !to) {
@@ -75,8 +75,26 @@ export async function PUT(request) {
       );
     }
 
-    // TODO: Implement your logic for updating a shared table here
-    
+    // Update the shared table
+    const { data, error } = await supabase
+      .from("SharedTables")
+      .update({ 
+        fields: fieldsIds, 
+        from, 
+        to, 
+        private: isprivate 
+      })
+      .eq("hashed_id", table_id)
+      .eq("group_id", group_id);
+
+    if (error) {
+      console.error('Error updating shared table:', error);
+      return NextResponse.json(
+        { error: 'Failed to update shared table' },
+        { status: 500 }
+      );
+    }
+
     return NextResponse.json(
       { message: 'Shared table updated successfully' },
       { status: 200 }
@@ -112,8 +130,21 @@ export async function DELETE(request) {
       );
     }
 
-    // TODO: Implement your logic for deleting a shared table here
-    
+    // Delete the shared table
+    const { error } = await supabase
+      .from("SharedTables")
+      .delete()
+      .eq("hashed_id", table_id)
+      .eq("group_id", group_id);
+
+    if (error) {
+      console.error('Error deleting shared table:', error);
+      return NextResponse.json(
+        { error: 'Failed to delete shared table' },
+        { status: 500 }
+      );
+    }
+
     return NextResponse.json(
       { message: 'Shared table deleted successfully' },
       { status: 200 }
@@ -137,7 +168,9 @@ function generateTabelId(group_id, from, to) {
 }
 
 /**
- * GET - GET endpoint to retrieve a shared table by ID
+ * GET - GET endpoint to retrieve shared tables
+ * If table_id is provided, returns that specific table
+ * If group_id is provided, returns all tables for that group
  * @param {Request} request
  * @returns {Promise<NextResponse>}
  */
@@ -146,23 +179,38 @@ export async function GET(request) {
     // Get URL and search parameters
     const { searchParams } = new URL(request.url);
     
-    // Extract table_id parameter
+    // Extract parameters
     const table_id = searchParams.get('table_id');
+    const group_id = searchParams.get('group_id');
     
-    // Validate required parameter
-    if (!table_id) {
+    // Check if either table_id or group_id is provided
+    if (!table_id && !group_id) {
       return NextResponse.json(
-        { error: 'Missing table_id parameter' },
+        { error: 'Missing required parameters (table_id or group_id)' },
         { status: 400 }
       );
     }
 
-    // Query the database for the shared table
-    const { data, error } = await supabase
-      .from("SharedTables")
-      .select("*")
-      .eq("hashed_id", table_id)
-      .single();
+    // If group_id is provided, validate it's a number
+    if (group_id && isNaN(Number(group_id))) {
+      return NextResponse.json(
+        { error: 'Invalid group_id parameter' },
+        { status: 400 }
+      );
+    }
+
+    let query = supabase.from("SharedTables").select("*").order('created_at', { ascending: false });
+
+    // If table_id is provided, get specific table
+    if (table_id) {
+      query = query.eq("hashed_id", table_id).single();
+    } 
+    // If group_id is provided, get all tables for that group
+    else if (group_id) {
+      query = query.eq("group_id", group_id).order('created_at', { ascending: false });
+    }
+
+    const { data, error } = await query;
     
     if (error) {
       console.error('Error fetching shared table:', error);

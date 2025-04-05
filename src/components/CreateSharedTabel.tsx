@@ -1,3 +1,4 @@
+"use client";
 import React, { useState, useEffect, FormEvent, ChangeEvent } from 'react';
 import { createClient } from '@/utils/supabase/client';
 import { useAuth } from '@/context/AuthContext';
@@ -34,8 +35,8 @@ const CreateSharedTabel: React.FC = () => {
   const [formData, setFormData] = useState<FormData>({
     fieldsIds: [],
     group_id: null,
-    from: '',
-    to: '',
+    from: new Date().toLocaleDateString('en-CA'),
+    to: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
     isprivate: false,
   });
   
@@ -90,10 +91,10 @@ const CreateSharedTabel: React.FC = () => {
         setFieldId(mappedData[0].id);
       }
       
-      // Reset fieldsIds when fields change
+      // Set all fields as selected by default
       setFormData(prev => ({
         ...prev,
-        fieldsIds: []
+        fieldsIds: mappedData.map(field => field.id)
       }));
       
       setIsLoadingFields(false);
@@ -183,12 +184,12 @@ const CreateSharedTabel: React.FC = () => {
       setCreatedTableId(data.table_id);
       setSuccess('تم إنشاء الجدول المشترك بنجاح!');
       
-      // Reset form
+      // Reset form with default dates
       setFormData({
         fieldsIds: [],
         group_id: null,
-        from: '',
-        to: '',
+        from: new Date().toISOString().split('T')[0],
+        to: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
         isprivate: false,
       });
       setFieldId('');
@@ -212,7 +213,7 @@ const CreateSharedTabel: React.FC = () => {
       {/* Button to open modal */}
       <button
         onClick={() => setIsModalOpen(true)}
-        className="bg-blue-500 hover:bg-blue-600 text-white font-medium py-2 px-4 rounded focus:outline-none focus:ring-2 focus:ring-blue-500"
+        className="bg-green-600 hover:bg-green-700 text-white font-medium py-2.5 px-6 rounded-md focus:outline-none focus:ring-2 focus:ring-green-500 transition-all duration-200 shadow-sm hover:shadow flex items-center space-x-2"
       >
         إنشاء جدول مشترك
       </button>
@@ -220,13 +221,13 @@ const CreateSharedTabel: React.FC = () => {
       {/* Modal */}
       {isModalOpen && (
         <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-          <div className="bg-white rounded-lg shadow-lg max-w-lg w-full max-h-[90vh] overflow-y-auto">
+          <div className="bg-white rounded-lg shadow-xl max-w-lg w-full max-h-[90vh] overflow-y-auto border border-gray-200">
             <div className="p-6">
               <div className="flex justify-between items-center mb-6">
-                <h2 className="text-2xl font-bold">إنشاء جدول مشترك</h2>
+                <h2 className="text-2xl font-bold text-gray-800">إنشاء جدول مشترك</h2>
                 <button 
                   onClick={() => setIsModalOpen(false)}
-                  className="text-gray-500 hover:text-gray-700"
+                  className="text-gray-500 hover:text-gray-700 transition-colors duration-200"
                 >
                   <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
@@ -234,17 +235,17 @@ const CreateSharedTabel: React.FC = () => {
                 </button>
               </div>
               
-              {error && <div className="mb-4 p-3 bg-red-100 text-red-700 rounded">{error}</div>}
+              {error && <div className="mb-4 p-3 bg-red-100 text-red-700 rounded-md">{error}</div>}
               
               {success && (
-                <div className="mb-4 p-4 bg-green-100 text-green-700 rounded">
+                <div className="mb-4 p-4 bg-green-50 text-green-700 rounded-md border border-green-200">
                   <p className="mb-2">{success}</p>
                   {createdTableId && (
                     <div className="mt-2">
                       <p className="font-medium">الوصول إلى جدولك:</p>
                       <a 
                         href={`${getCurrentDomain()}/shared_tabels/${createdTableId}`}
-                        className="text-blue-600 hover:underline break-all"
+                        className="text-green-600 hover:text-green-700 hover:underline break-all transition-colors duration-200"
                         target="_blank"
                         rel="noopener noreferrer"
                       >
@@ -267,7 +268,7 @@ const CreateSharedTabel: React.FC = () => {
                     name="from"
                     value={formData.from}
                     onChange={handleInputChange}
-                    className="w-full px-3 py-2 border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-500 hover:border-green-300 transition-colors duration-200"
                     required
                   />
                 </div>
@@ -283,7 +284,7 @@ const CreateSharedTabel: React.FC = () => {
                     name="to"
                     value={formData.to}
                     onChange={handleInputChange}
-                    className="w-full px-3 py-2 border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-500 hover:border-green-300 transition-colors duration-200"
                     required
                   />
                 </div>
@@ -297,7 +298,7 @@ const CreateSharedTabel: React.FC = () => {
                       name="isprivate"
                       checked={formData.isprivate}
                       onChange={handleCheckboxChange}
-                      className="ml-2"
+                      className="ml-2 h-4 w-4 text-green-600 focus:ring-green-500 rounded"
                     />
                     جعل الجدول خاص
                   </label>
@@ -316,7 +317,7 @@ const CreateSharedTabel: React.FC = () => {
                       {groupId ? "لم يتم العثور على حقول لهذه المجموعة" : "أدخل معرف المجموعة لتحميل الحقول"}
                     </div>
                   ) : (
-                    <div className="border border-gray-300 rounded p-3 max-h-48 overflow-y-auto">
+                    <div className="border border-gray-300 rounded-md p-3 max-h-48 overflow-y-auto hover:border-green-300 transition-colors duration-200">
                       {fieldsData.map((field) => (
                         <div key={field.id} className="mb-2 last:mb-0">
                           <label className="flex items-center">
@@ -324,7 +325,7 @@ const CreateSharedTabel: React.FC = () => {
                               type="checkbox"
                               checked={formData.fieldsIds.includes(field.id)}
                               onChange={() => handleFieldToggle(field.id)}
-                              className="ml-2"
+                              className="ml-2 h-4 w-4 text-green-600 focus:ring-green-500 rounded"
                             />
                             <span className="flex-1">{field.name}</span>
                             <span className="text-xs text-gray-500 mr-2">
@@ -346,13 +347,13 @@ const CreateSharedTabel: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => setIsModalOpen(false)}
-                    className="bg-gray-300 hover:bg-gray-400 text-gray-800 font-medium py-2 px-4 rounded"
+                    className="px-4 py-2 text-gray-600 hover:text-gray-800 border border-gray-300 rounded-md hover:bg-gray-50 transition-colors duration-200"
                   >
                     إلغاء
                   </button>
                   <button
                     type="submit"
-                    className="bg-blue-500 hover:bg-blue-600 text-white font-medium py-2 px-4 rounded focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:bg-blue-300 mr-3"
+                    className="bg-green-600 hover:bg-green-700 text-white font-medium py-2 px-6 rounded-md focus:outline-none focus:ring-2 focus:ring-green-500 disabled:bg-green-300 mr-3 transition-all duration-200 shadow-sm hover:shadow"
                     disabled={loading_ || isLoadingFields || fieldsData.length === 0}
                   >
                     {loading_ ? 'جاري الإنشاء...' : 'إنشاء جدول مشترك'}
