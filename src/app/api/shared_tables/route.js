@@ -135,3 +135,56 @@ function generateTabelId(group_id, from, to) {
     // Generate a hash for uniqueness
     return btoa(uniqueString).replace(/[^a-zA-Z0-9]/g, '');
 }
+
+/**
+ * GET - GET endpoint to retrieve a shared table by ID
+ * @param {Request} request
+ * @returns {Promise<NextResponse>}
+ */
+export async function GET(request) {
+  try {
+    // Get URL and search parameters
+    const { searchParams } = new URL(request.url);
+    
+    // Extract table_id parameter
+    const table_id = searchParams.get('table_id');
+    
+    // Validate required parameter
+    if (!table_id) {
+      return NextResponse.json(
+        { error: 'Missing table_id parameter' },
+        { status: 400 }
+      );
+    }
+
+    // Query the database for the shared table
+    const { data, error } = await supabase
+      .from("SharedTables")
+      .select("*")
+      .eq("hashed_id", table_id)
+      .single();
+    
+    if (error) {
+      console.error('Error fetching shared table:', error);
+      return NextResponse.json(
+        { error: 'Failed to fetch shared table' },
+        { status: 500 }
+      );
+    }
+    
+    if (!data) {
+      return NextResponse.json(
+        { error: 'Shared table not found' },
+        { status: 404 }
+      );
+    }
+
+    return NextResponse.json(data, { status: 200 });
+  } catch (error) {
+    console.error('Error retrieving shared table:', error);
+    return NextResponse.json(
+      { error: 'Failed to retrieve shared table' },
+      { status: 500 }
+    );
+  }
+}

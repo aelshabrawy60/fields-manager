@@ -13,6 +13,7 @@ interface ClosedSlot {
   name: string;
   type: boolean;
   phone?: string;
+  status?: string;
 }
 
 interface TimeSlot {

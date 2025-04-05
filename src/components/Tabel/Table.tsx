@@ -3,9 +3,11 @@
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
 import { convertTo12HourFormat, generateTimeSlots, formatDateForApi, formatCurrentDateForApi, isSlotClosed, generateTimeSlotsNew } from './tableHelpers';
+import Cookies from 'js-cookie';
 
-// Import the AppointmentModal component
-import AppointmentModal from '../add_slot/AddSlot'; // Adjust the path as needed
+// Import the AppointmentModal components
+import AppointmentModal from '../add_slot/AddSlot';
+import AddSlotClient from '../add_slot/AddSlotClient';
 import ClosedSlotCard from '../ClosedSlotCard';
 
 interface ClosedSlot {
@@ -14,6 +16,7 @@ interface ClosedSlot {
   id: number;
   name: string;
   type: boolean;
+  status?: string;
   phone?: string
 }
 
@@ -28,6 +31,7 @@ interface ClosedSlotsTableProps {
   minUnit?: number;  // Time increment in minutes for appointments
   workingFrom: number;
   workingTo: number;
+  client?: boolean
 }
 
 interface TimeSlot {
@@ -42,7 +46,7 @@ interface SelectedSlotInfo {
   to: string;
 }
 
-const ClosedSlotsTable: React.FC<ClosedSlotsTableProps> = ({groupId ,fieldId, selectedDate, minUnit = 30 , workingFrom = 12, workingTo = 4}) => {
+const ClosedSlotsTable: React.FC<ClosedSlotsTableProps> = ({groupId ,fieldId, selectedDate, minUnit = 30 , workingFrom = 12, workingTo = 4, client = false}) => {
   const [closedSlots, setClosedSlots] = useState<ClosedSlot[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
@@ -61,13 +65,16 @@ const ClosedSlotsTable: React.FC<ClosedSlotsTableProps> = ({groupId ,fieldId, se
 
   // State for ClosedSlotModal
   const [isClosedSlotModalOpen, setIsClosedSlotModalOpen] = useState<boolean>(false)
-
+  const [phone, setPhone] = useState('');
   // Handle click on a time slot
   const handleSlotClick = (timeSlot: string, index: number, isNextDay: boolean, closedSlot?: ClosedSlot) => {
     if (closedSlot) {
-      setSlotToDelete(closedSlot);
-      setIsClosedSlotModalOpen(true)
-      return;
+      if(!client || client && closedSlot.phone == phone){
+        setSlotToDelete(closedSlot);
+        setIsClosedSlotModalOpen(true)
+        return;
+      }
+      return
     }
 
     if (timeSlot.length < 5) {
@@ -138,16 +145,30 @@ const ClosedSlotsTable: React.FC<ClosedSlotsTableProps> = ({groupId ,fieldId, se
     setIsDeletingSlot(true)
     if(slotToDelete.type == false){
       // cancel dynamic slot
-      try {
-        await axios.post('/api/cancel_by_id', { slotId: slotToDelete.id });
-        // Refresh closed slots after deletion
-        await refreshClosedSlots();
-        setIsDeleteModalOpen(false);
-        setSlotToDelete(null);
-      } catch (error) {
-        console.error('Error deleting slot:', error);
-        alert('فشل حذف الحجز. يرجى المحاولة مرة أخرى.');
+      if(client){
+        try {
+          await axios.post('/api/cancel', { phone: phone, groupId: groupId , slotId: slotToDelete.id, currentDate: formatCurrentDateForApi(new Date()) });
+          // Refresh closed slots after deletion
+          await refreshClosedSlots();
+          setIsDeleteModalOpen(false);
+          setSlotToDelete(null);
+        } catch (error) {
+          console.error('Error deleting slot:', error);
+          alert('لا يمكنك الغاء الحجز');
+        }
+      }else{
+        try {
+          await axios.post('/api/cancel_by_id', { slotId: slotToDelete.id });
+          // Refresh closed slots after deletion
+          await refreshClosedSlots();
+          setIsDeleteModalOpen(false);
+          setSlotToDelete(null);
+        } catch (error) {
+          console.error('Error deleting slot:', error);
+          alert('فشل حذف الحجز. يرجى المحاولة مرة أخرى.');
+        }
       }
+
     }else{
       // cancel static slot
       console.log(closedSlots)
@@ -176,6 +197,15 @@ const ClosedSlotsTable: React.FC<ClosedSlotsTableProps> = ({groupId ,fieldId, se
   }, [fieldId, selectedDate, workingFrom, minUnit]);
 
 
+  // Check for stored phone on mount
+  useEffect(() => {
+    if(client){
+      const storedPhone = Cookies.get('user_phone');
+      if (storedPhone) {
+        setPhone(storedPhone);
+      }
+    }
+  }, []);
 
   if (loading) {
     return (
@@ -252,6 +282,7 @@ const ClosedSlotsTable: React.FC<ClosedSlotsTableProps> = ({groupId ,fieldId, se
                     className={`
                       ${!closedSlot ? 'hover:bg-gray-50' : 'hover:bg-red-100'} transition-colors 
                       ${closedSlot ? 'bg-red-50' : ''} 
+                      ${closedSlot?.status == "pending"? 'bg-yellow-100': ''}
                       ${slot.isHalfHour ? 'bg-gray-50' : ''}
                       cursor-pointer
                     `}
@@ -265,7 +296,7 @@ const ClosedSlotsTable: React.FC<ClosedSlotsTableProps> = ({groupId ,fieldId, se
                     <td className="px-6 py-4 text-right">
                       {closedSlot ? (
                         <span className="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-red-100 text-red-800">
-                          محجوز
+                          {closedSlot.status == "pending"? 'في انتظار الدفع' : 'محجوز'}
                         </span>
                       ) : (
                         <span className="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-green-100 text-green-800">
@@ -273,8 +304,9 @@ const ClosedSlotsTable: React.FC<ClosedSlotsTableProps> = ({groupId ,fieldId, se
                         </span>
                       )}
                     </td>
+                    
                     <td className="px-6 py-4 text-right text-gray-700">
-                      {closedSlot ? closedSlot.name : '-'}
+                      {closedSlot && !client || client && closedSlot?.phone == phone ? closedSlot.name : '-'}
                     </td>
                   </tr>
                 );
@@ -286,22 +318,41 @@ const ClosedSlotsTable: React.FC<ClosedSlotsTableProps> = ({groupId ,fieldId, se
 
       {/* Appointment Modal for creating a new slot */}
       {isModalOpen && selectedSlot && (
-        <AppointmentModal
-          groupId={groupId}
-          minUnit={minUnit}
-          initialData={{
-            day: selectedSlot.date,
-            from: selectedSlot.from,
-            to: selectedSlot.to,
-            tableId: fieldId
-          }}
-          isOpen={isModalOpen}
-          onClose={() => setIsModalOpen(false)}
-          onSuccess={async () => {
-            setIsModalOpen(false);
-            await refreshClosedSlots();
-          }}
-        />
+        client ? (
+          <AddSlotClient
+            groupId={groupId}
+            minUnit={minUnit}
+            initialData={{
+              day: selectedSlot.date,
+              from: selectedSlot.from,
+              to: selectedSlot.to,
+              tableId: fieldId
+            }}
+            isOpen={isModalOpen}
+            onClose={() => setIsModalOpen(false)}
+            onSuccess={async () => {
+              setIsModalOpen(false);
+              await refreshClosedSlots();
+            }}
+          />
+        ) : (
+          <AppointmentModal
+            groupId={groupId}
+            minUnit={minUnit}
+            initialData={{
+              day: selectedSlot.date,
+              from: selectedSlot.from,
+              to: selectedSlot.to,
+              tableId: fieldId
+            }}
+            isOpen={isModalOpen}
+            onClose={() => setIsModalOpen(false)}
+            onSuccess={async () => {
+              setIsModalOpen(false);
+              await refreshClosedSlots();
+            }}
+          />
+        )
       )}
 
       {isClosedSlotModalOpen &&(
