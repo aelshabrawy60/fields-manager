@@ -94,7 +94,7 @@ export async function POST(request) {
       message += `\n🔗 ${process.env.NEXT_PUBLIC_SITE_URL}/downpayments/${transaction_id}`;
       message += `\n⏳ لديك ${duration} دقائق لإتمام الدفع قبل إلغاء الحجز.`
 
-      return NextResponse.json({ message: message });
+      return NextResponse.json({ message: message , link: `${process.env.NEXT_PUBLIC_SITE_URL}/downpayments/${transaction_id}`, duration: data.duration});
     } else {
       return NextResponse.json({ message: `❌ ${data.message}` }, { status: 400 });
     }

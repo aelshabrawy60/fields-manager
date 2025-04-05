@@ -257,6 +257,7 @@ const FieldSchedule = () => {
             workingFrom={fieldWorkingHours[0]} 
             workingTo={fieldWorkingHours[1]} 
             client={true}
+            needDeposit={fieldsData.find(field=> field.id == fieldId)?.need_deposit}
           />
         </div>
       )}

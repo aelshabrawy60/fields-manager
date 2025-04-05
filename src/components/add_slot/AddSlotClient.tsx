@@ -20,6 +20,7 @@ interface AppointmentData {
   tableId: string;
   groupId: number;
   isAdmin: boolean;
+  needDeposit: boolean;
 }
 
 // Interface for initial data that can be passed to pre-fill the form
@@ -28,6 +29,7 @@ interface InitialData {
   from?: string;
   to?: string;
   tableId: string;
+  needDeposit: boolean;
 }
 
 // Interface for component props
@@ -65,7 +67,7 @@ const AddSlotClient: React.FC<AppointmentModalProps> = ({
     { code: "+963", flag: "🇸🇾", name: "سوريا" },
   ];
 
-  const [step, setStep] = useState<'phone' | 'registration' | 'booking'>('phone');
+  const [step, setStep] = useState<'phone' | 'registration' | 'booking' | 'payment'>('phone');
   const [isModalOpen, setIsModalOpen] = useState(isOpen);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -73,6 +75,8 @@ const AddSlotClient: React.FC<AppointmentModalProps> = ({
   const [showCountryDropdown, setShowCountryDropdown] = useState(false);
   const [phone, setPhone] = useState('');
   const [name, setName] = useState('');
+  const [paymentLink, setPaymentLink] = useState<string | null>(null);
+  const [paymentDuration, setPaymentDuration] = useState<number | null>(null);
 
   // Format current date as YYYY-MM-DD HH:MM:SS
   const getCurrentDateTime = () => {
@@ -90,7 +94,8 @@ const AddSlotClient: React.FC<AppointmentModalProps> = ({
     currentDate: getCurrentDateTime(),
     tableId: initialData.tableId,
     groupId: groupId,
-    isAdmin: false
+    isAdmin: false,
+    needDeposit: initialData.needDeposit,
   });
 
   // Check for stored phone on mount
@@ -282,8 +287,17 @@ const AddSlotClient: React.FC<AppointmentModalProps> = ({
       const response = await axios.post('/api/add_slot', formData);
       
       if (response.status === 200) {
-        setIsModalOpen(false);
-        if (onSuccess) onSuccess();
+        // If deposit is needed, check for payment link in the response
+        if (formData.needDeposit && response.data.message) {
+          // Extract payment link from response message
+          setPaymentLink(response.data.link);
+          setPaymentDuration(response.data.duration)
+          setStep('payment');
+        } else {
+          // No deposit needed, close modal and trigger success callback
+          setIsModalOpen(false);
+          if (onSuccess) onSuccess();
+        }
       } else {
         throw new Error(`Error adding slot: ${response.status} ${response.statusText}`);
       }
@@ -316,6 +330,12 @@ const AddSlotClient: React.FC<AppointmentModalProps> = ({
     } finally {
       setIsLoading(false);
     }
+  };
+
+  // Handle completion after payment
+  const handlePaymentCompletion = () => {
+    setIsModalOpen(false);
+    if (onSuccess) onSuccess();
   };
 
   // Handle close modal
@@ -552,6 +572,48 @@ const AddSlotClient: React.FC<AppointmentModalProps> = ({
                   {isLoading ? 'جاري الحجز...' : 'تأكيد الحجز'}
                 </button>
               </form>
+            )}
+
+            {step === 'payment' && paymentLink && (
+              <div className="text-center">
+                <div className="mb-6">
+                  <h3 className="text-lg font-bold mb-2">مطلوب دفع عربون</h3>
+                  <p className="text-gray-700 mb-4">
+                     تم إضافة الحجز بنجاح، ولكن يجب دفع العربون لتأكيد الحجز خلال مدة اقصاها {paymentDuration} دقيقة.
+                  </p>
+                  
+                  <div className="bg-yellow-50 border border-yellow-300 rounded-md p-4 mb-4">
+                    <p className="text-yellow-800">
+                      يرجى الضغط على الرابط أدناه لدفع العربون وتأكيد الحجز
+                    </p>
+                  </div>
+                  
+                  <a 
+                    href={paymentLink}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="block w-full bg-[#1db954] text-white py-3 px-4 rounded-md font-medium text-base transition-all duration-300 hover:bg-[#1ed760] mb-4"
+                  >
+                    انتقل إلى صفحة الدفع
+                  </a>
+                  
+                  <p className="text-sm text-gray-600 mb-4">
+                    بعد إتمام عملية الدفع، سيتم تأكيد حجزك تلقائيًا
+                  </p>
+
+                  <p className="text-sm text-gray-600 mb-4">
+                    في حالة عدم الدفع خلال المدة سيتم الغاء الحجز تلقائيا
+                  </p>
+
+                </div>
+                
+                <button
+                  onClick={handlePaymentCompletion}
+                  className="w-full border border-gray-300 text-gray-700 py-2 px-4 rounded-md font-medium text-base transition-all duration-300 hover:bg-gray-100"
+                >
+                  إغلاق
+                </button>
+              </div>
             )}
           </div>
         </div>

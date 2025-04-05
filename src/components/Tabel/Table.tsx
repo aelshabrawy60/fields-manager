@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
-import { convertTo12HourFormat, generateTimeSlots, formatDateForApi, formatCurrentDateForApi, isSlotClosed, generateTimeSlotsNew } from './tableHelpers';
+import { convertTo12HourFormat, generateTimeSlots, formatDateForApi, formatCurrentDateForApi, isSlotClosed, generateTimeSlotsNew , decimalToTime} from './tableHelpers';
 import Cookies from 'js-cookie';
 
 // Import the AppointmentModal components
@@ -31,7 +31,8 @@ interface ClosedSlotsTableProps {
   minUnit?: number;  // Time increment in minutes for appointments
   workingFrom: number;
   workingTo: number;
-  client?: boolean
+  client?: boolean;
+  needDeposit?: boolean
 }
 
 interface TimeSlot {
@@ -46,7 +47,7 @@ interface SelectedSlotInfo {
   to: string;
 }
 
-const ClosedSlotsTable: React.FC<ClosedSlotsTableProps> = ({groupId ,fieldId, selectedDate, minUnit = 30 , workingFrom = 12, workingTo = 4, client = false}) => {
+const ClosedSlotsTable: React.FC<ClosedSlotsTableProps> = ({groupId ,fieldId, selectedDate, minUnit = 30 , workingFrom = 12, workingTo = 4, needDeposit = false ,client = false}) => {
   const [closedSlots, setClosedSlots] = useState<ClosedSlot[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
@@ -94,6 +95,8 @@ const ClosedSlotsTable: React.FC<ClosedSlotsTableProps> = ({groupId ,fieldId, se
     if (index + 1 < timeSlots.length) {
       nextTimeSlot = timeSlots[index + 1].time24;
       console.log("nextTimeSlot", nextTimeSlot)
+    }else{
+      nextTimeSlot = decimalToTime(workingTo)
     }
 
     if (nextTimeSlot.length < 5) {
@@ -282,7 +285,7 @@ const ClosedSlotsTable: React.FC<ClosedSlotsTableProps> = ({groupId ,fieldId, se
                     className={`
                       ${!closedSlot ? 'hover:bg-gray-50' : 'hover:bg-red-100'} transition-colors 
                       ${closedSlot ? 'bg-red-50' : ''} 
-                      ${closedSlot?.status == "pending"? 'bg-yellow-100': ''}
+                      ${closedSlot?.status == "pending"? 'bg-yellow-50': ''}
                       ${slot.isHalfHour ? 'bg-gray-50' : ''}
                       cursor-pointer
                     `}
@@ -295,8 +298,8 @@ const ClosedSlotsTable: React.FC<ClosedSlotsTableProps> = ({groupId ,fieldId, se
                     </td>
                     <td className="px-6 py-4 text-right">
                       {closedSlot ? (
-                        <span className="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-red-100 text-red-800">
-                          {closedSlot.status == "pending"? 'في انتظار الدفع' : 'محجوز'}
+                        <span className={`inline-flex items-center px-3 py-1 rounded-full text-sm font-medium ${closedSlot.status == "pending"? 'bg-yellow-100 text-yellow-800' : 'bg-red-100 text-red-800'}   `}>
+                          {closedSlot.status == "pending"? 'انتظار الدفع' : 'محجوز'}
                         </span>
                       ) : (
                         <span className="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-green-100 text-green-800">
@@ -326,7 +329,8 @@ const ClosedSlotsTable: React.FC<ClosedSlotsTableProps> = ({groupId ,fieldId, se
               day: selectedSlot.date,
               from: selectedSlot.from,
               to: selectedSlot.to,
-              tableId: fieldId
+              tableId: fieldId,
+              needDeposit: needDeposit,
             }}
             isOpen={isModalOpen}
             onClose={() => setIsModalOpen(false)}
