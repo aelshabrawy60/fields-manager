@@ -36,7 +36,7 @@ async function getCachedBots() {
     // Otherwise fetch fresh data
     const { data, error } = await supabase
         .from("Bots")
-        .select("group_id, phone_id, id, phone_number, token, fields, welcome_message, private, service_phone")
+        .select("group_id, phone_id, id, phone_number, token, fields, welcome_message, private, service_phone, channel_id")
         .eq("type", "whatsapp")
         .eq("active", true);
 
