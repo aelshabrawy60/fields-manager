@@ -44,7 +44,6 @@ const CreateSharedTabel: React.FC = () => {
   const [isLoadingFields, setIsLoadingFields] = useState<boolean>(false);
   const [loading_, setLoading] = useState<boolean>(false);
   const [error, setError] = useState<string>('');
-  const [success, setSuccess] = useState<string>('');
   const [createdTableId, setCreatedTableId] = useState<string>('');
   const [fieldId, setFieldId] = useState<string>('');
   const {user, groupId, loading} = useAuth();
@@ -155,7 +154,6 @@ const CreateSharedTabel: React.FC = () => {
     e.preventDefault();
     setLoading(true);
     setError('');
-    setSuccess('');
     setCreatedTableId('');
 
     try {
@@ -180,19 +178,9 @@ const CreateSharedTabel: React.FC = () => {
         throw new Error(data.error || 'فشل في إنشاء جدول مشترك');
       }
 
-      // Success - store the table ID
+      // Success - store the table ID and close create form modal
       setCreatedTableId(data.table_id);
-      setSuccess('تم إنشاء الجدول المشترك بنجاح!');
-      
-      // Reset form with default dates
-      setFormData({
-        fieldsIds: [],
-        group_id: null,
-        from: new Date().toISOString().split('T')[0],
-        to: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
-        isprivate: false,
-      });
-      setFieldId('');
+      setIsModalOpen(false);
     } catch (err) {
       if (err instanceof Error) {
         setError(err.message);
@@ -215,12 +203,12 @@ const CreateSharedTabel: React.FC = () => {
         onClick={() => setIsModalOpen(true)}
         className="bg-green-600 hover:bg-green-700 text-white font-medium py-2.5 px-6 rounded-md focus:outline-none focus:ring-2 focus:ring-green-500 transition-all duration-200 shadow-sm hover:shadow flex items-center space-x-2"
       >
-        إنشاء جدول مشترك
+        مشاركة جدول
       </button>
 
       {/* Modal */}
       {isModalOpen && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-2">
           <div className="bg-white rounded-lg shadow-xl max-w-lg w-full max-h-[90vh] overflow-y-auto border border-gray-200">
             <div className="p-6">
               <div className="flex justify-between items-center mb-6">
@@ -236,25 +224,6 @@ const CreateSharedTabel: React.FC = () => {
               </div>
               
               {error && <div className="mb-4 p-3 bg-red-100 text-red-700 rounded-md">{error}</div>}
-              
-              {success && (
-                <div className="mb-4 p-4 bg-green-50 text-green-700 rounded-md border border-green-200">
-                  <p className="mb-2">{success}</p>
-                  {createdTableId && (
-                    <div className="mt-2">
-                      <p className="font-medium">الوصول إلى جدولك:</p>
-                      <a 
-                        href={`${getCurrentDomain()}/shared_tabels/${createdTableId}`}
-                        className="text-green-600 hover:text-green-700 hover:underline break-all transition-colors duration-200"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                      >
-                        {`${getCurrentDomain()}/shared_tabels/${createdTableId}`}
-                      </a>
-                    </div>
-                  )}
-                </div>
-              )}
               
               <form onSubmit={handleSubmit}>
                 {/* From Date */}
@@ -307,7 +276,7 @@ const CreateSharedTabel: React.FC = () => {
                 {/* Fields Selection */}
                 <div className="mb-6">
                   <label className="block text-gray-700 font-medium mb-2">
-                    اختر الحقول *
+                    اختر الملاعب *
                   </label>
                   
                   {isLoadingFields ? (
@@ -343,7 +312,7 @@ const CreateSharedTabel: React.FC = () => {
                 </div>
                 
                 {/* Submit and Cancel Buttons */}
-                <div className="flex justify-end space-x-3">
+                <div className="flex gap-2">
                   <button
                     type="button"
                     onClick={() => setIsModalOpen(false)}
@@ -360,6 +329,53 @@ const CreateSharedTabel: React.FC = () => {
                   </button>
                 </div>
               </form>
+            </div>
+          </div>
+        </div>
+      )}
+      {/* Link Modal */}
+      {createdTableId && (
+        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+          <div className="bg-white rounded-lg shadow-xl max-w-lg w-full border border-gray-200">
+            <div className="p-6">
+              <div className="flex justify-between items-center mb-6">
+                <h2 className="text-xl font-bold text-gray-800">رابط الجدول المشترك</h2>
+                <button 
+                  onClick={() => setCreatedTableId('')}
+                  className="text-gray-500 hover:text-gray-700 transition-colors duration-200"
+                >
+                  <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                  </svg>
+                </button>
+              </div>
+              <div className="p-4 bg-green-50 text-green-700 rounded-md border border-green-200">
+                <div className="flex gap-4 flex-col">
+                  <a 
+                    href={`${getCurrentDomain()}/public_table/${createdTableId}`}
+                    className="text-green-600 hover:text-green-700 hover:underline break-all transition-colors duration-200 flex-1"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    {`${getCurrentDomain()}/public_table/${createdTableId}`}
+                  </a>
+                  <button
+                    onClick={() => {
+                      navigator.clipboard.writeText(`${getCurrentDomain()}/public_table/${createdTableId}`);
+                      // Show temporary feedback if needed
+                      const button = document.activeElement as HTMLButtonElement;
+                      const originalText = button.innerText;
+                      button.innerText = 'تم النسخ!';
+                      setTimeout(() => {
+                        button.innerText = originalText;
+                      }, 2000);
+                    }}
+                    className="bg-green-600 text-white px-4 py-2 rounded hover:bg-green-700 transition-colors duration-200"
+                  >
+                    نسخ الرابط
+                  </button>
+                </div>
+              </div>
             </div>
           </div>
         </div>
