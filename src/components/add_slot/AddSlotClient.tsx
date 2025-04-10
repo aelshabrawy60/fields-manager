@@ -612,13 +612,6 @@ const AddSlotClient: React.FC<AppointmentModalProps> = ({
                   </p>
 
                 </div>
-                
-                <button
-                  onClick={handlePaymentCompletion}
-                  className="w-full border border-gray-300 text-gray-700 py-2 px-4 rounded-md font-medium text-base transition-all duration-300 hover:bg-gray-100"
-                >
-                  إغلاق
-                </button>
               </div>
             )}
           </div>

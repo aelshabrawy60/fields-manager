@@ -177,7 +177,7 @@ function Page() {
     return (
       <div className="min-h-screen flex items-center justify-center bg-gray-50">
         <div className="bg-white p-8 rounded-lg shadow-lg text-center max-w-md w-full mx-4">
-          <div className="animate-spin rounded-full h-12 w-12 border-4 border-blue-500 border-t-transparent mx-auto mb-4"></div>
+          <div className="animate-spin rounded-full h-12 w-12 border-4 border-green-500 border-t-transparent mx-auto mb-4"></div>
           <h2 className="text-xl font-semibold text-gray-800 mb-2">جاري تحميل بيانات الدفع</h2>
           <p className="text-gray-600">يرجى الانتظار بينما نقوم بتحميل تفاصيل معاملتك...</p>
         </div>
@@ -291,15 +291,15 @@ function Page() {
   return (
     <div className="max-w-4xl mx-auto p-6">
       <div className="bg-white shadow-lg rounded-xl overflow-hidden mb-8">
-        <div className="bg-gradient-to-r from-blue-600 to-blue-800 text-white p-6">
+        <div className="bg-gradient-to-r from-green-600 to-green-800 text-white p-6">
           <h1 className="text-2xl font-bold mb-2">تفاصيل الدفع</h1>
         </div>
         
         <div className="p-6">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
-            <div className="bg-blue-50 p-4 rounded-lg">
+            <div className="bg-green-50 p-4 rounded-lg">
               <h3 className="text-sm font-medium text-gray-500 mb-1">المبلغ المطلوب</h3>
-              <p className="text-2xl font-bold text-blue-800">
+              <p className="text-2xl font-bold text-green-800">
                 {new Intl.NumberFormat('ar-EG', {
                   style: 'currency',
                   currency: 'EGP'
@@ -383,7 +383,7 @@ function Page() {
                   disabled={confirmationLoading}
                   className={`w-full flex items-center justify-center px-6 py-3 rounded-lg text-lg font-medium transition-all duration-200 ${confirmationLoading
                     ? 'bg-gray-300 text-gray-500 cursor-not-allowed'
-                    : 'bg-blue-600 text-white hover:bg-blue-700 shadow-lg hover:shadow-xl'}`}
+                    : 'bg-green-600 text-white hover:bg-green-700 shadow-lg hover:shadow-xl'}`}
                 >
                   {confirmationLoading ? (
                     <span className="flex items-center">
@@ -397,9 +397,9 @@ function Page() {
               </div>
             ) : (
               <div className="space-y-6">
-                <div className="bg-blue-50 border-l-4 border-blue-400 p-4 rounded-r-lg">
-                  <h3 className="text-lg font-semibold text-blue-800 mb-2">الدفع عبر فودافون كاش</h3>
-                  <p className="text-blue-600">قم بإدخال رقم المحفظة الخاص بك لإتمام عملية الدفع</p>
+                <div className="bg-green-50 border-l-4 border-green-400 p-4 rounded-r-lg">
+                  <h3 className="text-lg font-semibold text-green-800 mb-2">الدفع عبر فودافون كاش</h3>
+                  <p className="text-green-600">قم بإدخال رقم المحفظة الخاص بك لإتمام عملية الدفع</p>
                 </div>
                 
                 {paymentSuccess && (
@@ -442,7 +442,7 @@ function Page() {
                     value={walletNumber}
                     onChange={(e) => setWalletNumber(e.target.value)}
                     placeholder="مثال: 01XXXXXXXXX"
-                    className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors"
+                    className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500 transition-colors"
                     dir="ltr"
                   />
                 </div>
@@ -452,7 +452,7 @@ function Page() {
                   disabled={!walletNumber || paymentLoading}
                   className={`w-full flex items-center justify-center px-6 py-3 rounded-lg text-lg font-medium transition-all duration-200 ${!walletNumber || paymentLoading
                     ? 'bg-gray-300 text-gray-500 cursor-not-allowed'
-                    : 'bg-blue-600 text-white hover:bg-blue-700 shadow-lg hover:shadow-xl'}`}
+                    : 'bg-green-600 text-white hover:bg-green-700 shadow-lg hover:shadow-xl'}`}
                 >
                   {paymentLoading ? (
                     <span className="flex items-center">

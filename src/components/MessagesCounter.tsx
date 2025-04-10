@@ -17,13 +17,13 @@ const MessagesCounter = () => {
     try {
       const { data, error } = await supabase
         .from('Group')
-        .select('messages_count')
+        .select('credits')
         .eq('id', groupId)
         .single();
 
       if (error) throw error;
       
-      setCount(data?.messages_count || 0);
+      setCount(data?.credits || 0);
     } catch (err: any) {
       setError(err.message || 'Failed to fetch message count');
       console.error('Error fetching message count:', err);
@@ -45,7 +45,7 @@ const MessagesCounter = () => {
   return (
     <div dir="rtl" className="bg-white rounded-lg shadow p-4 transition-all duration-300 hover:shadow-md border border-gray-100">
       <div className="flex justify-between items-center mb-2">
-        <h3 className="text-sm font-medium text-gray-600">استهلاك الرسائل اليوم</h3>
+        <h3 className="text-sm font-medium text-gray-600">الرصيد</h3>
         <button 
           onClick={handleRefresh}
           disabled={isLoading || authLoading}
@@ -79,7 +79,7 @@ const MessagesCounter = () => {
       ) : (
         <div className="flex justify-between items-center">
           <div className="text-2xl font-bold text-gray-800">{count}</div>
-          <div className="text-xs text-gray-500">رسالة</div>
+          <div className="text-xs text-gray-500">جنية</div>
         </div>
       )}
     </div>

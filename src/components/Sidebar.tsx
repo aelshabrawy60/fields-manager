@@ -158,6 +158,10 @@ const Sidebar: React.FC<SidebarProps> = ({
     }
   };
 
+  const footerContent = (
+    <MessagesCounter/>
+  )
+
   // Toggle nested items
   const toggleNestedItem = (title: string) => {
     setExpandedItems(prev => ({
