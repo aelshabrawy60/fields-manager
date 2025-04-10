@@ -4,6 +4,7 @@ import { useParams } from 'next/navigation';
 
 import AppointmentModal from '@/components/add_slot/AddSlot';
 import ClosedSlotsTable from '@/components/Tabel/Table';
+import DuoClosedSlotsTable from '@/components/Tabel/DuoClosedSlotsTable';
 import { createClient } from '@/utils/supabase/client';
 import SignInPage from '@/app/signin/page';
 import { useAuth } from '@/context/AuthContext';
@@ -27,8 +28,9 @@ interface sharedTableData{
     to: string,
     hashed_id: string,
     fields: number[],
-    private: boolean
-    group_id: number
+    private: boolean,
+    group_id: number,
+    duo?: boolean
 }
 
 // Skeleton components
@@ -213,34 +215,51 @@ const FieldSchedule = () => {
             <DateRangeDropdown from={sharedTableDate.from || ''} to={sharedTableDate.to || ''} onDateSelect={handleDateChange}/>
           </div>
           
-          <div className="space-y-2">
-            <div className="relative">
-              <select
-                id="field-selector"
-                className="w-full p-3 px-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 transition-all appearance-none bg-white"
-                value={fieldId}
-                onChange={handleFieldChange}
-              >
-                {fieldsData.map(field => (
-                  <option key={field.id} value={field.id}>{field.name}</option>
-                ))}
-              </select>
-              <div className="absolute left-3 top-1/2 transform -translate-y-1/2 pointer-events-none">
-                <svg className="h-5 w-5 text-gray-400" viewBox="0 0 20 20" fill="currentColor">
-                  <path fillRule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clipRule="evenodd" />
-                </svg>
-              </div>
-            </div>
-          </div>
-          {
-            fieldsData.find(field=> field.id == fieldId)?.need_deposit && (
-              <div className="space-y-2">
-                <div className="text-sm text-gray-600">
-                  <span className="font-bold">يتطلب دفع عربون :</span> {fieldsData.find(field=> field.id == fieldId)?.hour_deposit_amount} جنية
+          {!sharedTableDate.duo && (
+            <div className="space-y-2">
+              <div className="relative">
+                <select
+                  id="field-selector"
+                  className="w-full p-3 px-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 transition-all appearance-none bg-white"
+                  value={fieldId}
+                  onChange={handleFieldChange}
+                >
+                  {fieldsData.map(field => (
+                    <option key={field.id} value={field.id}>{field.name}</option>
+                  ))}
+                </select>
+                <div className="absolute left-3 top-1/2 transform -translate-y-1/2 pointer-events-none">
+                  <svg className="h-5 w-5 text-gray-400" viewBox="0 0 20 20" fill="currentColor">
+                    <path fillRule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clipRule="evenodd" />
+                  </svg>
                 </div>
               </div>
-            )
-          }
+            </div>
+          )}
+          <div className="space-y-2">
+          {sharedTableDate.duo ? (
+              <div className="flex flex-col gap-2">
+                {fieldsData[0]?.need_deposit && (
+                  <div className="text-sm text-gray-600">
+                    <span className="font-bold">{fieldsData[0].name} - يتطلب دفع عربون :</span> {fieldsData[0].hour_deposit_amount} جنية
+                  </div>
+                )}
+                {fieldsData[1]?.need_deposit && (
+                  <div className="text-sm text-gray-600">
+                    <span className="font-bold">{fieldsData[1].name} - يتطلب دفع عربون :</span> {fieldsData[1].hour_deposit_amount} جنية
+                  </div>
+                )}
+              </div>
+            ) : (
+              <>
+                {fieldsData.find(field=> field.id == fieldId)?.need_deposit && (
+                  <div className="text-sm text-gray-600">
+                    <span className="font-bold">يتطلب دفع عربون :</span> {fieldsData.find(field=> field.id == fieldId)?.hour_deposit_amount} جنية
+                  </div>
+                )}
+              </>
+            )}
+          </div>
         </div>
       </div>
 
@@ -249,17 +268,35 @@ const FieldSchedule = () => {
         <SkeletonTable />
       ) : (
         <div className="transition-opacity duration-300 opacity-100">
-          <ClosedSlotsTable 
-            groupId={sharedTableDate.group_id || 0} 
-            fieldId={fieldId} 
-            selectedDate={selectedDate} 
-            minUnit={fieldMinUnit} 
-            workingFrom={fieldWorkingHours[0]} 
-            workingTo={fieldWorkingHours[1]} 
-            client={true}
-            needDeposit={fieldsData.find(field=> field.id == fieldId)?.need_deposit}
-            isPrivate={sharedTableDate.private}
-          />
+          {sharedTableDate.duo ? (
+            <DuoClosedSlotsTable
+              groupId={sharedTableDate.group_id || 0}
+              field1Id={fieldsData[0].id}
+              field2Id={fieldsData[1].id}
+              field1Name={fieldsData[0].name}
+              field2Name={fieldsData[1].name}
+              selectedDate={selectedDate}
+              minUnit={fieldsData[0].min_unit}
+              workingFrom={extractHour(fieldsData[0].workingFrom)}
+              workingTo={extractHour(fieldsData[0].workingTo)}
+              client={true}
+              needDeposit1={fieldsData[0].need_deposit}
+              needDeposit2={fieldsData[1].need_deposit}
+              isPrivate={sharedTableDate.private}
+            />
+          ) : (
+            <ClosedSlotsTable 
+              groupId={sharedTableDate.group_id || 0} 
+              fieldId={fieldId} 
+              selectedDate={selectedDate} 
+              minUnit={fieldMinUnit} 
+              workingFrom={fieldWorkingHours[0]} 
+              workingTo={fieldWorkingHours[1]} 
+              client={true}
+              needDeposit={fieldsData.find(field=> field.id == fieldId)?.need_deposit}
+              isPrivate={sharedTableDate.private}
+            />
+          )}
         </div>
       )}
     </div>

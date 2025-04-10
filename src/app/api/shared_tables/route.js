@@ -2,7 +2,7 @@
 import { table } from 'console';
 import { NextResponse } from 'next/server';
 import {supabase} from '../../../lib/supabase'
-
+import {isFieldsDuo} from './helper'
 /**
  * CREATE - POST endpoint to create a new shared table
  * @param {Request} request
@@ -28,7 +28,13 @@ export async function POST(request) {
     
     const tableId = generateTabelId(group_id, from, to)
 
-    const result = await addTabel(group_id, tableId, from, to , fieldsIds, isprivate)
+    let isDuo = false
+
+    if(fieldsIds.length == 2){
+     isDuo = await isFieldsDuo(fieldsIds)
+    }
+
+    const result = await addTabel(group_id, tableId, from, to , fieldsIds, isprivate, isDuo)
     return NextResponse.json(
       { message: 'Shared table created successfully', table_id: tableId },
       { status: 201 }
@@ -42,8 +48,8 @@ export async function POST(request) {
   }
 }
 
-async function addTabel(groupId, tableId, from, to , fieldsIds, isprivate) {
-    const {data, error} = await supabase.from("SharedTables").insert([{group_id: groupId, hashed_id: tableId, fields: fieldsIds, from: from, to: to, private: isprivate}]);
+async function addTabel(groupId, tableId, from, to , fieldsIds, isprivate, isDuo) {
+    const {data, error} = await supabase.from("SharedTables").insert([{group_id: groupId, hashed_id: tableId, fields: fieldsIds, from: from, to: to, private: isprivate, duo: isDuo}]);
 
     if(error){
         console.log(error)
