@@ -3,10 +3,14 @@ import React from 'react';
 import Head from 'next/head';
 import Image from 'next/image';
 import Navbar from './components/Navbar';
+import Hero from './components/Hero';
+import Pricing from './components/Pricing';
+import Features from './components/Features';
+import Link from 'next/link';
 
 export default function Home() {
   return (
-    <div className="min-h-screen bg-gradient-to-br from-gray-900 via-black to-gray-800 text-white font-[Tajawal]">
+    <div className="min-h-screen bg-gray-900 text-white font-[Tajawal]">
       <Navbar/>
       <Head>
         <title>Sync - إدارة حجوزات الملاعب</title>
@@ -15,39 +19,10 @@ export default function Home() {
       </Head>
 
       {/* Hero Section */}
-      <section className="relative py-20 px-4 md:px-8 overflow-hidden">
-        <div className="absolute inset-0 bg-gradient-to-r from-green-800/30 to-green-700/20 blur-3xl rounded-full transform -translate-y-1/2 opacity-20"></div>
-        <div className="max-w-6xl mx-auto relative z-10">
-          <div className="text-center mt-[85px]">
-            <h1 className="text-4xl md:text-6xl font-bold mb-6 bg-clip-text text-transparent bg-gradient-to-r from-green-700 to-green-400 leading-tight">
-              ادارة حجوزات الملاعب باسهل طريقة
-            </h1>
-            <p className="text-xl md:text-2xl mb-10 max-w-3xl mx-auto text-gray-400">
-              اجعل نظام sync يقوم بادارة الحجوزات مكانك عن طريق الواتس او التليجرام باستخدام الذكاء الاصطناعي
-            </p>
-            <button className="bg-gradient-to-r from-green-700 to-green-400 text-white font-bold py-3 px-8 rounded-full hover:shadow-lg hover:shadow-green-500/25 transition-all duration-300 transform hover:-translate-y-1">
-              سجل الان
-            </button>
-          </div>
-          <div className="mt-12 relative">
-            <div className="absolute inset-0 bg-green-500/10 blur-2xl rounded-full"></div>
-            <div className="relative bg-gray-800/60 p-2 rounded-2xl backdrop-blur-sm border border-gray-700/50 shadow-2xl">
-              <div className="h-[300px] md:h-[500px] w-full bg-gray-700/30 rounded-xl flex items-center justify-center">
-                <div className="text-gray-400 font-medium">
-                  <svg xmlns="http://www.w3.org/2000/svg" className="h-16 w-16 mx-auto mb-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z" />
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-                  </svg>
-                  فيديو توضيحي
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
+      <Hero/>
 
       {/* Features Section */}
-      <section className="py-20 px-4 md:px-8 relative">
+      <section id='features' className="py-20 px-4 md:px-8 relative">
         <div className="absolute inset-0 bg-gradient-to-b from-green-900/10 to-green-900/10 blur-3xl rounded-full transform translate-y-1/3 opacity-30"></div>
         <div className="max-w-6xl mx-auto relative z-10">
           <h2 className="text-3xl md:text-4xl font-bold mb-16 text-center bg-clip-text text-transparent bg-gradient-to-r from-green-400 to-green-500">
@@ -76,61 +51,7 @@ export default function Home() {
         </div>
       </section>
 
-      {/* How It Works Section */}
-      <section className="py-20 px-4 md:px-8 relative ">
-        <div className="absolute inset-0 bg-gradient-to-tl from-green-900/20 to-green-900/20 blur-3xl rounded-full transform -translate-y-1/2 opacity-30"></div>
-        <div className="max-w-6xl mx-auto relative z-10">
-          <h2 className="text-3xl md:text-4xl font-bold mb-16 text-center bg-clip-text text-transparent bg-gradient-to-r from-green-400 to-green-500">
-            كيف يعمل النظام
-          </h2>
-          <div className="flex flex-col md:flex-row gap-6 gap-y-14 items-center justify-center">
-            {[
-              { title: "يرسل اللاعب الطلب", desc: "يتواصل اللاعب عبر واتساب أو تليجرام لحجز الملعب", icon: "M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" },
-              { title: "المعالجة الذكية", desc: "يقوم النظام بمعالجة الطلب باستخدام الذكاء الاصطناعي", icon: "M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" },
-              { title: "تأكيد الحجز", desc: "إرسال تأكيد الحجز للاعب مع التفاصيل الكاملة", icon: "M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" },
-            ].map((step, index) => (
-              <div key={index} className="flex-1 text-center relative">
-                <div className="bg-gradient-to-br from-green-500 to-green-700 rounded-full h-20 w-20 flex items-center justify-center mx-auto mb-6 relative z-10">
-                  <svg xmlns="http://www.w3.org/2000/svg" className="h-10 w-10 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d={step.icon} />
-                  </svg>
-                </div>
-                
-                <h3 className="text-xl font-bold mb-3 text-white">{step.title}</h3>
-                <p className="text-gray-400 max-w-sm mx-auto">{step.desc}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Integration Section */}
-      <section className="py-20 px-4 md:px-8 relative">
-        <div className="max-w-6xl mx-auto relative z-10">
-          <h2 className="text-3xl md:text-4xl font-bold mb-16 text-center bg-clip-text text-transparent bg-gradient-to-r from-green-400 to-green-500">
-            وسائل التواصل المدعومة
-          </h2>
-          <div className="flex flex-col md:flex-row gap-8 justify-center items-center">
-            <div className="bg-gray-800/50 backdrop-blur-sm p-8 rounded-2xl border border-gray-700/50 hover:border-green-500/30 transition-all duration-300 hover:shadow-lg hover:shadow-green-500/10 flex flex-col gap-8 items-center max-w-md w-full">
-              <div className="bg-gradient-to-br from-green-400 to-green-600 rounded-full h-20 w-20 flex items-center justify-center">
-                <img src='cdnlogo.com_whatsapp-icon.svg' className='h-10 w-10'></img>
-              </div>
-              <div>
-                <h3 className="text-xl font-bold mb-2 text-white">واتساب</h3>
-              </div>
-            </div>
-            
-            <div className="bg-gray-800/50 backdrop-blur-sm p-8 rounded-2xl border border-gray-700/50 hover:border-green-500/30 transition-all duration-300 hover:shadow-lg hover:shadow-green-500/10 flex flex-col gap-8 items-center max-w-md w-full">
-              <div className="bg-gradient-to-br from-green-400 to-green-600 rounded-full h-20 w-20 flex items-center justify-center">
-                <img src='cdnlogo.com_telegram.svg' className='h-20 w-20'></img>
-              </div>
-              <div>
-                <h3 className="text-xl font-bold mb-2 text-white">تليجرام</h3>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
+      <Pricing/>
 
       {/* CTA Section */}
       <section className="py-20 px-4 md:px-8 relative overflow-hidden">
@@ -141,11 +62,11 @@ export default function Home() {
               ابدأ الآن في إدارة ملعبك بكفاءة
             </h2>
             <p className="text-xl mb-10 text-gray-300 max-w-2xl mx-auto">
-              سجل الان في قائمة الانتظار لتحصل علي 14 يوم مجانا
+              سجل الان واحصل علي 14 يوم مجانا
             </p>
-            <button className="bg-gradient-to-r from-green-500 to-green-600 text-white font-bold py-4 px-10 rounded-full hover:shadow-lg hover:shadow-green-500/25 transition-all duration-300 transform hover:-translate-y-1 text-lg">
+            <Link href={'/'} className="bg-gradient-to-r from-green-500 to-green-600 text-white font-bold py-4 px-10 rounded-full hover:shadow-lg hover:shadow-green-500/25 transition-all duration-300 transform hover:-translate-y-1 text-lg">
               سجل الان
-            </button>
+            </Link>
           </div>
         </div>
       </section>
@@ -153,8 +74,8 @@ export default function Home() {
       {/* Footer */}
       <footer className="py-12 px-4 md:px-8 bg-gray-900">
         <div className="max-w-6xl mx-auto">
-          <div className="flex flex-col md:flex-row justify-between items-center">
-            <div className="mb-6 md:mb-0">
+          <div className="flex flex-col md:flex-row justify-center items-center">
+            <div className="mb-6 md:mb-0 flex flex-col items-center">
               <img src='logo.svg' className='w-28 mb-6'></img>
               <p className="text-gray-400 mt-2">نظام ذكي لإدارة حجوزات الملاعب</p>
             </div>

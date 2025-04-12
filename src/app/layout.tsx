@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Geist, Geist_Mono, Tajawal } from "next/font/google";
 import {AuthProvider} from '../context/AuthContext'
 import "./globals.css";
 import Sidebar from "@/components/Sidebar";
@@ -15,6 +15,11 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
+const tajawal = Tajawal({
+  variable: "--font-tajawal",
+  weight: ['200', '300', '400', '500', '700', '800', '900'],
+  subsets: ['arabic', 'latin']
+});
 export const metadata: Metadata = {
   title: "سجل الآن في نظام حجز الملاعب الذكي",
   description: "ادارة حجوزات الملاعب بشكل تلقائي باستخدام الذكاء الاصطناعي",
@@ -29,7 +34,7 @@ export default function RootLayout({
     <html lang="en">
       <AuthProvider>
         <body
-          className={`${geistSans.variable} ${geistMono.variable} antialiased`}
+          className={`${tajawal.variable}  antialiased`}
         >
           
           {children}

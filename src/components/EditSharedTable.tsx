@@ -203,7 +203,7 @@ const EditSharedTable: React.FC<EditSharedTableProps> = ({
 
           <div className="mb-6">
             <label className="block text-gray-700 font-medium mb-2">
-              الحقول *
+              الملاعب *
             </label>
             <div className="border border-gray-300 rounded p-3 max-h-48 overflow-y-auto hover:border-green-300 transition-colors duration-200">
               {fieldsData.map((field) => (
@@ -225,12 +225,12 @@ const EditSharedTable: React.FC<EditSharedTableProps> = ({
             </div>
             {formData.fieldsIds.length === 0 && (
               <p className="text-sm text-red-500 mt-1">
-                الرجاء اختيار حقل واحد على الأقل
+                الرجاء اختيار ملعب واحد على الأقل
               </p>
             )}
           </div>
 
-          <div className="flex justify-end space-x-3">
+          <div className="flex justify-start gap-2">
             <button
               type="button"
               onClick={onClose}

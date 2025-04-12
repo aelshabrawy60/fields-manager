@@ -38,17 +38,14 @@ const Navbar: React.FC = () => {
               <Link href="#features" className="text-gray-300 hover:text-white transition-colors">
                 المميزات
               </Link>
-              <Link href="#how-it-works" className="text-gray-300 hover:text-white transition-colors">
-                كيف يعمل
+              <Link href="#pricing" className="text-gray-300 hover:text-white transition-colors">
+                الاسعار
               </Link>
-              <Link href="#integrations" className="text-gray-300 hover:text-white transition-colors">
-                التكامل
-              </Link>
-              <Link href="#contact" className="text-gray-300 hover:text-white transition-colors">
+              <Link target='_blank' href="https://wa.me/201061410951" className="text-gray-300 hover:text-white transition-colors">
                 تواصل معنا
               </Link>
               <Link 
-                href="/register" 
+                href="/" 
                 className="bg-gradient-to-r from-green-500 to-green-800 text-white font-medium py-2 px-5 rounded-full hover:shadow-lg hover:shadow-green-500/25 transition-all duration-300 transform hover:-translate-y-1"
               >
                 سجل الآن
