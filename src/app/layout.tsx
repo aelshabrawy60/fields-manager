@@ -3,6 +3,8 @@ import { Geist, Geist_Mono, Tajawal } from "next/font/google";
 import {AuthProvider} from '../context/AuthContext'
 import "./globals.css";
 import Sidebar from "@/components/Sidebar";
+import Script from 'next/script';
+
 //import { Sidebar } from "react-feather";
 
 const geistSans = Geist({
@@ -32,6 +34,22 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
+      <head>
+        {/* Google Tag Manager */}
+        <Script
+          src="https://www.googletagmanager.com/gtag/js?id=G-NYJVV8E0Q4"
+          strategy="afterInteractive"
+        />
+        <Script id="gtag-init" strategy="afterInteractive">
+          {`
+            window.dataLayer = window.dataLayer || [];
+            function gtag(){dataLayer.push(arguments);}
+            gtag('js', new Date());
+
+            gtag('config', 'G-NYJVV8E0Q4');
+          `}
+        </Script>
+      </head>
       <AuthProvider>
         <body
           className={`${tajawal.variable}  antialiased`}
