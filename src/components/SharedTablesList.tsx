@@ -47,7 +47,7 @@ const SharedTablesList = () => {
         throw new Error(data.error || 'Failed to fetch tables');
       }
 
-      setTables(Array.isArray(data) ? data : []);
+      setTables(Array.isArray(data.tables) ? data.tables : []);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'An error occurred');
       setTables([]);

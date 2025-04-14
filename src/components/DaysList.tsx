@@ -6,6 +6,7 @@ interface DateRangeProps {
   onDateSelect?: (date: string) => void;
   initialSelectedDate?: string; // Optional initial selected date
   placeholder?: string;
+  color?: string; // Hex color code (e.g. "#008000" for green)
 }
 
 const DateRangeDropdown: React.FC<DateRangeProps> = ({ 
@@ -13,13 +14,32 @@ const DateRangeDropdown: React.FC<DateRangeProps> = ({
   to, 
   onDateSelect,
   initialSelectedDate = null,
-  placeholder = "اختر التاريخ" 
+  placeholder = "اختر التاريخ",
+  color = "#10B981" // Default to green if no color is provided
 }) => {
   const [dates, setDates] = useState<Array<{ date: string, dayName: string }>>([]);
-  const [selectedDate, setSelectedDate] = useState<string | null>(from);
+  const [selectedDate, setSelectedDate] = useState<string | null>(initialSelectedDate || from);
   const [isOpen, setIsOpen] = useState<boolean>(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
 
+  // Convert hex to RGB
+  const hexToRgb = (hex: string) => {
+    const result = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex);
+    return result ? {
+      r: parseInt(result[1], 16),
+      g: parseInt(result[2], 16),
+      b: parseInt(result[3], 16)
+    } : { r: 16, g: 185, b: 129 }; // Default to green RGB if conversion fails
+  };
+  
+  // Create color variants
+  const getRgbColor = () => {
+    const rgb = hexToRgb(color);
+    return `${rgb.r}, ${rgb.g}, ${rgb.b}`;
+  };
+  
+  const rgbColor = getRgbColor();
+  
   // Arabic day names
   const arabicDayNames = [
     'الأحد',    // Sunday
@@ -36,7 +56,7 @@ const DateRangeDropdown: React.FC<DateRangeProps> = ({
     const getDatesInRange = (startDate: string, endDate: string) => {
       const start = new Date(startDate);
       const end = new Date(endDate);
-      end.setDate(end.getDate() );
+      end.setDate(end.getDate());
       
       // Get today's date at the beginning of the day (midnight)
       const today = new Date();
@@ -121,13 +141,43 @@ const DateRangeDropdown: React.FC<DateRangeProps> = ({
     return selectedItem ? selectedItem.dayName : '';
   };
 
+  // Generate dynamic class names based on the theme color
+  const generateButtonClasses = () => {
+    return `w-full p-3 bg-white border border-gray-300 rounded-lg flex items-center justify-between text-right shadow-sm hover:border-opacity-100 focus:outline-none focus:ring-2 focus:ring-opacity-30 focus:border-opacity-100 transition-colors duration-200`;
+  };
+
+  const generateItemClasses = (isSelected: boolean) => {
+    return `w-full text-right px-4 py-3 focus:outline-none transition-colors duration-200 ${
+      isSelected ? 'font-medium' : ''
+    }`;
+  };
+
   return (
     <div className="relative w-full max-w-md" ref={dropdownRef} dir="rtl">
+      {/* Inline styles for dynamic color */}
+      <style jsx>{`
+        .dropdown-toggle:hover {
+          border-color: ${color};
+        }
+        .dropdown-toggle:focus {
+          border-color: ${color};
+          box-shadow: 0 0 0 2px rgba(${rgbColor}, 0.3);
+        }
+        .dropdown-item:hover {
+          background-color: rgba(${rgbColor}, 0.1);
+        }
+        .dropdown-item-selected {
+          background-color: rgba(${rgbColor}, 0.1);
+          color: rgba(${rgbColor}, 1);
+        }
+      `}</style>
+      
       {/* Dropdown button */}
       <button
-        className="w-full p-3 bg-white border border-gray-300 rounded-lg flex items-center justify-between text-right shadow-sm hover:border-green-400 focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-green-500"
+        className={`dropdown-toggle ${generateButtonClasses()}`}
         onClick={() => setIsOpen(!isOpen)}
         type="button"
+        style={{ borderColor: isOpen ? color : undefined }}
       >
         <div>
           {selectedDate && getSelectedDayName() ? (
@@ -162,8 +212,8 @@ const DateRangeDropdown: React.FC<DateRangeProps> = ({
                 <li key={item.date}>
                   <button
                     type="button"
-                    className={`w-full text-right px-4 py-3 hover:bg-green-50 focus:outline-none ${
-                      selectedDate === item.date ? 'bg-green-100 text-green-800 font-medium' : ''
+                    className={`dropdown-item ${generateItemClasses(selectedDate === item.date)} ${
+                      selectedDate === item.date ? 'dropdown-item-selected' : ''
                     }`}
                     onClick={() => handleDateSelect(item.date, item.dayName)}
                   >

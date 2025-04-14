@@ -7,6 +7,7 @@ import { convertTo12HourFormat, generateTimeSlots, formatDateForApi, formatCurre
 import AppointmentModal from '../add_slot/AddSlot';
 import AddSlotClient from '../add_slot/AddSlotClient';
 import ClosedSlotCard from '../ClosedSlotCard';
+import { color } from 'framer-motion';
 
 interface ClosedSlot {
   from: string;
@@ -36,6 +37,8 @@ interface DuoClosedSlotsTableProps {
   needDeposit1?: boolean;
   needDeposit2?: boolean;
   isPrivate?: boolean;
+  primary_color?: string;
+  secondary_color?: string;
 }
 
 interface TimeSlot {
@@ -63,7 +66,9 @@ const DuoClosedSlotsTable: React.FC<DuoClosedSlotsTableProps> = ({
   needDeposit1 = false,
   needDeposit2 = false,
   client = false,
-  isPrivate = false
+  isPrivate = false,
+  primary_color = null,
+  secondary_color = null
 }) => {
   const [field1ClosedSlots, setField1ClosedSlots] = useState<ClosedSlot[]>([]);
   const [field2ClosedSlots, setField2ClosedSlots] = useState<ClosedSlot[]>([]);
@@ -226,7 +231,7 @@ const DuoClosedSlotsTable: React.FC<DuoClosedSlotsTableProps> = ({
   if (loading) {
     return (
       <div className="flex justify-center items-center h-64">
-        <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-green-500"></div>
+        <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 " style={{borderColor: primary_color && client? primary_color : '#00c951'}}></div>
       </div>
     );
   }
@@ -243,13 +248,14 @@ const DuoClosedSlotsTable: React.FC<DuoClosedSlotsTableProps> = ({
   return (
     <div className="rtl font-arabic p-md-6" dir="rtl">
       <div className="bg-white rounded-lg shadow-lg p-md-6">
-        <div className="flex justify-between items-center p-4">
-          <h2 className="text-2xl font-bold text-gray-800">
+        <div className="flex justify-between items-center p-4" style={{backgroundColor: primary_color && client? primary_color : 'unset'}}>
+          <h2 className="text-2xl font-bold"  style={{color: secondary_color && client? secondary_color: 'black'}}>
             جدول الحجوزات ليوم {selectedDate.toLocaleDateString('ar-EG', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}
           </h2>
           <button 
             onClick={handleRefresh}
             className="flex items-center justify-center px-4 py-2 text-green-500 rounded-md transition-colors"
+            style={{color: secondary_color && client? secondary_color: '#00c951'}}
             disabled={isRefreshing}
           >
             {isRefreshing ? (

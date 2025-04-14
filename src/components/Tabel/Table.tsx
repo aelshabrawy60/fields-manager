@@ -34,6 +34,8 @@ interface ClosedSlotsTableProps {
   client?: boolean;
   needDeposit?: boolean
   isPrivate? : boolean
+  primary_color?: string;
+  secondary_color?: string;
 }
 
 interface TimeSlot {
@@ -48,7 +50,7 @@ interface SelectedSlotInfo {
   to: string;
 }
 
-const ClosedSlotsTable: React.FC<ClosedSlotsTableProps> = ({groupId ,fieldId, selectedDate, minUnit = 30 , workingFrom = 12, workingTo = 4, needDeposit = false ,client = false, isPrivate = false}) => {
+const ClosedSlotsTable: React.FC<ClosedSlotsTableProps> = ({groupId ,fieldId, selectedDate, minUnit = 30 , workingFrom = 12, workingTo = 4, needDeposit = false ,client = false, isPrivate = false, primary_color= null, secondary_color= null}) => {
   const [closedSlots, setClosedSlots] = useState<ClosedSlot[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
@@ -214,7 +216,7 @@ const ClosedSlotsTable: React.FC<ClosedSlotsTableProps> = ({groupId ,fieldId, se
   if (loading) {
     return (
       <div className="flex justify-center items-center h-64">
-        <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-green-500"></div>
+        <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2" style={{borderColor: primary_color && client? primary_color : '#00c951'}}></div>
       </div>
     );
   }
@@ -231,12 +233,13 @@ const ClosedSlotsTable: React.FC<ClosedSlotsTableProps> = ({groupId ,fieldId, se
   return (
     <div className="rtl font-arabic p-md-6" dir="rtl">
       <div className="bg-white rounded-lg shadow-lg p-md-6">
-        <div className="flex justify-between items-center p-4">
-          <h2 className="text-2xl font-bold text-gray-800">
+        <div className="flex justify-between items-center p-4" style={{backgroundColor: primary_color && client? primary_color : 'unset'}}>
+          <h2 className="text-2xl font-bold text-gray-800" style={{color: secondary_color && client? secondary_color: 'black'}}>
             جدول الحجوزات ليوم {selectedDate.toLocaleDateString('ar-EG', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}
           </h2>
           <button 
             onClick={handleRefresh}
+            style={{color: secondary_color && client? secondary_color: '#00c951'}}
             className="flex items-center justify-center px-4 py-2 text-green-500 rounded-md  transition-colors"
             disabled={isRefreshing}
           >

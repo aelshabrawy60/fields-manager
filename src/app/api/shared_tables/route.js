@@ -205,18 +205,39 @@ export async function GET(request) {
       );
     }
 
+    // Start queries in parallel - SharedTables and a function to fetch group data
+    let tablesPromise;
     let query = supabase.from("SharedTables").select("*").order('created_at', { ascending: false });
 
     // If table_id is provided, get specific table
     if (table_id) {
-      query = query.eq("hashed_id", table_id).single();
+      tablesPromise = query.eq("hashed_id", table_id).single();
     } 
     // If group_id is provided, get all tables for that group
     else if (group_id) {
-      query = query.eq("group_id", group_id).order('created_at', { ascending: false });
+      tablesPromise = query.eq("group_id", group_id).order('created_at', { ascending: false });
     }
 
-    const { data, error } = await query;
+    // Create a function to fetch group data
+    const fetchGroupData = async (groupId) => {
+      if (!groupId) return null;
+      
+      const { data, error } = await supabase
+        .from("Group")
+        .select("primary_color, secondary_color, address, phone, logo")
+        .eq("id", groupId)
+        .single();
+        
+      if (error) {
+        console.error('Error fetching group data:', error);
+        return null;
+      }
+      
+      return data;
+    };
+
+    // Execute table query
+    const { data, error } = await tablesPromise;
     
     if (error) {
       console.error('Error fetching shared table:', error);
@@ -233,7 +254,22 @@ export async function GET(request) {
       );
     }
 
-    return NextResponse.json(data, { status: 200 });
+    // Extract group_id from the fetched data
+    const tableData = Array.isArray(data) ? data : [data];
+    const fetchedGroupId = tableData[0]?.group_id;
+    
+    // Start group data fetch immediately
+    const groupDataPromise = fetchGroupData(fetchedGroupId);
+    
+    // Continue processing or do other work while waiting for group data
+    
+    // Await group data
+    const groupData = await groupDataPromise;
+
+    return NextResponse.json({
+      tables: data,
+      group: groupData
+    }, { status: 200 });
   } catch (error) {
     console.error('Error retrieving shared table:', error);
     return NextResponse.json(

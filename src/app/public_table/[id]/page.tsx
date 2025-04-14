@@ -11,6 +11,7 @@ import { useAuth } from '@/context/AuthContext';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import DateRangeDropdown from '@/components/DaysList';
+import GroupCard from '@/components/Tabel/GroupCard';
 
 interface fieldsData{
   id: string,
@@ -31,6 +32,14 @@ interface sharedTableData{
     private: boolean,
     group_id: number,
     duo?: boolean
+}
+
+interface GroupData{
+  primary_color: string,
+  secondary_color: string,
+  address: string,
+  phone: string,
+  logo: string
 }
 
 // Skeleton components
@@ -62,7 +71,7 @@ const SkeletonTable = () => (
 
 const FullPageLoading = () => (
   <div className="flex items-center justify-center h-64 w-full">
-    <div className="animate-spin rounded-full h-16 w-16 border-t-2 border-b-2 border-emerald-500"></div>
+    <div className="animate-spin rounded-full h-16 w-16 border-t-2 border-b-2 border-gray-300"></div>
   </div>
 );
 
@@ -76,6 +85,7 @@ const FieldSchedule = () => {
   const [isLoadingFields, setIsLoadingFields] = useState<boolean>(true)
   const [isLoadingSharedTable, setIsLoadingSharedTable] = useState<boolean>(true)
   const [sharedTableDate, setSharedTabelDate] = useState<sharedTableData>()
+  const [groupData, setGroupData] = useState<GroupData>()
   const router = useRouter();
   const supabase = createClient();
 
@@ -92,7 +102,8 @@ const FieldSchedule = () => {
       }
       
       const data = await response.json();
-      setSharedTabelDate(data);
+      setSharedTabelDate(data.tables);
+      setGroupData(data.group)
       setIsLoadingSharedTable(false);
     } catch (err) {
       console.error('Error fetching shared table data:', err);
@@ -207,12 +218,12 @@ const FieldSchedule = () => {
   }
 
   return (
-    <div className="container mx-auto p-4 font-arabic" dir="rtl">
+    <div className={`container mx-auto p-4 font-arabic`}  dir="rtl">
       {/* Filters Section */}
       <div className="bg-white p-6 rounded-xl shadow-md border border-gray-100 mb-6 transition-all hover:shadow-lg">
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div className={`grid grid-cols-1 md:grid-cols-3 ${!sharedTableDate.duo? 'gap-6': ''} `} >
           <div className="space-y-2">
-            <DateRangeDropdown from={sharedTableDate.from || ''} to={sharedTableDate.to || ''} onDateSelect={handleDateChange}/>
+            <DateRangeDropdown from={sharedTableDate.from || ''} to={sharedTableDate.to || ''} onDateSelect={handleDateChange} color={groupData?.primary_color}/>
           </div>
           
           {!sharedTableDate.duo && (
@@ -240,7 +251,7 @@ const FieldSchedule = () => {
           {sharedTableDate.duo ? (
               <div className="flex flex-col gap-2">
                 {fieldsData[0]?.need_deposit && (
-                  <div className="text-sm text-gray-600">
+                  <div className="text-sm text-gray-600 mt-3">
                     <span className="font-bold">{fieldsData[0].name} - يتطلب دفع عربون :</span> {fieldsData[0].hour_deposit_amount} جنية
                   </div>
                 )}
@@ -253,7 +264,7 @@ const FieldSchedule = () => {
             ) : (
               <>
                 {fieldsData.find(field=> field.id == fieldId)?.need_deposit && (
-                  <div className="text-sm text-gray-600">
+                  <div className="text-sm text-gray-600 mt-3">
                     <span className="font-bold">يتطلب دفع عربون :</span> {fieldsData.find(field=> field.id == fieldId)?.hour_deposit_amount} جنية
                   </div>
                 )}
@@ -265,7 +276,7 @@ const FieldSchedule = () => {
 
       {/* Table Section */}
       {isLoading || isLoadingFields ? (
-        <SkeletonTable />
+        <FullPageLoading />
       ) : (
         <div className="transition-opacity duration-300 opacity-100">
           {sharedTableDate.duo ? (
@@ -283,6 +294,8 @@ const FieldSchedule = () => {
               needDeposit1={fieldsData[0].need_deposit}
               needDeposit2={fieldsData[1].need_deposit}
               isPrivate={sharedTableDate.private}
+              primary_color={groupData?.primary_color}
+              secondary_color={groupData?.secondary_color}
             />
           ) : (
             <ClosedSlotsTable 
@@ -295,10 +308,13 @@ const FieldSchedule = () => {
               client={true}
               needDeposit={fieldsData.find(field=> field.id == fieldId)?.need_deposit}
               isPrivate={sharedTableDate.private}
+              primary_color={groupData?.primary_color}
+              secondary_color={groupData?.secondary_color}
             />
           )}
         </div>
       )}
+      <GroupCard address={groupData?.address || ''} phone={groupData?.phone || ''} logo={groupData?.logo || ''} primary_color={groupData?.primary_color || ''} secondary_color={groupData?.secondary_color || ''}/>
     </div>
   );
 };
