@@ -58,9 +58,22 @@ const DateRangeDropdown: React.FC<DateRangeProps> = ({
       const end = new Date(endDate);
       end.setDate(end.getDate());
       
+      // Get current date and time
+      const now = new Date();
+      
       // Get today's date at the beginning of the day (midnight)
       const today = new Date();
       today.setHours(0, 0, 0, 0);
+      
+      // Get yesterday's date
+      const yesterday = new Date(today);
+      yesterday.setDate(yesterday.getDate() - 1);
+      
+      // Calculate hours passed since yesterday started
+      const hoursSinceYesterday = (now.getTime() - yesterday.getTime()) / (1000 * 60 * 60);
+      
+      // If less than 10 hours have passed since yesterday started, include yesterday
+      const cutoffDate = hoursSinceYesterday < 10 ? yesterday : today;
       
       // Validate dates
       if (isNaN(start.getTime()) || isNaN(end.getTime())) {
@@ -73,8 +86,8 @@ const DateRangeDropdown: React.FC<DateRangeProps> = ({
       
       // Loop until reaching end date
       while (currentDate <= end) {
-        // Only include dates that are today or in the future
-        if (currentDate >= today) {
+        // Only include dates that are at or after the cutoff date
+        if (currentDate >= cutoffDate) {
           const dateString = currentDate.toISOString().split('T')[0];
           const dayIndex = currentDate.getDay();
           
