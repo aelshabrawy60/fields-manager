@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { X, Menu, ChevronRight, ChevronLeft, Table } from 'react-feather';
 import { Home, Users, Settings, Calendar, FileText, HelpCircle } from 'react-feather';
 import { usePathname } from 'next/navigation';
-import { GrSchedule } from 'react-icons/gr';
+import { GrMoney, GrSchedule } from 'react-icons/gr';
 import { RiRobot2Fill, RiRobot2Line } from 'react-icons/ri';
 import { Share, Table2Icon } from 'lucide-react';
 import MessagesCounter from './MessagesCounter';
@@ -64,9 +64,9 @@ const items: SidebarItem[] = [
     badge: '5',
   },
   {
-    title: "الحجز  الآلي",
-    path: '/platform/bots',
-    icon: <RiRobot2Line size={20}/>
+    title: "العربونات",
+    path: '/platform/deposits',
+    icon: <GrMoney size={20}/>
   },
   {
     title: "الأعدادات",
@@ -157,10 +157,6 @@ const Sidebar: React.FC<SidebarProps> = ({
       }
     }
   };
-
-  const footerContent = (
-    <MessagesCounter/>
-  )
 
   // Toggle nested items
   const toggleNestedItem = (title: string) => {
