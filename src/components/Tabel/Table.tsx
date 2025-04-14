@@ -337,6 +337,8 @@ const ClosedSlotsTable: React.FC<ClosedSlotsTableProps> = ({groupId ,fieldId, se
               needDeposit: needDeposit,
               isPrivate: isPrivate,
             }}
+            primary_color={primary_color || ''}
+            secondary_color={secondary_color || ''}
             isOpen={isModalOpen}
             onClose={() => setIsModalOpen(false)}
             onSuccess={async () => {

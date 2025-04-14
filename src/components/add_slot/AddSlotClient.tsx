@@ -41,6 +41,8 @@ interface AppointmentModalProps {
   isOpen?: boolean; // Control modal visibility externally
   onClose?: () => void; // Callback when modal is closed
   onSuccess?: () => void; // Callback when appointment is successfully added
+  primary_color?: string;
+  secondary_color?: string;
 }
 
 const PHONE_COOKIE_NAME = 'user_phone';
@@ -52,7 +54,9 @@ const AddSlotClient: React.FC<AppointmentModalProps> = ({
   initialData,
   isOpen = false,
   onClose,
-  onSuccess
+  onSuccess,
+  primary_color = null,
+  secondary_color = null
 }) => {
   // Country codes data - focused on Middle Eastern countries
   const countryCodes: CountryCode[] = [
@@ -374,7 +378,8 @@ const AddSlotClient: React.FC<AppointmentModalProps> = ({
       {!onClose && (
         <button
           onClick={() => setIsModalOpen(true)}
-          className='w-full bg-[#1db954] text-white py-2 px-4 rounded-md font-medium text-base transition-all duration-300 hover:bg-[#1ed760] disabled:opacity-50 disabled:cursor-not-allowed shadow-md hover:shadow-lg'
+          style={{backgroundColor: primary_color? primary_color : '#1db954'}}
+          className={`w-full text-white py-2 px-4 rounded-md font-medium text-base transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed shadow-md hover:shadow-lg`}
           dir="rtl"
         >
           حجز موعد جديد
@@ -450,7 +455,8 @@ const AddSlotClient: React.FC<AppointmentModalProps> = ({
                 </div>
                 <button
                   type="submit"
-                  className={`w-full bg-[#1db954] text-white py-2 px-4 rounded-md font-medium text-base transition-all duration-300 hover:bg-[#1ed760] disabled:opacity-50 disabled:cursor-not-allowed shadow-md hover:shadow-lg`}
+                  style={{backgroundColor: primary_color? primary_color : '#1db954'}}
+                  className={`w-full text-white py-2 px-4 rounded-md font-medium text-base transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed shadow-md hover:shadow-lg`}
                   disabled={isLoading}
                 >
                   {isLoading ? 'جاري التحقق...' : 'متابعة'}
@@ -476,7 +482,8 @@ const AddSlotClient: React.FC<AppointmentModalProps> = ({
                 </div>
                 <button
                   type="submit"
-                  className={`w-full bg-[#1db954] text-white py-2 px-4 rounded-md font-medium text-base transition-all duration-300 hover:bg-[#1ed760] disabled:opacity-50 disabled:cursor-not-allowed shadow-md hover:shadow-lg`}
+                  style={{backgroundColor: primary_color? primary_color : '#1db954'}}
+                  className={`w-full text-white py-2 px-4 rounded-md font-medium text-base transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed shadow-md hover:shadow-lg`}
                   disabled={isLoading}
                 >
                   {isLoading ? 'جاري التسجيل...' : 'تسجيل'}
@@ -572,7 +579,8 @@ const AddSlotClient: React.FC<AppointmentModalProps> = ({
 
                 <button
                   type="submit"
-                  className={`w-full bg-[#1db954] text-white py-2 px-4 rounded-md font-medium text-base transition-all duration-300 hover:bg-[#1ed760] disabled:opacity-50 disabled:cursor-not-allowed shadow-md hover:shadow-lg`}
+                  style={{backgroundColor: primary_color? primary_color : '#1db954'}}
+                  className={`w-full text-white py-2 px-4 rounded-md font-medium text-base transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed shadow-md hover:shadow-lg`}
                   disabled={isLoading}
                 >
                   {isLoading ? 'جاري الحجز...' : 'تأكيد الحجز'}
@@ -598,7 +606,8 @@ const AddSlotClient: React.FC<AppointmentModalProps> = ({
                     href={paymentLink}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="block w-full bg-[#1db954] text-white py-3 px-4 rounded-md font-medium text-base transition-all duration-300 hover:bg-[#1ed760] mb-4"
+                    style={{backgroundColor: primary_color? primary_color : '#1db954'}}
+                    className={`block w-full text-white py-3 px-4 rounded-md font-medium text-base transition-all duration-300 mb-4`}
                   >
                     انتقل إلى صفحة الدفع
                   </a>

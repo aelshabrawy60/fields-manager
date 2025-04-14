@@ -314,7 +314,9 @@ const FieldSchedule = () => {
           )}
         </div>
       )}
-      <GroupCard address={groupData?.address || ''} phone={groupData?.phone || ''} logo={groupData?.logo || ''} primary_color={groupData?.primary_color || ''} secondary_color={groupData?.secondary_color || ''}/>
+      <div className='mt-3'>
+        <GroupCard address={groupData?.address || ''} phone={groupData?.phone || ''} logo={groupData?.logo || ''} primary_color={groupData?.primary_color || ''} secondary_color={groupData?.secondary_color || ''}/>
+      </div>
     </div>
   );
 };
