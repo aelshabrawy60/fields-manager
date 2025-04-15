@@ -1,14 +1,14 @@
 "use client"
-import WithdrawsList from '@/components/WithdrawsList'
+
+import AddAdminModal from '@/components/AddAdminModal'
+import AdminList from '@/components/AdminList'
 import { useAuth } from '@/context/AuthContext'
 import React, { useEffect } from 'react'
 import SignInPage from '@/app/signin/page'
 import Loading from '@/components/Loading'
-import CreateWithdraw from '@/components/CreateWithdraw'
-
 
 function page() {
-  const {user, groupId, loading} = useAuth()
+    const {user, groupId, role, loading} = useAuth()
 
   useEffect(()=>{
 
@@ -22,12 +22,12 @@ function page() {
   if(!loading && !user){
     return <SignInPage/>
   }
+
   return (
-    <div>
-        <CreateWithdraw groupId={groupId}/>
-        <WithdrawsList groupId={groupId}/>
+    <div className='p-5'>
+        <AddAdminModal groupId={groupId}/>
+        <AdminList groupId={groupId}/>
     </div>
-    
   )
 }
 

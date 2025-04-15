@@ -8,6 +8,7 @@ export function AuthProvider({ children }) {
   const supabase = createClient();
   const [user, setUser] = useState(null)
   const [groupId, setGroupId] = useState(null)
+  const [role, setRole] = useState(null)
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
@@ -19,12 +20,15 @@ export function AuthProvider({ children }) {
         
         // Fetch group ID just once
         const { data, error } = await supabase
-          .from('Group')
-          .select('id')
-          .eq("user_id", userData.id)
+          .from('profiles')
+          .select('group_id, role')
+          .eq("id", userData.id)
           .single()
           
-        if (data) setGroupId(data.id)
+        if (data){
+          setGroupId(data.group_id)
+          setRole(data.role)
+        } 
       }
       
       setLoading(false)
@@ -35,7 +39,7 @@ export function AuthProvider({ children }) {
   }, [supabase])
   
   return (
-    <AuthContext.Provider value={{ user, groupId, loading }}>
+    <AuthContext.Provider value={{ user, groupId, role ,loading }}>
       {children}
     </AuthContext.Provider>
   )

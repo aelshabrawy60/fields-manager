@@ -52,7 +52,7 @@ const FieldSchedule = () => {
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const [isLoadingFields, setIsLoadingFields] = useState<boolean>(true)
   const router = useRouter();
-  const {user, groupId, loading} = useAuth()
+  const {user, groupId, role ,loading} = useAuth()
   const supabase = createClient();
 
   

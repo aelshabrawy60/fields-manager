@@ -6,7 +6,7 @@ import { X, Menu, ChevronRight, ChevronLeft, Table } from 'react-feather';
 import { Home, Users, Settings, Calendar, FileText, HelpCircle } from 'react-feather';
 import { usePathname } from 'next/navigation';
 import { GrMoney, GrSchedule } from 'react-icons/gr';
-import { RiRobot2Fill, RiRobot2Line } from 'react-icons/ri';
+import { RiAdminFill, RiAdminLine, RiRobot2Fill, RiRobot2Line } from 'react-icons/ri';
 import { Share, Table2Icon } from 'lucide-react';
 import MessagesCounter from './MessagesCounter';
 
@@ -67,6 +67,11 @@ const items: SidebarItem[] = [
     title: "العربونات",
     path: '/platform/deposits',
     icon: <GrMoney size={20}/>
+  },
+  {
+    title: "المشرفين",
+    path: '/platform/admins',
+    icon: <RiAdminLine/>
   },
   {
     title: "الأعدادات",
