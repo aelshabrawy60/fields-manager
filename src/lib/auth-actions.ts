@@ -23,7 +23,7 @@ export async function login(formData: FormData) {
   }
 
   revalidatePath("/", "layout");
-  redirect("/platform/tables");
+  redirect("/platform/tabels");
 }
 
 export async function signup(formData: FormData) {
@@ -51,7 +51,7 @@ export async function signup(formData: FormData) {
   }
 
   revalidatePath("/", "layout");
-  redirect("/platform/tables");
+  redirect(`/platform/tables`);
 }
 
 export async function signout() {
