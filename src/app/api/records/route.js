@@ -1,47 +1,67 @@
 import { NextResponse } from "next/server";
-import { supabase } from '@/lib/supabase'
+import { supabase } from '@/lib/supabase';
 
-
-export async function POST(request){
+export async function POST(request) {
     let body;
 
     try {
-        body = await request.json()
+        body = await request.json();
     } catch (error) {
         return NextResponse.json({ 
             error: "Invalid request body",
             details: "Request body must be valid JSON"
-        }, { status: 400 })
+        }, { status: 400 });
     }
 
     // Validate required parameters
-    const requiredParams = ['groupId']
-    const missingParams = requiredParams.filter(param => !body[param])
-    
+    const requiredParams = ['groupId'];
+    const missingParams = requiredParams.filter(param => !body[param]);
+
     if (missingParams.length > 0) {
         return NextResponse.json({ 
             error: "Missing required parameters",
             details: `Missing: ${missingParams.join(', ')}`
-        }, { status: 400 })
+        }, { status: 400 });
     }
 
-    const {groupId} = body
+    const { groupId, filter } = body;
 
-    const records = await getRecords(groupId)
+    const records = await getRecords(groupId, filter);
 
-
-    return NextResponse.json({records}, {status: 200})
-
-
+    return NextResponse.json({ records }, { status: 200 });
 }
 
-async function getRecords(groupId) {
-    const {data, error} = await supabase.from("ActivityLog").select("*").eq("group_id", groupId)
+async function getRecords(groupId, filter) {
+    let query = supabase.from("ActivityLog").select("*").eq("group_id", groupId);
 
-    if(error){
-        console.log(error)
+    if (filter) {
+        const now = new Date();
+        let fromDate;
+
+        switch (filter) {
+            case "24h":
+                fromDate = new Date(now.getTime() - 24 * 60 * 60 * 1000);
+                break;
+            case "1w":
+                fromDate = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
+                break;
+            case "1m":
+                fromDate = new Date(now.setMonth(now.getMonth() - 1));
+                break;
+            default:
+                fromDate = null;
+        }
+
+        if (fromDate) {
+            query = query.gte("created_at", fromDate.toISOString());
+        }
     }
 
-    console.log(data)
-    return data
+    const { data, error } = await query;
+
+    if (error) {
+        console.log(error);
+    }
+
+    return data;
 }

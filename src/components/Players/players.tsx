@@ -2,6 +2,7 @@
 import React, { useState, useEffect } from 'react';
 import AddPlayerForm from './AddPlayerForm';
 import Player from '../Player/Player';
+import VcfUploader from '../VfcUploader';
 
 interface PlayerData {
   id: number;
@@ -138,7 +139,10 @@ const Players: React.FC<PlayersProps> = ({groupId}) => {
 
   return (
     <div className="max-w-4xl mx-auto p-6 bg-gray-50 min-h-screen">
-      <h1 className="text-2xl font-bold text-gray-800 mb-6">اللاعبين</h1>
+      <div className='flex gap-3 items-center justify-between mb-6'>
+        <h1 className="text-2xl font-bold text-gray-800">اللاعبين</h1>
+        <VcfUploader groupId={groupId} onComplete={fetchPlayers}/>
+      </div>
       
       <div className="mb-6 relative">
         <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">

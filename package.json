@@ -9,6 +9,7 @@
     "lint": "next lint"
   },
   "dependencies": {
+    "@gmod/vcf": "^6.0.9",
     "@supabase/auth-helpers-nextjs": "^0.10.0",
     "@supabase/ssr": "^0.5.2",
     "@supabase/supabase-js": "^2.48.1",
@@ -16,6 +17,7 @@
     "axios": "^1.7.9",
     "canvas": "^3.1.0",
     "date-fns": "^4.1.0",
+    "formidable": "^3.5.2",
     "framer-motion": "^12.4.10",
     "google-one-tap": "^1.0.6",
     "html2canvas": "^1.4.1",
@@ -29,7 +31,9 @@
     "react-feather": "^2.0.10",
     "react-hot-toast": "^2.5.2",
     "react-icons": "^5.5.0",
-    "react-phone-number-input": "^3.4.12"
+    "react-phone-number-input": "^3.4.12",
+    "vcard-parser": "^1.0.0",
+    "vcf": "^2.1.2"
   },
   "devDependencies": {
     "@types/node": "^20",
