@@ -27,19 +27,19 @@ export async function POST(request){
 
     const { phone, groupId } = body
 
-    const name = await getUserName(phone, groupId)
+    const userData = await getUserData(phone, groupId)
 
-    if(name){
-        return NextResponse.json({ message: name}, {status: 200})
+    if(userData){
+        return NextResponse.json({ message: userData.name, userData: userData}, {status: 200})
     }
 
     return NextResponse.json({ message: "هذا المستخدم غير مسجل"}, {status: 400})
 
 }
 
-async function getUserName(phone, groupId) {
+async function getUserData(phone, groupId) {
     console.log(phone)
-    const {data, error} = await supabase.from("Users").select("name").eq("phone", phone).eq("group_id", groupId)
+    const {data, error} = await supabase.from("Users").select("name, cancel_count, book_count, need_deposit").eq("phone", phone).eq("group_id", groupId)
 
     if(error){
         console.log(error)
@@ -50,5 +50,5 @@ async function getUserName(phone, groupId) {
         return false
     }
     console.log(data)
-    return data[0].name
+    return data[0]
 }

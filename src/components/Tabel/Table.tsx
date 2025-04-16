@@ -17,6 +17,7 @@ interface ClosedSlot {
   name: string;
   type: boolean;
   status?: string;
+  deposit?: boolean
   phone?: string
 }
 
@@ -33,6 +34,9 @@ interface ClosedSlotsTableProps {
   workingTo: number;
   client?: boolean;
   needDeposit?: boolean
+  depositType? : string
+  depositAmount? :number
+  depositStartCount? : number
   isPrivate? : boolean
   primary_color?: string;
   secondary_color?: string;
@@ -50,7 +54,7 @@ interface SelectedSlotInfo {
   to: string;
 }
 
-const ClosedSlotsTable: React.FC<ClosedSlotsTableProps> = ({groupId ,fieldId, selectedDate, minUnit = 30 , workingFrom = 12, workingTo = 4, needDeposit = false ,client = false, isPrivate = false, primary_color= null, secondary_color= null}) => {
+const ClosedSlotsTable: React.FC<ClosedSlotsTableProps> = ({groupId ,fieldId, selectedDate, minUnit = 30 , workingFrom = 12, workingTo = 4, needDeposit = false, depositAmount = null, depositType= "all", depositStartCount = 4 ,client = false, isPrivate = false, primary_color= null, secondary_color= null}) => {
   const [closedSlots, setClosedSlots] = useState<ClosedSlot[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
@@ -314,6 +318,7 @@ const ClosedSlotsTable: React.FC<ClosedSlotsTableProps> = ({groupId ,fieldId, se
                     
                     <td className="px-6 py-4 text-right text-gray-700">
                       {closedSlot && !client || client && closedSlot?.phone == phone ? closedSlot.name : '-'}
+                      {closedSlot && !client && closedSlot?.deposit && depositType == 'some' ? '- عربون': ''}
                     </td>
                   </tr>
                 );
@@ -335,6 +340,9 @@ const ClosedSlotsTable: React.FC<ClosedSlotsTableProps> = ({groupId ,fieldId, se
               to: selectedSlot.to,
               tableId: fieldId,
               needDeposit: needDeposit,
+              depositAmount: depositAmount? depositAmount : 0,
+              depositType: depositType,
+              depositStartCount: depositStartCount,
               isPrivate: isPrivate,
             }}
             primary_color={primary_color || ''}

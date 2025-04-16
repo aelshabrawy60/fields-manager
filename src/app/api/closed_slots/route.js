@@ -66,7 +66,7 @@ export async function POST(request) {
     const [slotsData, staticSlotsData] = await timeOperation(
         'Parallel Database Queries',
         () => Promise.all([
-            supabase.from('Slots').select('from, to, id, name, phone, status').eq("field_id", fieldId).gt("to", fromTimestamp).lt("from", toTimestamp),
+            supabase.from('Slots').select('from, to, id, name, phone, status, deposit').eq("field_id", fieldId).gt("to", fromTimestamp).lt("from", toTimestamp),
             supabase.from("StaticSlots").select("from, to, day, name, canceld_days, id, start_date, phone").eq("field_id", fieldId),
         ])
     )

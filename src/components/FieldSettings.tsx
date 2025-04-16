@@ -1,10 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { supabase } from '@/lib/supabase';
 
-interface FieldSettingsProps {
-  fieldId: string | number;
-}
-
 interface FieldSettingsData {
   id: string | number;
   available_to: number;
@@ -13,12 +9,19 @@ interface FieldSettingsData {
   min_unit: number;
   min_to_cancel: number;
   min_to_edit: number;
-  working_from: string,
-  working_to: string,
-  hour_price: string,
-  need_deposit: boolean,
-  hour_deposit_amount: number,
-  depoist_wait_duration: number
+  working_from: string;
+  working_to: string;
+  hour_price: string;
+  need_deposit: boolean;
+  hour_deposit_amount: number;
+  depoist_wait_duration: number;
+  // New fields for deposit type and allowed cancel count (for "some")
+  deposit_rule: 'all' | 'some';
+  deposit_start_count: number;
+}
+
+interface FieldSettingsProps {
+  fieldId: string | number;
 }
 
 const FieldSettings: React.FC<FieldSettingsProps> = ({ fieldId }) => {
@@ -37,7 +40,23 @@ const FieldSettings: React.FC<FieldSettingsProps> = ({ fieldId }) => {
       setLoading(true);
       const { data, error } = await supabase
         .from('Fields')
-        .select('id, available_to, min_charge, max_charge, min_unit, min_to_cancel, min_to_edit, working_from, working_to, hour_price, need_deposit, hour_deposit_amount, depoist_wait_duration')
+        .select(`
+          id, 
+          available_to, 
+          min_charge, 
+          max_charge, 
+          min_unit, 
+          min_to_cancel, 
+          min_to_edit, 
+          working_from, 
+          working_to, 
+          hour_price, 
+          need_deposit, 
+          hour_deposit_amount, 
+          depoist_wait_duration,
+          deposit_rule,
+          deposit_start_count
+        `)
         .eq('id', fieldId)
         .single();
 
@@ -52,24 +71,31 @@ const FieldSettings: React.FC<FieldSettingsProps> = ({ fieldId }) => {
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
     if (!settings) return;
-    
-    const { name, value, type } = e.target as HTMLInputElement;
-    
+    const { name, value, type } = e.target;
+
+    let parsedValue: any = value;
+
     if (type === 'checkbox') {
-      const checked = (e.target as HTMLInputElement).checked;
+      parsedValue = (e.target as HTMLInputElement).checked;
+    } else if (name === 'working_from' || name === 'working_to' || name === 'hour_price' || name === 'deposit_rule') {
+      // For select and time/text inputs we keep the value as is.
+      parsedValue = value;
+    } else {
+      parsedValue = parseFloat(value);
+    }
+
+    // Update settings based on field name.
+    // If the deposit_rule is changed to "all", you can optionally reset deposit_start_count or leave it.
+    if (name === 'deposit_rule' && parsedValue === 'all') {
       setSettings({
         ...settings,
-        [name]: checked
-      });
-    } else if (name === 'working_from' || name === 'working_to' || name === 'hour_price') {
-      setSettings({
-        ...settings,
-        [name]: value
+        deposit_rule: parsedValue,
+        deposit_start_count: 0, // or keep the previous value if that suits your use case
       });
     } else {
       setSettings({
         ...settings,
-        [name]: parseFloat(value)
+        [name]: parsedValue
       });
     }
   };
@@ -78,7 +104,7 @@ const FieldSettings: React.FC<FieldSettingsProps> = ({ fieldId }) => {
     e.preventDefault();
     if (!settings) return;
 
-    // Validate deposit fields only when saving and need_deposit is true
+    // Validate deposit fields when need_deposit is true
     if (settings.need_deposit) {
       if (settings.hour_deposit_amount < 10) {
         setError('سعر العربون للساعة يجب أن يكون 10 على الأقل');
@@ -87,6 +113,13 @@ const FieldSettings: React.FC<FieldSettingsProps> = ({ fieldId }) => {
       if (settings.depoist_wait_duration < 5) {
         setError('مدة انتظار العربون يجب أن تكون 5 دقائق على الأقل');
         return;
+      }
+      // Validate additional field when deposit_rule is "some"
+      if (settings.deposit_rule === 'some') {
+        if (settings.deposit_start_count <= 1) {
+          setError('عدد مرات السماح بالاغاء يجب أن يكون أكبر من 1');
+          return;
+        }
       }
     }
 
@@ -106,7 +139,9 @@ const FieldSettings: React.FC<FieldSettingsProps> = ({ fieldId }) => {
           hour_price: settings.hour_price,
           need_deposit: settings.need_deposit,
           hour_deposit_amount: settings.hour_deposit_amount,
-          depoist_wait_duration: settings.depoist_wait_duration
+          depoist_wait_duration: settings.depoist_wait_duration,
+          deposit_rule: settings.deposit_rule,
+          deposit_start_count: settings.deposit_rule === 'some' ? settings.deposit_start_count : 0
         })
         .eq('id', fieldId);
 
@@ -144,6 +179,8 @@ const FieldSettings: React.FC<FieldSettingsProps> = ({ fieldId }) => {
       )}
       
       <form onSubmit={handleSubmit} className="space-y-5">
+        {/* Other Input Fields */}
+
         <div className="space-y-1">
           <label htmlFor="hour_price" className="block text-gray-700 font-medium">
             سعر الساعة
@@ -317,6 +354,7 @@ const FieldSettings: React.FC<FieldSettingsProps> = ({ fieldId }) => {
           </div>
         </div>
 
+        {/* Other settings fields … */}
         {/* Deposit Section */}
         <div className="space-y-1 border-t pt-4 mt-4">
           <div className="flex items-center mb-3">
@@ -371,6 +409,44 @@ const FieldSettings: React.FC<FieldSettingsProps> = ({ fieldId }) => {
                 </div>
                 <p className="text-sm text-gray-500 mt-1">الحد الأدنى 5 دقائق</p>
               </div>
+
+              {/* New Deposit Type Selection */}
+              <div className="space-y-1 mt-3">
+                <label htmlFor="deposit_rule" className="block text-gray-700 font-medium">
+                  نوع العربون
+                </label>
+                <select
+                  id="deposit_rule"
+                  name="deposit_rule"
+                  value={settings.deposit_rule}
+                  onChange={handleChange}
+                  className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                >
+                  <option value="all">علي كل اللاعبين</option>
+                  <option value="some">علي بعض اللاعبين</option>
+                </select>
+              </div>
+
+              {/* Conditional Field for "some" */}
+              {settings.deposit_rule === 'some' && (
+                <div className="space-y-1 mt-3">
+                  <label htmlFor="deposit_start_count" className="block text-gray-700 font-medium">
+                    عدد مرات السماح بالاغاء
+                  </label>
+                  <div className="relative">
+                    <input
+                      type="number"
+                      id="deposit_start_count"
+                      name="deposit_start_count"
+                      value={settings.deposit_start_count}
+                      onChange={handleChange}
+                      min="2"
+                      className="w-full px-3 py-2 pr-12 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    />
+                  </div>
+                  <p className="text-sm text-gray-500 mt-1">يجب أن يكون الرقم أكبر من 1</p>
+                </div>
+              )}
             </>
           )}
         </div>

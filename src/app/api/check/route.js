@@ -43,6 +43,7 @@ export async function POST(request) {
     const requiredParams = ['day', 'currentDate', 'from', 'to', 'tableId']
     const missingParams = requiredParams.filter(param => !body[param])
     
+
     if (missingParams.length > 0) {
         return NextResponse.json({ 
             error: "Missing required parameters",
@@ -127,6 +128,7 @@ export async function POST(request) {
         }
     }    
     
+
     // Merge and check availability
     const is_range_available = await timeOperation(
         'Availability Check',
@@ -141,5 +143,5 @@ export async function POST(request) {
     const totalEnd = performance.now()
     console.log(`Total execution time: ${(totalEnd - totalStart).toFixed(2)}ms`)
     
-    return NextResponse.json({ message: is_range_available })
+    return NextResponse.json({ message: is_range_available, pricing: fieldsData.data[0].pricing })
 }

@@ -1,10 +1,14 @@
 import React, { useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
+import { supabase } from '@/lib/supabase';
 
 interface PlayerProps {
   id: number;
   name: string;
   phone: string;
+  cancel_count: number;
+  book_count: number;
+  need_deposit: boolean | null
   avatar?: string;
   onDelete: (id: number) => void;
   initialBlockStatus?: boolean;
@@ -13,7 +17,10 @@ interface PlayerProps {
 const Player: React.FC<PlayerProps> = ({ 
   id, 
   name, 
-  phone, 
+  phone,
+  cancel_count,
+  book_count,
+  need_deposit,
   avatar, 
   onDelete,
   initialBlockStatus = false
@@ -28,6 +35,12 @@ const Player: React.FC<PlayerProps> = ({
   const [isBlocked, setIsBlocked] = useState(initialBlockStatus);
   const [isBlockLoading, setIsBlockLoading] = useState(false);
   const [blockError, setBlockError] = useState<string | null>(null);
+
+  // Player details modal state
+  const [isDetailsModalOpen, setIsDetailsModalOpen] = useState(false);
+  const [currentNeedDeposit, setCurrentNeedDeposit] = useState<boolean | null>(need_deposit);
+  const [isDepositUpdateLoading, setIsDepositUpdateLoading] = useState(false);
+  const [depositUpdateError, setDepositUpdateError] = useState<string | null>(null);
 
   async function deleteUser() {
     setIsLoading(true);
@@ -88,12 +101,55 @@ const Player: React.FC<PlayerProps> = ({
     }
   }
 
+  async function updateDepositRequirement(value: boolean | null) {
+    setIsDepositUpdateLoading(true);
+    setDepositUpdateError(null);
+    
+    try {
+      // Direct update using Supabase client
+      const { error } = await supabase
+        .from('Users')
+        .update({ need_deposit: value })
+        .eq('id', id);
+      
+      if (error) throw error;
+      
+      setCurrentNeedDeposit(value);
+      setToastMessage('تم تحديث إعدادات العربون بنجاح');
+      setShowSuccessToast(true);
+    } catch (error) {
+      console.error('Error updating deposit requirement:', error);
+      setDepositUpdateError(error instanceof Error ? error.message : 'حدث خطأ أثناء تحديث إعدادات العربون');
+    } finally {
+      setIsDepositUpdateLoading(false);
+    }
+  }
+
   const openModal = () => setIsModalOpen(true);
   const closeModal = () => {
     if (!isLoading) {
       setIsModalOpen(false);
       setDeleteError(null);
     }
+  };
+
+  const openDetailsModal = () => setIsDetailsModalOpen(true);
+  const closeDetailsModal = () => {
+    if (!isDepositUpdateLoading) {
+      setIsDetailsModalOpen(false);
+      setDepositUpdateError(null);
+    }
+  };
+
+  const handleDepositChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
+    const value = e.target.value;
+    let newValue: boolean | null = null;
+    
+    if (value === 'true') newValue = true;
+    else if (value === 'false') newValue = false;
+    else if (value === 'null') newValue = null;
+    
+    updateDepositRequirement(newValue);
   };
 
   // Close success toast after 3 seconds
@@ -107,10 +163,11 @@ const Player: React.FC<PlayerProps> = ({
   return (
     <>
       <motion.div 
-        className="flex items-center justify-between p-5 rounded-xl shadow-sm bg-white border border-gray-100 hover:shadow-md transition-all duration-300"
+        className="flex items-center justify-between p-5 rounded-xl shadow-sm bg-white border border-gray-100 hover:shadow-md transition-all duration-300 cursor-pointer"
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         whileHover={{ scale: 1.01 }}
+        onClick={openDetailsModal}
       >
         <div className='flex items-center gap-3'>
           <div className="flex-shrink-0">
@@ -123,7 +180,7 @@ const Player: React.FC<PlayerProps> = ({
               />
             ) : (
               <motion.div 
-                className={`w-14 h-14 rounded-full ${isBlocked ? 'bg-gradient-to-br from-gray-400 to-red-500 opacity-75' : 'bg-gradient-to-br from-indigo-400 to-green-600'} flex items-center justify-center text-white font-bold text-xl shadow-md`}
+                className={`w-14 h-14 rounded-full ${isBlocked ? 'bg-gradient-to-br from-gray-400 to-red-500 opacity-75' : 'bg-gradient-to-br from-green-400 to-green-600'} flex items-center justify-center text-white font-bold text-xl shadow-md`}
                 whileHover={{ scale: 1.05 }}
               >
                 {name.charAt(0).toUpperCase()}
@@ -144,34 +201,8 @@ const Player: React.FC<PlayerProps> = ({
           </div>
         </div>
 
-        <div className="flex items-center gap-2">
-          {/* Block Toggle Button */}
-          <motion.button 
-            onClick={toggleBlockPlayer}
-            className={`relative inline-flex items-center justify-center px-4 py-2.5 rounded-md text-sm font-medium text-white ${
-              isBlocked 
-                ? 'bg-gradient-to-br from-orange-400 to-orange-500 hover:from-orange-500 hover:to-orange-600' 
-                : 'bg-gradient-to-br from-gray-500 to-gray-600 hover:from-gray-600 hover:to-gray-700'
-            } shadow-sm`}
-            disabled={isBlockLoading}
-            whileTap={{ scale: 0.95 }}
-            title={isBlocked ? "إلغاء الحظر" : "حظر اللاعب"}
-          >
-            {isBlockLoading ? (
-              <svg className="animate-spin h-4 w-4 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
-                <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
-                <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-              </svg>
-            ) : isBlocked ? (
-              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 15V3m0 12l-4 4m4-4l4 4M3 12h18"></path>
-              </svg>
-            ) : (
-              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636"></path>
-              </svg>
-            )}
-          </motion.button>
+        <div className="flex items-center gap-2" onClick={e => e.stopPropagation()}>
+          
 
           {/* Delete Button */}
           <motion.button 
@@ -220,7 +251,117 @@ const Player: React.FC<PlayerProps> = ({
         )}
       </AnimatePresence>
 
-      {/* Confirmation Modal */}
+      {/* Player Details Modal */}
+      <AnimatePresence>
+        {isDetailsModalOpen && (
+          <div 
+            className="fixed z-50 inset-0 overflow-y-auto" 
+            aria-labelledby="player-details-modal" 
+            role="dialog" 
+            aria-modal="true"
+          >
+            <div className="flex items-center justify-center min-h-screen pt-4 px-4 pb-20 text-center">
+              
+              <span className="hidden sm:inline-block sm:align-middle sm:h-screen" aria-hidden="true">&#8203;</span>
+
+              <motion.div 
+                className="inline-block align-bottom bg-white rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-lg sm:w-full"
+                initial={{ opacity: 0, scale: 0.95, y: 20 }}
+                animate={{ opacity: 1, scale: 1, y: 0 }}
+                exit={{ opacity: 0, scale: 0.95, y: 20 }}
+                transition={{ type: "spring", stiffness: 300, damping: 30 }}
+                onClick={(e) => e.stopPropagation()}
+              >
+                <div className="bg-white px-4 pt-5 pb-4 sm:p-6 sm:pb-4">
+                  <div className="sm:flex sm:flex-col sm:items-start">
+                    <div className="flex items-center justify-between w-full" dir="rtl">
+                      <h3 className="text-xl leading-6 font-bold text-gray-900" id="modal-title">
+                        بيانات اللاعب
+                      </h3>
+                      <div className="flex-shrink-0 flex items-center justify-center h-12 w-12 rounded-full bg-green-100 sm:h-10 sm:w-10">
+                        <svg className="h-6 w-6 text-green-600" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                        </svg>
+                      </div>
+                    </div>
+                    
+                    <div className="mt-6 w-full" dir="rtl">
+                      {/* Player Details */}
+                      <div className="rounded-lg bg-white p-4 border border-gray-200 shadow-sm">
+                        <div className="space-y-4">
+                          <div className="flex gap-1 items-center border-b pb-3">
+                            <span className="font-semibold text-gray-700">الاسم:</span>
+                            <span className="text-gray-800">{name}</span>
+                          </div>
+                          
+                          <div className="flex gap-1 items-center border-b pb-3">
+                            <span className="font-semibold text-gray-700">رقم الهاتف:</span>
+                            <span className="text-gray-800" dir="ltr">{phone}</span>
+                          </div>
+                          
+                          <div className="flex gap-1 items-center border-b pb-3">
+                            <span className="font-semibold text-gray-700">عدد مرات الحجز:</span>
+                            <span className="text-gray-800">{book_count}</span>
+                          </div>
+                          
+                          <div className="flex gap-1 items-center border-b pb-3">
+                            <span className="font-semibold text-gray-700">عدد مرات الإلغاء:</span>
+                            <span className="text-gray-800">{cancel_count}</span>
+                          </div>
+                          
+                          <div className="pt-2">
+                            <label className="block text-start font-semibold  text-gray-700 mb-2">
+                              متى يتم طلب العربون:
+                            </label>
+                            <div className="relative">
+                              <select
+                                value={currentNeedDeposit === true ? 'true' : currentNeedDeposit === false ? 'false' : 'null'}
+                                onChange={handleDepositChange}
+                                disabled={isDepositUpdateLoading}
+                                className="block w-full pl-4 pr-4 py-3 text-base border border-gray-300 focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-green-500 rounded-md"
+                              >
+                                <option value="null">عندما يتخطى عدد الإلغاء المسموح</option>
+                                <option value="true">دائمًا يحتاج عربون</option>
+                                <option value="false">لا يحتاج عربون أبدًا</option>
+                              </select>
+                              {isDepositUpdateLoading && (
+                                <div className="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none">
+                                  <svg className="animate-spin h-5 w-5 text-gray-400" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                                    <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
+                                    <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                                  </svg>
+                                </div>
+                              )}
+                            </div>
+                            
+                            {depositUpdateError && (
+                              <div className="mt-2 p-2 bg-red-50 border border-red-200 rounded-md">
+                                <p className="text-sm text-red-600">{depositUpdateError}</p>
+                              </div>
+                            )}
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <div className="bg-gray-50 px-4 py-3 sm:px-6 sm:flex sm:flex-row-reverse" dir="rtl">
+                  <motion.button
+                    type="button"
+                    className="w-full inline-flex justify-center rounded-md border border-transparent shadow-sm px-4 py-2 bg-green-600 text-base font-medium text-white hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500 sm:ml-3 sm:w-auto sm:text-sm"
+                    onClick={closeDetailsModal}
+                    whileTap={{ scale: 0.95 }}
+                  >
+                    إغلاق
+                  </motion.button>
+                </div>
+              </motion.div>
+            </div>
+          </div>
+        )}
+      </AnimatePresence>
+
+      {/* Delete Confirmation Modal */}
       <AnimatePresence>
         {isModalOpen && (
           <div 
@@ -231,8 +372,6 @@ const Player: React.FC<PlayerProps> = ({
           >
             <div className="flex items-end justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
               
-              
-
               <span className="hidden sm:inline-block sm:align-middle sm:h-screen" aria-hidden="true">&#8203;</span>
 
               <motion.div 
@@ -290,7 +429,7 @@ const Player: React.FC<PlayerProps> = ({
                   </motion.button>
                   <motion.button
                     type="button"
-                    className="mt-3 w-full inline-flex justify-center rounded-md border border-gray-300 shadow-sm px-4 py-2 bg-white text-base font-medium text-gray-700 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 sm:mt-0 sm:ml-3 sm:w-auto sm:text-sm"
+                    className="mt-3 w-full inline-flex justify-center rounded-md border border-gray-300 shadow-sm px-4 py-2 bg-white text-base font-medium text-gray-700 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500 sm:mt-0 sm:ml-3 sm:w-auto sm:text-sm"
                     onClick={closeModal}
                     disabled={isLoading}
                     whileTap={{ scale: 0.95 }}

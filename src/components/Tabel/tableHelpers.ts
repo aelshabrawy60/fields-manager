@@ -13,6 +13,7 @@ interface ClosedSlot {
   name: string;
   type: boolean;
   phone?: string;
+  deposit? : boolean;
   status?: string;
 }
 
@@ -373,7 +374,6 @@ export const isSlotClosed = (timeSlot: string, closedSlots: ClosedSlot[], select
     }
   }
 
-  console.log("slotDate", slotDate)
   
   return closedSlots.find(slot => {
     const fromTime = new Date(slot.from);

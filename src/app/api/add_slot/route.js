@@ -2,6 +2,7 @@
 import { supabase } from '@/lib/supabase'
 import { NextResponse } from 'next/server'
 import {convertInputsToSupabaseDate, convertTo12HourFormatArabic, getDayNameInArabic} from '../check/helpers/checkHelpers'
+import { da } from 'date-fns/locale';
 
 export async function POST(request) {
 
@@ -32,6 +33,8 @@ export async function POST(request) {
   const payload = body
   // check if its avaliabel
 
+  let pricing = null
+
   try{
     const response = await fetch('https://fields-manager-five.vercel.app/api/check', {
       method: 'POST',
@@ -43,6 +46,7 @@ export async function POST(request) {
     
     
     const data = await response.json();
+    pricing = data.pricing
 
     console.log("checked", data)
     if(response.status == 400){
@@ -61,7 +65,7 @@ export async function POST(request) {
 
   // add slot
   
-  const slot = await addSlot(payload.tableId, payload.name, payload.phone, payload.day, payload.from, payload.to, payload.groupId, payload.needDeposit)
+  const slot = await addSlot(payload.tableId, payload.name, payload.phone, payload.day, payload.from, payload.to, payload.groupId, calculateSlotPrice(timeDifference(payload.from, payload.to), pricing ,payload.from) ,payload.needDeposit)
 
   if(payload.needDeposit){
     const response = await fetch('https://fields-manager-five.vercel.app/api/create_down_payment', {
@@ -104,9 +108,9 @@ export async function POST(request) {
 }
 
 
-async function addSlot(tableId, name, phone, day, from, to, groupId, needDeposit = false){
+async function addSlot(tableId, name, phone, day, from, to, groupId, price ,needDeposit = false){
   const {fromTimestamp, toTimestamp} = convertInputsToSupabaseDate(day,from, to)
-  const {data, error} = await supabase.from('Slots').insert([{field_id: tableId, name: name, phone: phone, from: fromTimestamp, to: toTimestamp, group_id: groupId, status: needDeposit? 'pending' : 'confirmed'}]).select()
+  const {data, error} = await supabase.from('Slots').insert([{field_id: tableId, name: name, phone: phone, from: fromTimestamp, to: toTimestamp, group_id: groupId, status: needDeposit? 'pending' : 'confirmed', deposit: needDeposit, price: price}]).select();
   if(error){
     console.log(error)
   }
@@ -133,4 +137,42 @@ function timeDifference(from, to) {
   }
   
   return difference;
+}
+
+
+function calculateSlotPrice(duration, pricing, from){
+  const hourPrice = extractHourPrice(from, pricing)
+  return duration * hourPrice
+}
+
+function extractHourPrice(from, pricing) {
+  if(pricing == null){
+    return 0
+  }
+  // Parse the input hour to get the numeric hour value
+  const [hours, minutes] = from.split(':').map(Number);
+  const inputHour = hours + (minutes / 60);
+  
+  // Check each pricing range
+  for (const range of pricing) {
+    let fromHour = range.from;
+    let toHour = range.to;
+    
+    // Handle ranges that cross midnight
+    if (toHour < fromHour) {
+      // This range crosses midnight
+      // Check if input hour is between from and 24 OR between 0 and to
+      if (inputHour >= fromHour || inputHour <= toHour) {
+        return range.price;
+      }
+    } else {
+      // Regular range (doesn't cross midnight)
+      if (inputHour >= fromHour && inputHour < toHour) {
+        return range.price;
+      }
+    }
+  }
+  
+  // If no matching range is found, return the price from the first range
+  return pricing[0].price;
 }

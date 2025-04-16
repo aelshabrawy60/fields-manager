@@ -21,6 +21,8 @@ interface AppointmentData {
   groupId: number;
   isAdmin: boolean;
   needDeposit: boolean;
+  depositType: string;
+  depositStartCount: number;
 }
 
 // Interface for initial data that can be passed to pre-fill the form
@@ -30,6 +32,9 @@ interface InitialData {
   to?: string;
   tableId: string;
   needDeposit: boolean;
+  depositType: string;
+  depositAmount: number;
+  depositStartCount: number;
   isPrivate: boolean
 }
 
@@ -89,6 +94,25 @@ const AddSlotClient: React.FC<AppointmentModalProps> = ({
     return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')} ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}:${String(now.getSeconds()).padStart(2, '0')}`;
   };
 
+  function isPlayerNeedDeposit(playerNeedDeposit: boolean | null, player_cancel_count: number, depositRule: string, depositStartCount: number){
+
+    if(depositRule == "all"){
+      return true
+    }
+    if(playerNeedDeposit != null){
+      if(playerNeedDeposit == true){
+        return true
+      }else{
+        return false
+      }
+    }
+
+    if(player_cancel_count > depositStartCount && depositRule == "some"){
+      return true
+    }
+    return false
+  }
+
   // State for form data
   const [formData, setFormData] = useState<AppointmentData>({
     name: '',
@@ -100,7 +124,9 @@ const AddSlotClient: React.FC<AppointmentModalProps> = ({
     tableId: initialData.tableId,
     groupId: groupId,
     isAdmin: false,
-    needDeposit: initialData.needDeposit,
+    needDeposit: initialData.needDeposit && initialData.depositType == "all",
+    depositType: initialData.depositType,
+    depositStartCount: initialData.depositStartCount
   });
 
   // Check for stored phone on mount
@@ -172,6 +198,7 @@ const AddSlotClient: React.FC<AppointmentModalProps> = ({
         // User exists, set their name and move to booking
         setFormData(prev => ({
           ...prev,
+          needDeposit: initialData.needDeposit? isPlayerNeedDeposit(data.userData.need_deposit, data.userData.cancel_count, formData.depositType, formData.depositStartCount): false,
           name: data.message,
           phone: getFullPhoneNumber(phoneNumber)
         }));
@@ -220,6 +247,7 @@ const AddSlotClient: React.FC<AppointmentModalProps> = ({
       // Set form data and move to booking
       setFormData(prev => ({
         ...prev,
+        needDeposit: initialData.needDeposit? isPlayerNeedDeposit(null, 0, formData.depositType, formData.depositStartCount) : false,
         name: name,
         phone: getFullPhoneNumber()
       }));
@@ -493,6 +521,11 @@ const AddSlotClient: React.FC<AppointmentModalProps> = ({
 
             {step === 'booking' && (
               <form onSubmit={handleBookingSubmit}>
+                {formData.needDeposit && formData.depositType == "some" ? (
+                  <div className="bg-yellow-100 border border-yellow-400 text-yellow-700 px-4 py-3 rounded-lg mb-5 text-sm mt-2">
+                    يتطلب دفع عربون {initialData.depositAmount} جنية للساعة
+                  </div>
+                ) : null}
                 {/* Display pre-filled date information */}
                 {initialData?.day && (
                   <div className="mb-4">

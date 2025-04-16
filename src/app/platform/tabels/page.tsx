@@ -14,6 +14,7 @@ interface fieldsData{
   workingFrom: string,
   workingTo: string
   min_unit: number
+  deposit_rule: string
 }
 
 // Skeleton components
@@ -61,7 +62,7 @@ const FieldSchedule = () => {
       setIsLoadingFields(true)
       const {data, error} = await supabase
         .from("Fields")
-        .select("id, name, working_from, working_to, min_unit")
+        .select("id, name, working_from, working_to, min_unit, deposit_rule")
         .eq("group_id", groupId)
         .eq("type", "separate")
         .order('id', { ascending: true }) // Sort by id in ascending order
@@ -75,7 +76,8 @@ const FieldSchedule = () => {
         name: field.name,
         workingFrom: field.working_from,
         workingTo: field.working_to,
-        min_unit: field.min_unit
+        min_unit: field.min_unit,
+        deposit_rule: field.deposit_rule
       }))
   
       console.log("mapped data", mappedData)
@@ -222,6 +224,7 @@ const FieldSchedule = () => {
             minUnit={fieldMinUnit} 
             workingFrom={fieldWorkingHours[0]} 
             workingTo={fieldWorkingHours[1]} 
+            depositType={fieldsData.find(field=> field.id == fieldId)?.deposit_rule}
           />
         </div>
       )}

@@ -36,6 +36,9 @@ interface DuoClosedSlotsTableProps {
   client?: boolean;
   needDeposit1?: boolean;
   needDeposit2?: boolean;
+  depositType? : string;
+  depositStartCount? : number
+  depositAmount? :number
   isPrivate?: boolean;
   primary_color?: string;
   secondary_color?: string;
@@ -65,6 +68,9 @@ const DuoClosedSlotsTable: React.FC<DuoClosedSlotsTableProps> = ({
   workingTo = 4,
   needDeposit1 = false,
   needDeposit2 = false,
+  depositType = "all",
+  depositStartCount = 4,
+  depositAmount = null,
   client = false,
   isPrivate = false,
   primary_color = null,
@@ -82,6 +88,8 @@ const DuoClosedSlotsTable: React.FC<DuoClosedSlotsTableProps> = ({
   const [selectedSlot, setSelectedSlot] = useState<SelectedSlotInfo | null>(null);
   const [selectedFieldId, setSelectedFieldId] = useState<string>("");
   const [selectedNeedDeposit, setSelectedNeedDeposit] = useState<boolean>(false);
+  const [selectedDepositType, setSelectedDepositType] = useState<string>("")
+  const [selectedDepositStartCount, setSelectedDepositStartCount] = useState<number>(4)
 
   const [isDeletingSlot, setIsDeletingSlot] = useState<boolean>(false);
   const [isClosedSlotModalOpen, setIsClosedSlotModalOpen] = useState<boolean>(false);
@@ -169,6 +177,8 @@ const DuoClosedSlotsTable: React.FC<DuoClosedSlotsTableProps> = ({
     });
     setSelectedFieldId(fieldId);
     setSelectedNeedDeposit(needDeposit);
+    setSelectedDepositType(depositType)
+    setSelectedDepositStartCount(depositStartCount)
     setIsModalOpen(true);
   };
 
@@ -178,7 +188,7 @@ const DuoClosedSlotsTable: React.FC<DuoClosedSlotsTableProps> = ({
 
     setIsDeletingSlot(true);
     try {
-      if(slotToDelete.type === false) {
+      if(slotToDelete.type == false) {
         if(client) {
           await axios.post('/api/cancel', { 
             phone: phone,
@@ -372,7 +382,10 @@ const DuoClosedSlotsTable: React.FC<DuoClosedSlotsTableProps> = ({
               to: selectedSlot.to,
               tableId: selectedFieldId,
               needDeposit: selectedNeedDeposit,
+              depositAmount: depositAmount? depositAmount : 0,
               isPrivate: isPrivate,
+              depositType: selectedDepositType,
+              depositStartCount: selectedDepositStartCount
             }}
             primary_color={primary_color || ''}
             secondary_color={secondary_color || ''}

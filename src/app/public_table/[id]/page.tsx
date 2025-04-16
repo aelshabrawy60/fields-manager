@@ -22,6 +22,8 @@ interface fieldsData{
   need_deposit: boolean
   hour_deposit_amount: number
   depoist_wait_duration: number
+  deposit_rule: string
+  deposit_start_count: number
 }
 interface sharedTableData{
     id: number, 
@@ -116,7 +118,7 @@ const FieldSchedule = () => {
       setIsLoadingFields(true)
       const {data, error} = await supabase
         .from("Fields")
-        .select("id, name, working_from, working_to, min_unit, need_deposit, hour_deposit_amount, depoist_wait_duration")
+        .select("id, name, working_from, working_to, min_unit, need_deposit, hour_deposit_amount, depoist_wait_duration, deposit_rule, deposit_start_count")
         .in('id', sharedTableDate?.fields || [])
         .order('id', { ascending: true }) // Sort by id in ascending order
       
@@ -133,6 +135,8 @@ const FieldSchedule = () => {
         need_deposit: field.need_deposit,
         hour_deposit_amount: field.hour_deposit_amount,
         depoist_wait_duration: field.depoist_wait_duration,
+        deposit_rule: field.deposit_rule,
+        deposit_start_count: field.deposit_start_count
       }))
   
       console.log("mapped data", mappedData)
@@ -221,12 +225,12 @@ const FieldSchedule = () => {
     <div className={`container mx-auto p-4 font-arabic`}  dir="rtl">
       {/* Filters Section */}
       <div className="bg-white p-6 rounded-xl shadow-md border border-gray-100 mb-6 transition-all hover:shadow-lg">
-        <div className={`grid grid-cols-1 md:grid-cols-3 ${!sharedTableDate.duo? 'gap-6': ''} `} >
+        <div className={`grid grid-cols-1 md:grid-cols-3 ${!sharedTableDate.duo && !(fieldsData.length == 1) ? 'gap-6': ''} `} >
           <div className="space-y-2">
             <DateRangeDropdown from={sharedTableDate.from || ''} to={sharedTableDate.to || ''} onDateSelect={handleDateChange} color={groupData?.primary_color}/>
           </div>
           
-          {!sharedTableDate.duo && (
+          {!sharedTableDate.duo && !(fieldsData.length == 1) && (
             <div className="space-y-2">
               <div className="relative">
                 <select
@@ -250,12 +254,12 @@ const FieldSchedule = () => {
           <div className="space-y-2">
           {sharedTableDate.duo ? (
               <div className="flex flex-col gap-2">
-                {fieldsData[0]?.need_deposit && (
+                {fieldsData[0]?.need_deposit && fieldsData[0].deposit_rule == "all" && (
                   <div className="text-sm text-gray-600 mt-3">
                     <span className="font-bold">{fieldsData[0].name} - يتطلب دفع عربون :</span> {fieldsData[0].hour_deposit_amount} جنية
                   </div>
                 )}
-                {fieldsData[1]?.need_deposit && (
+                {fieldsData[1]?.need_deposit && fieldsData[1].deposit_rule == "all" && (
                   <div className="text-sm text-gray-600">
                     <span className="font-bold">{fieldsData[1].name} - يتطلب دفع عربون :</span> {fieldsData[1].hour_deposit_amount} جنية
                   </div>
@@ -263,7 +267,7 @@ const FieldSchedule = () => {
               </div>
             ) : (
               <>
-                {fieldsData.find(field=> field.id == fieldId)?.need_deposit && (
+                {fieldsData.find(field=> field.id == fieldId)?.need_deposit && fieldsData.find(field=> field.id == fieldId)?.deposit_rule == "all" && (
                   <div className="text-sm text-gray-600 mt-3">
                     <span className="font-bold">يتطلب دفع عربون :</span> {fieldsData.find(field=> field.id == fieldId)?.hour_deposit_amount} جنية
                   </div>
@@ -293,6 +297,9 @@ const FieldSchedule = () => {
               client={true}
               needDeposit1={fieldsData[0].need_deposit}
               needDeposit2={fieldsData[1].need_deposit}
+              depositAmount={fieldsData[0].hour_deposit_amount}
+              depositType={fieldsData[0].deposit_rule}
+              depositStartCount={fieldsData[0].deposit_start_count}
               isPrivate={sharedTableDate.private}
               primary_color={groupData?.primary_color}
               secondary_color={groupData?.secondary_color}
@@ -307,6 +314,9 @@ const FieldSchedule = () => {
               workingTo={fieldWorkingHours[1]} 
               client={true}
               needDeposit={fieldsData.find(field=> field.id == fieldId)?.need_deposit}
+              depositAmount={fieldsData.find(field=> field.id == fieldId)?.hour_deposit_amount}
+              depositType={fieldsData.find(field=> field.id == fieldId)?.deposit_rule}
+              depositStartCount={fieldsData.find(field=> field.id == fieldId)?.deposit_start_count}
               isPrivate={sharedTableDate.private}
               primary_color={groupData?.primary_color}
               secondary_color={groupData?.secondary_color}

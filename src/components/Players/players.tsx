@@ -8,12 +8,18 @@ interface PlayerData {
   id: number;
   name: string;
   phone: string;
+  cancel_count: number;
+  book_count: number;
+  need_deposit: boolean | null
 }
 
 interface ApiPlayerData {
   id: number;
   name: string;
   phone: string;
+  cancel_count: number;
+  book_count: number;
+  need_deposit: boolean | null
 }
 interface PlayersProps{
   groupId: number 
@@ -44,6 +50,9 @@ const Players: React.FC<PlayersProps> = ({groupId}) => {
         id: user.id,
         name: user.name,
         phone: user.phone,
+        cancel_count: user.cancel_count,
+        book_count: user.book_count,
+        need_deposit: user.need_deposit
       }));
       setPlayers(data);
     } catch (e: any) {
@@ -170,7 +179,7 @@ const Players: React.FC<PlayersProps> = ({groupId}) => {
       ) : (
         <div className="grid gap-4 md:grid-cols-2">
           {filteredPlayers.map((player) => (
-            <Player key={player.id} id={player.id} name={player.name} phone={player.phone} onDelete={handleDeletePlayer} />
+            <Player key={player.id} id={player.id} name={player.name} phone={player.phone} cancel_count={player.cancel_count} book_count={player.book_count} need_deposit={player.need_deposit} onDelete={handleDeletePlayer} />
           ))}
         </div>
       )}
