@@ -3,6 +3,13 @@
 // 3- fetch expensess
 // 4- minues expensess
 
+import { NextResponse } from "next/server";
+
+
+export async function POST(request) {
+
+  return NextResponse.json({ records: "ss" }, { status: 200 });
+}
 
 function startEndTimestamps(from, to, working_from, working_to) {
     // Parse date inputs
