@@ -311,6 +311,7 @@ const DuoClosedSlotsTable: React.FC<DuoClosedSlotsTableProps> = ({
                       <span className="text-gray-700">
                         {slot.time12} {isNextDay ? '(اليوم التالي)' : ''}
                       </span>
+                      
                     </td>
                     
                     {/* Field 1 Status */}

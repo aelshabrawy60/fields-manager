@@ -9,6 +9,9 @@ import { GrMoney, GrSchedule } from 'react-icons/gr';
 import { RiAdminFill, RiAdminLine, RiRobot2Fill, RiRobot2Line } from 'react-icons/ri';
 import { Share, Table2Icon } from 'lucide-react';
 import MessagesCounter from './MessagesCounter';
+import { useAuth } from '@/context/AuthContext';
+import SignInPage from '@/app/signin/page'
+import Loading from '@/components/Loading'
 
 // Define types for menu items
 export interface SidebarItem {
@@ -29,56 +32,64 @@ interface SidebarProps {
   logoClassName?: string;
 }
 
-// Define your sidebar items
-const items: SidebarItem[] = [
-  { 
-    title: 'الجداول',
-    path: '/platform/tabels',
-    icon: <Table2Icon size={20} />,
-  },
-  { 
-    title: 'مشاركة الجداول',
-    path: '/platform/shared_tables',
-    icon: <Share size={20} />,
-  },
-  {
-    title : 'الحجوزات المثبتة',
-    path: '/platform/static_slots',
-    icon: <GrSchedule size={20}/>
-  },
-  { 
-    title: 'اللاعبين',
-    path: '/platform/players',
-    icon: <Users size={20} />,
+// Define your sidebar items function that filters based on role
+const getSidebarItems = (isAdmin: boolean): SidebarItem[] => {
+  const allItems: SidebarItem[] = [
+    { 
+      title: 'الجداول',
+      path: '/platform/tabels',
+      icon: <Table2Icon size={20} />,
+    },
+    { 
+      title: 'مشاركة الجداول',
+      path: '/platform/shared_tables',
+      icon: <Share size={20} />,
+    },
+    {
+      title : 'الحجوزات المثبتة',
+      path: '/platform/static_slots',
+      icon: <GrSchedule size={20}/>
+    },
+    { 
+      title: 'اللاعبين',
+      path: '/platform/players',
+      icon: <Users size={20} />,
+      
+    },
+    { 
+      title: 'الملاعب',
+      path: '/platform/fields',
+      icon: <Calendar size={20} />,
+    },
+    { 
+      title: 'السجل',
+      path: '/platform/records',
+      icon: <FileText size={20} />,
+      badge: '5',
+    },
+    // Show these items only if user is not an admin
+    ...(isAdmin ? [] : [
+      {
+        title: "العربونات",
+        path: '/platform/deposits',
+        icon: <GrMoney size={20}/>
+      },
+      {
+        title: "المشرفين",
+        path: '/platform/admins',
+        icon: <RiAdminLine/>
+      },
+      {
+        title: "الأعدادات",
+        path: '/platform/clube_name',
+        icon: <Settings size={20}/>
+      }
+    ]),
     
-  },
-  { 
-    title: 'الملاعب',
-    path: '/platform/fields',
-    icon: <Calendar size={20} />,
-  },
-  { 
-    title: 'السجل',
-    path: '/platform/records',
-    icon: <FileText size={20} />,
-    badge: '5',
-  },
-  {
-    title: "العربونات",
-    path: '/platform/deposits',
-    icon: <GrMoney size={20}/>
-  },
-  {
-    title: "المشرفين",
-    path: '/platform/admins',
-    icon: <RiAdminLine/>
-  },
-  {
-    title: "الأعدادات",
-    path: '/platform/clube_name',
-    icon: <Settings size={20}/>
-  }
-];
+  ];
+
+  return allItems;
+};
 
 // Custom logo component
 const logo = (
@@ -105,6 +116,13 @@ const Sidebar: React.FC<SidebarProps> = ({
   const [mobileOpen, setMobileOpen] = useState(false);
   const [expandedItems, setExpandedItems] = useState<{[key: string]: boolean}>({});
   const [mounted, setMounted] = useState(false);
+  const { user, groupId, role, loading } = useAuth();
+  
+  // Get user role - assuming it's available in the user object
+  const isAdmin = role == 'admin';
+  
+  // Get the filtered sidebar items based on user role
+  const items = getSidebarItems(isAdmin);
 
   // Handle hydration mismatch by only rendering the full component after mounting
   useEffect(() => {
@@ -127,6 +145,18 @@ const Sidebar: React.FC<SidebarProps> = ({
     return () => window.removeEventListener('resize', checkIsMobile);
   }, [defaultExpanded]);
 
+  useEffect(()=>{
+    console.log("role", role)
+  }, [groupId])
+
+  if(loading){
+    return(
+      <Loading/>
+    )
+  }
+  if(!loading && !user){
+    return <SignInPage/>
+  }
   // Handle toggle sidebar
   const toggleSidebar = () => {
     const newExpandedState = !expanded;

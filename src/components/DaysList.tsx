@@ -21,6 +21,7 @@ const DateRangeDropdown: React.FC<DateRangeProps> = ({
   const [selectedDate, setSelectedDate] = useState<string | null>(initialSelectedDate || from);
   const [isOpen, setIsOpen] = useState<boolean>(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
+  const initialRenderRef = useRef<boolean>(true);
 
   // Convert hex to RGB
   const hexToRgb = (hex: string) => {
@@ -73,7 +74,7 @@ const DateRangeDropdown: React.FC<DateRangeProps> = ({
       const hoursSinceYesterday = (now.getTime() - yesterday.getTime()) / (1000 * 60 * 60);
       
       // If less than 10 hours have passed since yesterday started, include yesterday
-      const cutoffDate = hoursSinceYesterday < 10 ? yesterday : today;
+      const cutoffDate = (hoursSinceYesterday - 24) < 10 ? yesterday : today;
       
       // Validate dates
       if (isNaN(start.getTime()) || isNaN(end.getTime())) {
@@ -107,22 +108,30 @@ const DateRangeDropdown: React.FC<DateRangeProps> = ({
     const filteredDates = getDatesInRange(from, to);
     setDates(filteredDates);
     
-    // If the initially selected date is in the past, select the first available date instead
-    if (selectedDate) {
-      const selectedDateObj = new Date(selectedDate);
-      selectedDateObj.setHours(0, 0, 0, 0);
+  }, [from, to]); // Remove selectedDate from dependencies here
+
+  // Separate useEffect to handle initial date validation
+  useEffect(() => {
+    // Only run on initial render
+    if (initialRenderRef.current && dates.length > 0) {
+      initialRenderRef.current = false;
       
-      const today = new Date();
-      today.setHours(0, 0, 0, 0);
-      
-      if (selectedDateObj < today && filteredDates.length > 0) {
-        setSelectedDate(filteredDates[0].date);
-        if (onDateSelect) {
-          onDateSelect(filteredDates[0].date);
+      if (selectedDate) {
+        const selectedDateObj = new Date(selectedDate);
+        selectedDateObj.setHours(0, 0, 0, 0);
+        
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
+        
+        if (selectedDateObj < today && dates.length > 0) {
+          setSelectedDate(dates[0].date);
+          if (onDateSelect) {
+            onDateSelect(dates[0].date);
+          }
         }
       }
     }
-  }, [from, to, selectedDate, onDateSelect]);
+  }, [dates, onDateSelect]); // This will only run when dates change and on initial render
 
   // Handle date selection
   const handleDateSelect = (date: string, dayName: string) => {

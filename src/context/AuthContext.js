@@ -13,6 +13,7 @@ export function AuthProvider({ children }) {
 
   useEffect(() => {
     async function loadUserData() {
+      console.log("loadiinnng user")
       const { data: {user: userData } } = await supabase.auth.getUser()
       
       if (userData) {
