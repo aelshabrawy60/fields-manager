@@ -87,16 +87,17 @@ const PlayerChooser: React.FC<PlayerChooserProps> = ({ groupId, onChange }) => {
         updateFilteredPlayers();
     }, [typedPlayerName, typedPlayerPhone, playersData, activeField]);
     
-    // New effect to automatically select player if name or phone matches
+    // Modified effect to only auto-select when there's a COMPLETE match
     useEffect(() => {
         if (choosedPlayer || !playersData.length) return;
         
-        // Check for phone match
-        if (typedPlayerPhone) {
+        // Only auto-select on complete phone matches with at least 5 digits
+        if (typedPlayerPhone && typedPlayerPhone.length >= 5) {
             const fullPhone = getFullPhoneNumber();
             const phoneMatch = playersData.find(player => 
                 player.phone === fullPhone || 
-                player.phone.endsWith(typedPlayerPhone)
+                // The following ensures it must be a complete match
+                (fullPhone.length >= 5 && player.phone === fullPhone)
             );
             
             if (phoneMatch) {
@@ -192,8 +193,18 @@ const PlayerChooser: React.FC<PlayerChooserProps> = ({ groupId, onChange }) => {
     const selectPlayer = (player: Player) => {
         setChoosedPlayer(player);
         setTypedPlayerName(player.name);
-        setTypedPlayerPhone(player.phone);
-        setDisplayedPhone(player.phone);
+        
+        // Extract the phone number without country code for display
+        let displayPhone = player.phone;
+        // Try to remove country code if present
+        countryCodes.forEach(code => {
+            if (player.phone.startsWith(code.code.substring(1))) {
+                displayPhone = player.phone.substring(code.code.length - 1);
+            }
+        });
+        
+        setTypedPlayerPhone(displayPhone);
+        setDisplayedPhone(displayPhone);
         setShowSuggestions(false);
         setIsPhoneLocked(true);
         setIsNameLocked(true);
@@ -235,7 +246,7 @@ const PlayerChooser: React.FC<PlayerChooserProps> = ({ groupId, onChange }) => {
             const tempPlayer = {
                 name: typedPlayerName,
                 id: "",
-                phone: country.code + typedPlayerPhone
+                phone: country.code.substring(1) + typedPlayerPhone
             };
             onChange(tempPlayer);
         }
@@ -278,7 +289,7 @@ const PlayerChooser: React.FC<PlayerChooserProps> = ({ groupId, onChange }) => {
                     
                     {/* Name field suggestions - only show if no player is selected */}
                     {showSuggestions && !choosedPlayer && activeField === "name" && filteredPlayers.length > 0 && (
-                        <div className="absolute z-50 w-[300px] mt-1 bg-white border border-gray-200 rounded-lg shadow-lg max-h-64 overflow-y-auto">
+                        <div className="absolute z-50 w-full md:w-[300px] mt-1 bg-white border border-gray-200 rounded-lg shadow-lg max-h-64 overflow-y-auto">
                             {filteredPlayers.map(player => (
                                 <div 
                                     key={player.id}
