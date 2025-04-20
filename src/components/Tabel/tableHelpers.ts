@@ -142,6 +142,7 @@ export const generateTimeSlotsNew = (
       }
   }
 
+  console.log("generated_slots", slots)
   return slots
 };
  
@@ -372,9 +373,9 @@ export const isSlotClosed = (timeSlot: string, closedSlots: ClosedSlot[], select
   const hour = parseInt(hourStr);
   const minutes = parseInt(minutesStr);
 
-  const slotDate = new Date(selectedDate);
-  slotDate.setHours(hour, minutes, 0, 0);
 
+  const slotDate = new Date(selectedDate);
+  
   
   // check if its span midnight
   if(workingTo <= workingFrom){
@@ -382,6 +383,8 @@ export const isSlotClosed = (timeSlot: string, closedSlots: ClosedSlot[], select
       slotDate.setDate(slotDate.getDate() + 1);
     }
   }
+
+  slotDate.setHours(hour, minutes, 0, 0);
 
   
   return closedSlots.find(slot => {
