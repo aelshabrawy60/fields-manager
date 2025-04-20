@@ -19,21 +19,22 @@ function dateStringtoObject(dateString) {
 }
 
 export function convertInputsToSupabaseDate(day, from, to) {
-    const [dayPart, monthPart, yearPart] = day.split('-')
-    const formattedFromDate = `${yearPart}-${monthPart}-${dayPart}`
-    let formattedToDate = `${yearPart}-${monthPart}-${dayPart}`
+    const [dayPart, monthPart, yearPart] = day.split('-');
+    const formattedFromDate = `${yearPart}-${monthPart}-${dayPart}`;
+    let formattedToDate = `${yearPart}-${monthPart}-${dayPart}`;
 
-    if(convertTimeToMinutes(from) >= convertTimeToMinutes(to)) {
-        const dateObject = new Date(formattedToDate)
-        dateObject.setDate(dateObject.getDate() + 1)
-        formattedToDate = dateObject.toISOString().slice(0, 10)
+    if (convertTimeToMinutes(from) >= convertTimeToMinutes(to)) {
+        const utcDate = new Date(`${formattedToDate}T00:00:00Z`); // Treat as UTC start of day
+        utcDate.setUTCDate(utcDate.getUTCDate() + 1); // Safely add 1 day in UTC
+        formattedToDate = utcDate.toISOString().slice(0, 10); // Get YYYY-MM-DD
     }
 
     return {
         fromTimestamp: `${formattedFromDate} ${from}:00`,
         toTimestamp: `${formattedToDate} ${to}:00`
-    }
+    };
 }
+
 
 function convertToISOTime(timeString, day_) {
     day_ = new Date(day_)

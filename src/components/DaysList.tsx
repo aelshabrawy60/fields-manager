@@ -41,40 +41,24 @@ const DateRangeDropdown: React.FC<DateRangeProps> = ({
   
   const rgbColor = getRgbColor();
   
-  // Arabic day names
-  const arabicDayNames = [
-    'الأحد',    // Sunday
-    'الاثنين',  // Monday
-    'الثلاثاء', // Tuesday
-    'الأربعاء', // Wednesday
-    'الخميس',   // Thursday
-    'الجمعة',   // Friday
-    'السبت'     // Saturday
-  ];
 
   // Function to get all dates between from and to (excluding past dates)
   useEffect(() => {
     const getDatesInRange = (startDate: string, endDate: string) => {
+      // Define Arabic day names
+      const arabicDayNames = [
+        "الأحد",     // Sunday (0)
+        "الاثنين",   // Monday (1)
+        "الثلاثاء",  // Tuesday (2)
+        "الأربعاء",  // Wednesday (3)
+        "الخميس",    // Thursday (4)
+        "الجمعة",    // Friday (5)
+        "السبت"      // Saturday (6)
+      ];
+    
+      // Parse dates
       const start = new Date(startDate);
       const end = new Date(endDate);
-      end.setDate(end.getDate());
-      
-      // Get current date and time
-      const now = new Date();
-      
-      // Get today's date at the beginning of the day (midnight)
-      const today = new Date();
-      today.setHours(0, 0, 0, 0);
-      
-      // Get yesterday's date
-      const yesterday = new Date(today);
-      yesterday.setDate(yesterday.getDate() - 1);
-      
-      // Calculate hours passed since yesterday started
-      const hoursSinceYesterday = (now.getTime() - yesterday.getTime()) / (1000 * 60 * 60);
-      
-      // If less than 10 hours have passed since yesterday started, include yesterday
-      const cutoffDate = (hoursSinceYesterday - 24) < 10 ? yesterday : today;
       
       // Validate dates
       if (isNaN(start.getTime()) || isNaN(end.getTime())) {
@@ -82,14 +66,34 @@ const DateRangeDropdown: React.FC<DateRangeProps> = ({
         return [];
       }
       
-      const dateArray = [];
-      let currentDate = new Date(start);
+      // Get current date
+      const now = new Date();
+      const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      const yesterday = new Date(today);
+      yesterday.setDate(yesterday.getDate() - 1);
       
-      // Loop until reaching end date
-      while (currentDate <= end) {
-        // Only include dates that are at or after the cutoff date
+      // Calculate cutoff
+      const hoursSinceYesterday = (now.getTime() - yesterday.getTime()) / (1000 * 60 * 60);
+      const cutoffDate = (hoursSinceYesterday - 24) < 10 ? yesterday : today;
+      
+      const dateArray = [];
+      
+      // Create a new date object to iterate through the range
+      const currentDate = new Date(start);
+      
+      // Make sure end date is inclusive by setting it to the end of the day
+      const endDateAdjusted = new Date(end);
+      endDateAdjusted.setHours(23, 59, 59, 999);
+      
+      while (currentDate <= endDateAdjusted) {
         if (currentDate >= cutoffDate) {
-          const dateString = currentDate.toISOString().split('T')[0];
+          // Format date as YYYY-MM-DD
+          const year = currentDate.getFullYear();
+          const month = String(currentDate.getMonth() + 1).padStart(2, '0');
+          const day = String(currentDate.getDate()).padStart(2, '0');
+          const dateString = `${year}-${month}-${day}`;
+          
+          // Get day of week (0-6)
           const dayIndex = currentDate.getDay();
           
           dateArray.push({
@@ -102,6 +106,7 @@ const DateRangeDropdown: React.FC<DateRangeProps> = ({
         currentDate.setDate(currentDate.getDate() + 1);
       }
       
+      console.log("array of days", dateArray);
       return dateArray;
     };
 

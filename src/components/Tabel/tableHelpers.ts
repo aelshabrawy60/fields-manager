@@ -1,3 +1,5 @@
+import dayjs from "dayjs";
+
 // Convert 24-hour format to Arabic AM/PM format
 export const convertTo12HourFormat = (hour: number, minutes: number = 0): string => {
   const isPM = hour >= 12;
@@ -124,9 +126,15 @@ export const generateTimeSlotsNew = (
 
       
 
-      const toTime = new Date(sortedClosedSlots[sortedClosedSlots.length -1].to)
-      const toMinutes = toTime.getMinutes()
-      const toHours = toTime.getHours()
+      console.log("rawto", sortedClosedSlots[sortedClosedSlots.length -1].to)
+      //const toTime = new Date(sortedClosedSlots[sortedClosedSlots.length -1].to + "Z")
+      const raw = sortedClosedSlots[sortedClosedSlots.length -1].to
+
+      const [datePart, timePart] = raw.split("T");
+      const [year, month, day] = datePart.split("-").map(Number);
+      const [hour, minute, second] = timePart.split(":").map(Number);
+      const toMinutes = minute
+      const toHours = hour
       
       console.log(`${String(toHours).padStart(2, '0')}:${String(toMinutes).padStart(2, '0')}`, toStr)
       if(`${toHours}:${String(toMinutes).padStart(2, '0')}` != toStr){
@@ -136,6 +144,7 @@ export const generateTimeSlotsNew = (
 
   return slots
 };
+ 
 
 function generateSlots(start: string, end:string): TimeSlot[]{
   const startTime = timeToDecimal(start);
