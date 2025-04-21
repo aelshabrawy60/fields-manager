@@ -74,7 +74,7 @@ export async function POST(request) {
   
   const slot = await addSlot(payload.tableId, payload.name, payload.phone, payload.day, payload.from, payload.to, payload.groupId, calculateSlotPrice(timeDifference(payload.from, payload.to), pricing ,payload.from) ,payload.needDeposit)
 
-  if(payload.needDeposit){
+  if(payload.needDeposit && !payload.isManualDeposit){
     const response = await fetch('https://fields-manager-five.vercel.app/api/create_down_payment', {
       method: 'POST',
       headers: {
@@ -115,7 +115,7 @@ export async function POST(request) {
 }
 
 
-async function addSlot(tableId, name, phone, day, from, to, groupId, price ,needDeposit = false){
+async function addSlot(tableId, name, phone, day, from, to, groupId, price ,needDeposit = false, isManualDeposit = false){
   const {fromTimestamp, toTimestamp} = convertInputsToSupabaseDate(day,from, to)
   const {data, error} = await supabase.from('Slots').insert([{field_id: tableId, name: name, phone: phone, from: fromTimestamp, to: toTimestamp, group_id: groupId, status: needDeposit? 'pending' : 'confirmed', deposit: needDeposit, price: price}]).select();
   if(error){

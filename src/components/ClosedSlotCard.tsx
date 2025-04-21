@@ -1,26 +1,44 @@
 import { useEffect, useState } from "react"
 import { 
      AlertCircle, Edit, Trash2, 
-     X, Clock, User, Phone, Calendar
+     X, Clock, User, Phone, Calendar, CheckCircle
 } from 'react-feather';
 import { motion, AnimatePresence } from 'framer-motion';
-import { convertTo12HourFormat , decimalToTime} from "./Tabel/tableHelpers";
+import { convertTo12HourFormat, decimalToTime } from "./Tabel/tableHelpers";
+import axios from 'axios';
 
 interface ClosedSlotCardProps {
     name: string
     phone: string
     from: string
     to: string
+    slotId?: number
+    status?: string
+    isClient?: boolean
     onDelete: () => void
     onClose: () => void
     isDeletingSlot: boolean
+    onSuccess?: () => void
 }
 
-const ClosedSlotCard: React.FC<ClosedSlotCardProps> = ({name, phone, from, to, onDelete, onClose, isDeletingSlot}) => {
+const ClosedSlotCard: React.FC<ClosedSlotCardProps> = ({
+    name, 
+    phone, 
+    from, 
+    to, 
+    slotId, 
+    status, 
+    isClient = false,
+    onDelete, 
+    onClose, 
+    isDeletingSlot,
+    onSuccess
+}) => {
     const [isDeleteModalOpen, setIsDeleteModalOpen] = useState<boolean>(false);
     const [fromTime, setFromTime] = useState<string>()
     const [toTime, setToTime] = useState<string>()
     const [dayDate, setDayDate] = useState<string>()
+    const [isConfirming, setIsConfirming] = useState<boolean>(false);
 
     function timeToDecimal(dateTimeString: string) {
         const date = new Date(dateTimeString);
@@ -45,11 +63,28 @@ const ClosedSlotCard: React.FC<ClosedSlotCardProps> = ({name, phone, from, to, o
         setToTime(convertTo12HourFormat(toTime.hours, toTime.minutes))
 
         setDayDate(formatDate(from))
-
     },[])
 
     const handleDelete = () => {
         setIsDeleteModalOpen(true);
+    };
+
+    const handleConfirmPayment = async () => {
+        if (!slotId) return;
+        
+        setIsConfirming(true);
+        try {
+            await axios.post('/api/confirm_slot', { id: slotId });
+            if (onSuccess) {
+                onSuccess();
+            }
+            onClose();
+        } catch (error) {
+            console.error('Error confirming payment:', error);
+            alert('فشل تأكيد الدفع. يرجى المحاولة مرة أخرى.');
+        } finally {
+            setIsConfirming(false);
+        }
     };
 
     return(
@@ -72,6 +107,15 @@ const ClosedSlotCard: React.FC<ClosedSlotCardProps> = ({name, phone, from, to, o
                             <X size={20} className="text-gray-500" />
                         </button>
                     </div>
+                    
+                    {/* Status badge if status is pending */}
+                    {status === "pending" && (
+                        <div className="mb-4">
+                            <span className="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-yellow-100 text-yellow-800">
+                                في انتظار الدفع
+                            </span>
+                        </div>
+                    )}
                     
                     {/* Card content */}
                     <div className="space-y-6">
@@ -113,7 +157,30 @@ const ClosedSlotCard: React.FC<ClosedSlotCardProps> = ({name, phone, from, to, o
                     </div>
                     
                     {/* Action buttons */}
-                    <div className="mt-8 flex justify-end">
+                    <div className="mt-8 flex justify-end gap-3">
+                        {/* Only show confirm payment button if status is pending and user is not a client */}
+                        {status === "pending" && !isClient && (
+                            <button 
+                                onClick={handleConfirmPayment}
+                                className="flex items-center bg-green-50 hover:bg-green-100 text-green-600 px-4 py-2 rounded-lg transition-colors"
+                                disabled={isConfirming}
+                            >
+                                {isConfirming ? (
+                                    <span className="flex items-center">
+                                        <svg className="animate-spin -ml-1 mr-2 h-4 w-4 text-green-600" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                                            <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
+                                            <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                                        </svg>
+                                        جاري التأكيد...
+                                    </span>
+                                ) : (
+                                    <>
+                                        <CheckCircle size={18} className="mr-1 rtl:ml-1" />
+                                        <span>تأكيد الدفع</span>
+                                    </>
+                                )}
+                            </button>
+                        )}
                         <button 
                             onClick={handleDelete}
                             className="flex items-center bg-red-50 hover:bg-red-100 text-red-600 px-4 py-2 rounded-lg transition-colors"

@@ -24,6 +24,8 @@ interface fieldsData{
   depoist_wait_duration: number
   deposit_rule: string
   deposit_start_count: number
+  manual_deposit: boolean,
+  manual_deposit_message: string
 }
 interface sharedTableData{
     id: number, 
@@ -118,7 +120,7 @@ const FieldSchedule = () => {
       setIsLoadingFields(true)
       const {data, error} = await supabase
         .from("Fields")
-        .select("id, name, working_from, working_to, min_unit, need_deposit, hour_deposit_amount, depoist_wait_duration, deposit_rule, deposit_start_count")
+        .select("id, name, working_from, working_to, min_unit, need_deposit, hour_deposit_amount, depoist_wait_duration, deposit_rule, deposit_start_count, manual_deposit, manual_deposit_message")
         .in('id', sharedTableDate?.fields || [])
         .order('id', { ascending: true }) // Sort by id in ascending order
       
@@ -136,7 +138,9 @@ const FieldSchedule = () => {
         hour_deposit_amount: field.hour_deposit_amount,
         depoist_wait_duration: field.depoist_wait_duration,
         deposit_rule: field.deposit_rule,
-        deposit_start_count: field.deposit_start_count
+        deposit_start_count: field.deposit_start_count,
+        manual_deposit: field.manual_deposit,
+        manual_deposit_message: field.manual_deposit_message
       }))
   
       console.log("mapped data", mappedData)
@@ -300,6 +304,8 @@ const FieldSchedule = () => {
               depositAmount={fieldsData[0].hour_deposit_amount}
               depositType={fieldsData[0].deposit_rule}
               depositStartCount={fieldsData[0].deposit_start_count}
+              isManualDeposit={fieldsData[0].manual_deposit}
+              manual_deposit_message={fieldsData[0].manual_deposit_message}
               isPrivate={sharedTableDate.private}
               primary_color={groupData?.primary_color}
               secondary_color={groupData?.secondary_color}
@@ -317,6 +323,8 @@ const FieldSchedule = () => {
               depositAmount={fieldsData.find(field=> field.id == fieldId)?.hour_deposit_amount}
               depositType={fieldsData.find(field=> field.id == fieldId)?.deposit_rule}
               depositStartCount={fieldsData.find(field=> field.id == fieldId)?.deposit_start_count}
+              isManualDeposit={fieldsData.find(field=> field.id == fieldId)?.manual_deposit}
+              manual_deposit_message={fieldsData.find(field=> field.id == fieldId)?.manual_deposit_message}
               isPrivate={sharedTableDate.private}
               primary_color={groupData?.primary_color}
               secondary_color={groupData?.secondary_color}

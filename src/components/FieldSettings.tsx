@@ -18,6 +18,9 @@ interface FieldSettingsData {
   // New fields for deposit type and allowed cancel count (for "some")
   deposit_rule: 'all' | 'some';
   deposit_start_count: number;
+  // New fields for manual deposit
+  manual_deposit: boolean;
+  manual_deposit_message: string;
 }
 
 interface FieldSettingsProps {
@@ -55,7 +58,9 @@ const FieldSettings: React.FC<FieldSettingsProps> = ({ fieldId }) => {
           hour_deposit_amount, 
           depoist_wait_duration,
           deposit_rule,
-          deposit_start_count
+          deposit_start_count,
+          manual_deposit,
+          manual_deposit_message
         `)
         .eq('id', fieldId)
         .single();
@@ -69,7 +74,7 @@ const FieldSettings: React.FC<FieldSettingsProps> = ({ fieldId }) => {
     }
   };
 
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => {
     if (!settings) return;
     const { name, value, type } = e.target;
 
@@ -77,8 +82,8 @@ const FieldSettings: React.FC<FieldSettingsProps> = ({ fieldId }) => {
 
     if (type === 'checkbox') {
       parsedValue = (e.target as HTMLInputElement).checked;
-    } else if (name === 'working_from' || name === 'working_to' || name === 'hour_price' || name === 'deposit_rule') {
-      // For select and time/text inputs we keep the value as is.
+    } else if (name === 'working_from' || name === 'working_to' || name === 'hour_price' || name === 'deposit_rule' || name === 'manual_deposit_message') {
+      // For select, textarea, and time/text inputs we keep the value as is.
       parsedValue = value;
     } else {
       parsedValue = parseFloat(value);
@@ -121,6 +126,11 @@ const FieldSettings: React.FC<FieldSettingsProps> = ({ fieldId }) => {
           return;
         }
       }
+      // Validate manual deposit message when manual_deposit is true
+      if (settings.manual_deposit && (!settings.manual_deposit_message || settings.manual_deposit_message.trim() === '')) {
+        setError('يجب إدخال رسالة للعميل عند اختيار العربون اليدوي');
+        return;
+      }
     }
 
     try {
@@ -141,7 +151,9 @@ const FieldSettings: React.FC<FieldSettingsProps> = ({ fieldId }) => {
           hour_deposit_amount: settings.hour_deposit_amount,
           depoist_wait_duration: settings.depoist_wait_duration,
           deposit_rule: settings.deposit_rule,
-          deposit_start_count: settings.deposit_rule === 'some' ? settings.deposit_start_count : 0
+          deposit_start_count: settings.deposit_rule === 'some' ? settings.deposit_start_count : 0,
+          manual_deposit: settings.manual_deposit || false,
+          manual_deposit_message: settings.manual_deposit_message || ''
         })
         .eq('id', fieldId);
 
@@ -356,7 +368,7 @@ const FieldSettings: React.FC<FieldSettingsProps> = ({ fieldId }) => {
 
         {/* Other settings fields … */}
         {/* Deposit Section */}
-        <div className="space-y-1 border-t pt-4 mt-4">
+        <div className="space-y-5 border-t pt-4 mt-4">
           <div className="flex items-center mb-3">
             <input
               type="checkbox"
@@ -445,6 +457,40 @@ const FieldSettings: React.FC<FieldSettingsProps> = ({ fieldId }) => {
                     />
                   </div>
                   <p className="text-sm text-gray-500 mt-1">يجب أن يكون الرقم أكبر من 1</p>
+                </div>
+              )}
+
+              {/* New Manual Deposit Option */}
+              <div className="flex items-center mt-10">
+                <input
+                  type="checkbox"
+                  id="manual_deposit"
+                  name="manual_deposit"
+                  checked={settings.manual_deposit || false}
+                  onChange={handleChange}
+                  className="h-5 w-5 text-blue-600 focus:ring-blue-500 border-gray-300 rounded"
+                />
+                <label htmlFor="manual_deposit" className="mr-2 block text-gray-700 font-medium">
+                  عربون يدوي
+                </label>
+              </div>
+
+              {/* Conditional Field for Manual Deposit Message */}
+              {settings.manual_deposit && (
+                <div className="space-y-1 mt-3">
+                  <label htmlFor="manual_deposit_message" className="block text-gray-700 font-medium">
+                    رسالة للعميل
+                  </label>
+                  <textarea
+                    id="manual_deposit_message"
+                    name="manual_deposit_message"
+                    value={settings.manual_deposit_message || ''}
+                    onChange={handleChange}
+                    rows={4}
+                    className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    placeholder="أدخل رسالة العربون اليدوي للعميل هنا..."
+                  />
+                  <p className="text-sm text-gray-500 mt-1">يظهر للعميل عند الحجز</p>
                 </div>
               )}
             </>

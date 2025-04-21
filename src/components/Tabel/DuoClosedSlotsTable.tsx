@@ -39,6 +39,8 @@ interface DuoClosedSlotsTableProps {
   depositType? : string;
   depositStartCount? : number
   depositAmount? :number
+  isManualDeposit?: boolean;
+  manual_deposit_message?: string
   isPrivate?: boolean;
   primary_color?: string;
   secondary_color?: string;
@@ -70,7 +72,9 @@ const DuoClosedSlotsTable: React.FC<DuoClosedSlotsTableProps> = ({
   needDeposit2 = false,
   depositType = "all",
   depositStartCount = 4,
+  isManualDeposit = false,
   depositAmount = null,
+  manual_deposit_message = null,
   client = false,
   isPrivate = false,
   primary_color = null,
@@ -90,6 +94,7 @@ const DuoClosedSlotsTable: React.FC<DuoClosedSlotsTableProps> = ({
   const [selectedNeedDeposit, setSelectedNeedDeposit] = useState<boolean>(false);
   const [selectedDepositType, setSelectedDepositType] = useState<string>("")
   const [selectedDepositStartCount, setSelectedDepositStartCount] = useState<number>(4)
+  const [selectedIsManualDeposit, setSelectedIsManualDeposit] = useState(false)
 
   const [isDeletingSlot, setIsDeletingSlot] = useState<boolean>(false);
   const [isClosedSlotModalOpen, setIsClosedSlotModalOpen] = useState<boolean>(false);
@@ -179,6 +184,7 @@ const DuoClosedSlotsTable: React.FC<DuoClosedSlotsTableProps> = ({
     setSelectedNeedDeposit(needDeposit);
     setSelectedDepositType(depositType)
     setSelectedDepositStartCount(depositStartCount)
+    setSelectedIsManualDeposit(isManualDeposit)
     setIsModalOpen(true);
   };
 
@@ -384,6 +390,8 @@ const DuoClosedSlotsTable: React.FC<DuoClosedSlotsTableProps> = ({
               tableId: selectedFieldId,
               needDeposit: selectedNeedDeposit,
               depositAmount: depositAmount? depositAmount : 0,
+              isManualDeposit: selectedIsManualDeposit,
+              manual_deposit_message: manual_deposit_message,
               isPrivate: isPrivate,
               depositType: selectedDepositType,
               depositStartCount: selectedDepositStartCount

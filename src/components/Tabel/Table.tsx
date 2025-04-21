@@ -37,6 +37,8 @@ interface ClosedSlotsTableProps {
   depositType? : string
   depositAmount? :number
   depositStartCount? : number
+  isManualDeposit? : boolean
+  manual_deposit_message?: string,
   isPrivate? : boolean
   primary_color?: string;
   secondary_color?: string;
@@ -54,7 +56,7 @@ interface SelectedSlotInfo {
   to: string;
 }
 
-const ClosedSlotsTable: React.FC<ClosedSlotsTableProps> = ({groupId ,fieldId, selectedDate, minUnit = 30 , workingFrom = 12, workingTo = 4, needDeposit = false, depositAmount = null, depositType= "all", depositStartCount = 4 ,client = false, isPrivate = false, primary_color= null, secondary_color= null}) => {
+const ClosedSlotsTable: React.FC<ClosedSlotsTableProps> = ({groupId ,fieldId, selectedDate, minUnit = 30 , workingFrom = 12, workingTo = 4, needDeposit = false, depositAmount = null, isManualDeposit = false , depositType= "all", depositStartCount = 4, manual_deposit_message = null ,client = false, isPrivate = false, primary_color= null, secondary_color= null}) => {
   const [closedSlots, setClosedSlots] = useState<ClosedSlot[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
@@ -79,16 +81,16 @@ const ClosedSlotsTable: React.FC<ClosedSlotsTableProps> = ({groupId ,fieldId, se
     if (closedSlot) {
       if(!client || client && closedSlot.phone == phone){
         setSlotToDelete(closedSlot);
-        setIsClosedSlotModalOpen(true)
+        setIsClosedSlotModalOpen(true);
         return;
       }
-      return
+      return;
     }
-
+  
     if (timeSlot.length < 5) {
       timeSlot = "0" + timeSlot;
     }
-
+  
     const dateToUse = new Date(selectedDate);
     if (isNextDay) {
       dateToUse.setDate(dateToUse.getDate() + 1);
@@ -97,18 +99,16 @@ const ClosedSlotsTable: React.FC<ClosedSlotsTableProps> = ({groupId ,fieldId, se
     const month = String(dateToUse.getMonth() + 1).padStart(2, '0');
     const year = dateToUse.getFullYear();
     const formattedDate = `${day}-${month}-${year}`;
-
+  
     let nextTimeSlot = "";
     if (index + 1 < timeSlots.length) {
       nextTimeSlot = timeSlots[index + 1].time24;
-      console.log("nextTimeSlot", nextTimeSlot)
-    }else{
-      nextTimeSlot = decimalToTime(workingTo)
+    } else {
+      nextTimeSlot = decimalToTime(workingTo);
     }
-
+  
     if (nextTimeSlot.length < 5) {
       nextTimeSlot = "0" + nextTimeSlot;
-      console.log(nextTimeSlot)
     }
     setSelectedSlot({
       date: formattedDate,
@@ -343,6 +343,8 @@ const ClosedSlotsTable: React.FC<ClosedSlotsTableProps> = ({groupId ,fieldId, se
               depositAmount: depositAmount? depositAmount : 0,
               depositType: depositType,
               depositStartCount: depositStartCount,
+              isManualDeposit: isManualDeposit,
+              manual_deposit_message: manual_deposit_message,
               isPrivate: isPrivate,
             }}
             primary_color={primary_color || ''}
@@ -374,9 +376,21 @@ const ClosedSlotsTable: React.FC<ClosedSlotsTableProps> = ({groupId ,fieldId, se
         )
       )}
 
-      {isClosedSlotModalOpen &&(
-        <ClosedSlotCard name={slotToDelete?.name || ""} from={slotToDelete?.from || ""} to={slotToDelete?.to || ""} phone={slotToDelete?.phone || ""} onDelete={handleDeleteSlot} onClose={handleCloseClosedSlotModal} isDeletingSlot={isDeletingSlot}/>
-      )}      
+      {isClosedSlotModalOpen && (
+        <ClosedSlotCard 
+          name={slotToDelete?.name || ""} 
+          from={slotToDelete?.from || ""} 
+          to={slotToDelete?.to || ""} 
+          phone={slotToDelete?.phone || ""} 
+          slotId={slotToDelete?.id} 
+          status={slotToDelete?.status} 
+          isClient={client}
+          onDelete={handleDeleteSlot} 
+          onClose={handleCloseClosedSlotModal} 
+          isDeletingSlot={isDeletingSlot}
+          onSuccess={refreshClosedSlots}
+        />
+      )}
     </div>
   );
 };
