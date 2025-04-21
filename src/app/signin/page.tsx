@@ -129,13 +129,6 @@ const SignInPage = () => {
                             </div>
 
                             <SignInWithGoogleButton loading={loading}/>
-
-                            <div className="mt-[20px] text-sm text-gray-600">
-                                ليس لديك حساب؟{' '}
-                                <Link href="/signup" className="text-[#1db954] hover:underline">
-                                    سجل الآن
-                                </Link>
-                            </div>
                         </form>
                     </div>
                 </div>
