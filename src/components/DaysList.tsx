@@ -4,6 +4,7 @@ interface DateRangeProps {
   from: string; // Format: "YYYY-MM-DD"
   to: string;   // Format: "YYYY-MM-DD"
   onDateSelect?: (date: string) => void;
+  onCalcDays : (status: boolean) => void;
   initialSelectedDate?: string; // Optional initial selected date
   placeholder?: string;
   color?: string; // Hex color code (e.g. "#008000" for green)
@@ -15,7 +16,8 @@ const DateRangeDropdown: React.FC<DateRangeProps> = ({
   onDateSelect,
   initialSelectedDate = null,
   placeholder = "اختر التاريخ",
-  color = "#10B981" // Default to green if no color is provided
+  color = "#10B981", // Default to green if no color is provided
+  onCalcDays
 }) => {
   const [dates, setDates] = useState<Array<{ date: string, dayName: string }>>([]);
   const [selectedDate, setSelectedDate] = useState<string | null>(initialSelectedDate || from);
@@ -111,6 +113,8 @@ const DateRangeDropdown: React.FC<DateRangeProps> = ({
     };
 
     const filteredDates = getDatesInRange(from, to);
+
+    onCalcDays(filteredDates.length > 0? true: false)
     setDates(filteredDates);
     
   }, [from, to]); // Remove selectedDate from dependencies here
