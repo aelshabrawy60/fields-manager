@@ -64,13 +64,26 @@ const SignInPage = () => {
         <div dir="rtl" lang="ar">
             <div className="min-h-screen bg-gradient-to-br from-[#134e5e] to-[#1db954] py-5 flex justify-center items-center font-[Tajawal]">
                 <div className="bg-white/95 rounded-2xl w-[95%] max-w-[550px] shadow-xl overflow-hidden relative">
-                    <div className="bg-gradient-to-l from-[#1db954] to-[#134e5e] text-white py-6 px-8 text-center relative overflow-hidden">
-                        <h1 className="text-[1.9rem] mb-[10px] font-bold relative z-10">تسجيل الدخول إلى نظام حجز الملاعب الذكي</h1>
+                    <div className=" bg-white text-white py-6 px-8 text-center relative overflow-hidden">
+                        <div className="flex justify-center items-center">
+                            <img src='logo.svg' width={150} alt="Logo" />
+                        </div>
                     </div>
 
+
                     <div className="p-[30px] text-center">
-                        <div className="flex justify-center mb-[25px] items-center">
-                            <img src='logo.svg' width={150} alt="Logo" />
+                        
+                        <div className="mb-[30px] relative z-10">قم بادارة حجوزات ملعبك بكل سهولة</div>
+
+                        <SignInWithGoogleButton loading={loading}/>
+
+                        <div className="relative my-6">
+                                <div className="absolute inset-0 flex items-center">
+                                    <div className="w-full border-t border-gray-300"></div>
+                                </div>
+                                <div className="relative flex justify-center text-sm">
+                                    <span className="px-2 bg-white text-gray-500">أو</span>
+                                </div>
                         </div>
 
                         <form className='text-right' action="">
@@ -119,16 +132,9 @@ const SignInPage = () => {
                                 {loading ? 'جاري تسجيل الدخول...' : 'تسجيل الدخول'}
                             </button>
 
-                            <div className="relative my-6">
-                                <div className="absolute inset-0 flex items-center">
-                                    <div className="w-full border-t border-gray-300"></div>
-                                </div>
-                                <div className="relative flex justify-center text-sm">
-                                    <span className="px-2 bg-white text-gray-500">أو</span>
-                                </div>
-                            </div>
+                           
 
-                            <SignInWithGoogleButton loading={loading}/>
+                            
                         </form>
                     </div>
                 </div>
