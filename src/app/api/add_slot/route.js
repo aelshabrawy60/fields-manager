@@ -30,8 +30,15 @@ export async function POST(request) {
   }
 
   
+  
   const payload = body
   // check if its avaliabel
+
+  // DST EGYPT GMT +2 -> GMT +3
+  if(payload.day == "25-04-2025" && payload.from == "00:00"){
+    return NextResponse.json({message: 'هذا الموعد غير متاح بسبب تغيير الساعة'}, {status: 401})
+  }
+
 
   let pricing = null
 

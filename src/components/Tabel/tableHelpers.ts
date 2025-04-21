@@ -103,9 +103,15 @@ export const generateTimeSlotsNew = (
           const fromMinutes = fromTime.getMinutes()
           const fromHours = fromTime.getHours()
 
-          const toTime = new Date(sortedClosedSlots[i].to)
-          const toMinutes = toTime.getMinutes()
-          const toHours = toTime.getHours()
+          //const toTime = new Date(sortedClosedSlots[i].to)
+          //const toMinutes = toTime.getMinutes()
+          //const toHours = toTime.getHours()
+
+          const [datePart, timePart] = sortedClosedSlots[i].to.split("T");
+          const [year, month, day] = datePart.split("-").map(Number);
+          const [hour, minute, second] = timePart.split(":").map(Number);
+          const toMinutes = minute
+          const toHours = hour
 
           //slots.push(...generateSlots(`${fromHours}:${fromMinutes}`, `${toHours}:${toMinutes}`))
           slots.push({
@@ -114,10 +120,18 @@ export const generateTimeSlotsNew = (
           });
 
           if(i < sortedClosedSlots.length - 1){
-            const fromTime2 = new Date(sortedClosedSlots[i + 1].from)
-            const fromMinutes2 = fromTime2.getMinutes()
-            const fromHours2 = fromTime2.getHours()
+            //const fromTime2 = new Date(sortedClosedSlots[i + 1].from)
+            //const fromMinutes2 = fromTime2.getMinutes()
+            //const fromHours2 = fromTime2.getHours()
 
+            const [datePart, timePart] = sortedClosedSlots[i + 1].from.split("T");
+            const [year, month, day] = datePart.split("-").map(Number);
+            const [hour, minute, second] = timePart.split(":").map(Number);
+            const fromMinutes2 = minute
+            const fromHours2 = hour
+
+            console.log("original from to", sortedClosedSlots[i + 1].from, "from to", fromHours2)
+            console.log("original to", sortedClosedSlots[i].to, "to to", toHours)
             if(`${toHours}:${toMinutes}` != `${fromHours2}:${fromMinutes2}`){
               slots.push(...generateSlots(`${toHours}:${toMinutes}`, `${fromHours2}:${fromMinutes2}`))
             }
@@ -151,6 +165,8 @@ function generateSlots(start: string, end:string): TimeSlot[]{
   const startTime = timeToDecimal(start);
   const endTime = timeToDecimal(end)
   const slots: TimeSlot[] = [];
+  console.log("start time", startTime)
+  console.log("endTime", endTime)
 
   // Handle cases where the range crosses midnight
   if (endTime <= startTime) {
@@ -237,6 +253,7 @@ function generateSlots(start: string, end:string): TimeSlot[]{
       }
     }
   }
+  console.log("returned slots", slots)
   return slots
 }
 
