@@ -27,6 +27,7 @@ export async function POST(request) {
     const { groupId, filter } = body;
 
     const records = await getRecords(groupId, filter);
+    const reset = await resetUnseenCount(groupId)
 
     return NextResponse.json({ records }, { status: 200 });
 }
@@ -64,4 +65,22 @@ async function getRecords(groupId, filter) {
     }
 
     return data;
+}
+
+
+async function resetUnseenCount(groupId) {
+    try {
+      const { error } = await supabase
+        .from("Group")
+        .update({ unseen_count: 0 })
+        .eq("id", groupId);
+
+      if (error) {
+        console.error("Error resetting unseen count:", error);
+        return;
+      }
+
+    } catch (err) {
+      console.error("Failed to reset unseen count:", err);
+    }
 }

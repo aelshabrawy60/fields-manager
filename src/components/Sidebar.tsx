@@ -12,6 +12,7 @@ import MessagesCounter from './MessagesCounter';
 import { useAuth } from '@/context/AuthContext';
 import SignInPage from '@/app/signin/page'
 import Loading from '@/components/Loading'
+import UnseenCount from './UnseenCount';
 
 // Define types for menu items
 export interface SidebarItem {
@@ -271,9 +272,7 @@ const Sidebar: React.FC<SidebarProps> = ({
                   )}
                 </div>
                 {item.badge && (expanded || isMobile) && (
-                  <span className="bg-blue-100 text-green-800 text-xs font-medium px-2.5 py-0.5 rounded-full">
-                    {item.badge}
-                  </span>
+                  <UnseenCount groupId={groupId}/>
                 )}
               </div>
             </Link>
