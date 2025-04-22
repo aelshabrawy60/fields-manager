@@ -33,7 +33,7 @@ export async function POST(request) {
 }
 
 async function getRecords(groupId, filter) {
-    let query = supabase.from("ActivityLog").select("*").eq("group_id", groupId);
+    let query = supabase.from("activity_log_with_status").select("*").eq("group_id", groupId);
 
     if (filter) {
         const now = new Date();

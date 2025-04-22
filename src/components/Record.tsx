@@ -1,6 +1,7 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { format } from 'date-fns';
 import { ar } from 'date-fns/locale';
+import axios from 'axios';
 
 interface FieldName {
   id: number,
@@ -18,6 +19,8 @@ interface RecordProps {
   group_id: number;
   field_id: number;
   fieldsNames: FieldName[] | undefined
+  status: string;
+  onSuccess?: () => void;
 }
 
 const Record: React.FC<RecordProps> = ({
@@ -29,7 +32,13 @@ const Record: React.FC<RecordProps> = ({
   created_at,
   field_id,
   fieldsNames,
+  status: initialStatus,
+  slot_id,
+  onSuccess,
 }) => {
+  const [isConfirming, setIsConfirming] = useState(false);
+  const [status, setStatus] = useState(initialStatus);
+
   // Format date to Arabic format with AM/PM
   const formatDateToArabic = (dateString: string) => {
     try {
@@ -88,10 +97,50 @@ const Record: React.FC<RecordProps> = ({
     }
   };
 
+  // Get status styling
+  const getStatusStyle = () => {
+    if (status === "pending") {
+      return {
+        color: 'bg-yellow-50 border-yellow-300',
+        textColor: 'text-yellow-700',
+        borderColor: 'border-yellow-300'
+      };
+    }
+    return {
+      color: '',
+      textColor: '',
+      borderColor: ''
+    };
+  };
+
   const { emoji, color, textColor, actionText } = getActionDetails();
+  const statusStyle = getStatusStyle();
+
+  // Override color if status is pending
+  const cardColor = status === "pending" ? statusStyle.color : color;
+  
+  const handleConfirmPayment = async () => {
+    if (!slot_id) return;
+    
+    setIsConfirming(true);
+    try {
+      await axios.post('/api/confirm_slot', { id: slot_id });
+      // Update local status to remove pending state
+      setStatus('confirmed');
+      
+      if (onSuccess) {
+        onSuccess();
+      }
+    } catch (error) {
+      console.error('Error confirming payment:', error);
+      alert('فشل تأكيد الدفع. يرجى المحاولة مرة أخرى.');
+    } finally {
+      setIsConfirming(false);
+    }
+  };
 
   return (
-    <div className={`mb-3 rounded-lg border shadow-sm ${color}`}>
+    <div className={`mb-3 rounded-lg border shadow-sm ${cardColor}`}>
       <div className="p-3">
         {/* Header with action type and time */}
         <div className="flex justify-between items-center mb-2">
@@ -101,6 +150,20 @@ const Record: React.FC<RecordProps> = ({
           </div>
           <span className="text-xs text-gray-500">{fieldName}</span>
         </div>
+        
+        {/* Status indicator for pending */}
+        {status === "pending" && (
+          <div className={`mb-2 py-1 px-2 rounded-md inline-block ${statusStyle.textColor} ${statusStyle.color} border ${statusStyle.borderColor}`}>
+            <span className="text-sm font-medium">في انتظار تأكيد الدفع</span>
+          </div>
+        )}
+        
+        {/* Success message after confirmation */}
+        {status === "confirmed" && initialStatus === "pending" && (
+          <div className="mb-2 py-1 px-2 rounded-md inline-block text-green-700 bg-green-50 border border-green-300">
+            <span className="text-sm font-medium">تم تأكيد الدفع</span>
+          </div>
+        )}
         
         {/* Name and booking details */}
         <div className="mb-2">
@@ -125,6 +188,19 @@ const Record: React.FC<RecordProps> = ({
             <span dir="ltr">{phone}</span>
           </div>
         </div>
+        
+        {/* Confirmation button for pending status */}
+        {status === "pending" && (
+          <div className="mt-3">
+            <button
+              onClick={handleConfirmPayment}
+              disabled={isConfirming}
+              className="w-full py-2 bg-green-600 hover:bg-green-700 text-white font-medium rounded-md transition-colors"
+            >
+              {isConfirming ? 'جاري التأكيد...' : 'تأكيد الدفع'}
+            </button>
+          </div>
+        )}
       </div>
     </div>
   );

@@ -20,6 +20,7 @@ interface RecordData {
   to: string;
   group_id: number;
   field_id: number;
+  slot_status: string;
 }
 
 interface FieldName {
@@ -194,6 +195,7 @@ const Records: React.FC<RecordsProps> = ({ groupId }) => {
             group_id={record.group_id}
             field_id={record.field_id}
             fieldsNames={fieldsNames} // Pass fieldsNames down
+            status={record.slot_status}
           />
         ))
       )}
