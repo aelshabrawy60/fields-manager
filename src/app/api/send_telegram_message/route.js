@@ -18,14 +18,29 @@ export async function POST(request) {
     const chatId = await fetchChatId(record.group_id);
 
     // Increment unseen_count in Group table
-    const { data: updateData, error: updateError } = await supabase
+    // First fetch the current value
+    const { data: groupData, error: fetchError } = await supabase
       .from("Group")
-      .update({ unseen_count: supabase.rpc('increment', { x: 1 }) })
-      .eq("id", record.group_id);
+      .select("unseen_count")
+      .eq("id", record.group_id)
+      .single();
     
-    if (updateError) {
-      console.error('Error updating unseen_count:', updateError);
-      // Continue with sending the message even if updating count fails
+    if (fetchError) {
+      console.error('Error fetching group data:', fetchError);
+    } else {
+      // Calculate the new count (if current count is null, start with 1)
+      const currentCount = groupData.unseen_count || 0;
+      const newCount = currentCount + 1;
+      
+      // Update the unseen_count
+      const { error: updateError } = await supabase
+        .from("Group")
+        .update({ unseen_count: newCount })
+        .eq("id", record.group_id);
+      
+      if (updateError) {
+        console.error('Error updating unseen_count:', updateError);
+      }
     }
 
     const fieldData = await fetchFieldData(record.field_id);
