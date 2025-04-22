@@ -1,5 +1,3 @@
-// src/app/api/send_telegram_message/route.js
-
 import { NextResponse } from 'next/server';
 import axios from 'axios';
 import { fetchFieldData, createHTMLTable, create_message, createTableImg } from './helpers';
@@ -13,13 +11,22 @@ export async function POST(request) {
     
     console.log("record", record)
     
-    
-
     // Telegram bot token
     const botToken = "7814850649:AAGf4nAZXcJME-jiHlC7Td917yNVW1g_UF8";
     
     // Use username as chat ID
     const chatId = await fetchChatId(record.group_id);
+
+    // Increment unseen_count in Group table
+    const { data: updateData, error: updateError } = await supabase
+      .from("Group")
+      .update({ unseen_count: supabase.rpc('increment', { x: 1 }) })
+      .eq("id", record.group_id);
+    
+    if (updateError) {
+      console.error('Error updating unseen_count:', updateError);
+      // Continue with sending the message even if updating count fails
+    }
 
     const fieldData = await fetchFieldData(record.field_id);
 
@@ -79,7 +86,6 @@ export async function POST(request) {
     );
   }
 }
-
 
 async function fetchChatId(groupId) {
   const {data, error} = await supabase.from("Group").select("telegram_username").eq("id", groupId)
