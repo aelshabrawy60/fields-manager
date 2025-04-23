@@ -20,10 +20,11 @@ interface AddFieldProps {
   groupId: number
   fieldsData: Field[];
   groupsData?: Group[];
+  onBoard?: boolean;
   onFieldAdded?: () => void;
 }
 
-const AddField: React.FC<AddFieldProps> = ({ onFieldAdded, fieldsData, groupsData = [], groupId }) => {
+const AddField: React.FC<AddFieldProps> = ({ onFieldAdded, fieldsData, groupsData = [], groupId, onBoard = false }) => {
   // Form state
   const [name, setName] = useState('');
   const [hourPrice, setHourPrice] = useState('')
@@ -40,7 +41,7 @@ const AddField: React.FC<AddFieldProps> = ({ onFieldAdded, fieldsData, groupsDat
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
-  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [isModalOpen, setIsModalOpen] = useState(onBoard);
   const [currentStep, setCurrentStep] = useState(1);
   const [touched, setTouched] = useState<Record<string, boolean>>({});
   

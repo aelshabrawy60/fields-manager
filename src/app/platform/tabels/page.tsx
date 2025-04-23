@@ -7,6 +7,9 @@ import SignInPage from '@/app/signin/page';
 import { useAuth } from '@/context/AuthContext';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
+import Onboarding0 from '@/components/Onboarding0';
+import Onboarding1 from '@/components/Onboarding1';
+import Onboarding2 from '@/components/Onboarding2';
 
 interface fieldsData{
   id: string,
@@ -52,8 +55,9 @@ const FieldSchedule = () => {
   const [fieldsData, setFieldsData] = useState<fieldsData[]>([])
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const [isLoadingFields, setIsLoadingFields] = useState<boolean>(true)
+  const [currentOnBoardSteps, setCurrentOnBoardSteps] = useState<number>()
   const router = useRouter();
-  const {user, groupId, role ,loading} = useAuth()
+  const {user, groupId, role ,loading, onboardStep, onboardTableLink} = useAuth()
   const supabase = createClient();
 
   
@@ -115,13 +119,12 @@ const FieldSchedule = () => {
         extractHour(selectedField.workingTo)
       ]);
     }
-
   }, [fieldsData, fieldId])
   
   // Loading simulation when changing filters
   useEffect(() => {
     setIsLoading(true);
-    const timer = setTimeout(() => setIsLoading(false), 500);
+    const timer = setTimeout(() => setIsLoading(false), 50);
     return () => clearTimeout(timer);
   }, [fieldId, selectedDate]);
 
@@ -136,6 +139,18 @@ const FieldSchedule = () => {
 
   if(user == null && !loading){
     router.push('/signin')
+  }
+
+  if(onboardStep == 0){
+    return <Onboarding0/>
+  }
+
+  if(onboardStep == 1){
+    return <Onboarding1/>
+  }
+
+  if(onboardStep == 2){
+    return <Onboarding2 groupId={groupId} link={onboardTableLink}/>
   }
 
   if (loading) {
