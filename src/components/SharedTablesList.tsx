@@ -14,6 +14,9 @@ interface SharedTable {
   private: boolean;
   created_at: string;
 }
+interface GroupData{
+  primary_color: string
+}
 
 const SharedTablesList = () => {
   const [tables, setTables] = useState<SharedTable[]>([]);
@@ -22,6 +25,7 @@ const SharedTablesList = () => {
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
   const [selectedTable, setSelectedTable] = useState<SharedTable | null>(null);
+  const [groupData, setGroupData] = useState<GroupData>()
   const { groupId } = useAuth();
 
   // Fetch tables when component mounts
@@ -48,6 +52,7 @@ const SharedTablesList = () => {
       }
 
       setTables(Array.isArray(data.tables) ? data.tables : []);
+      setGroupData(data.group)
     } catch (err) {
       setError(err instanceof Error ? err.message : 'An error occurred');
       setTables([]);
@@ -169,7 +174,7 @@ const SharedTablesList = () => {
                 
                 <button
                   onClick={(e) => {
-                    const link = `${window.location.origin}/public_table/${table.hashed_id}`;
+                    const link = `${window.location.origin}/public_table/${table.hashed_id  + `?p=${groupData?.primary_color.slice(1)}`}`;
                     navigator.clipboard.writeText(link);
                     const button = e.currentTarget;
                     const originalText = button.innerText;

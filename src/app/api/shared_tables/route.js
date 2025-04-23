@@ -2,7 +2,6 @@
 import { NextResponse } from 'next/server';
 import { supabase } from '../../../lib/supabase';
 import { isFieldsDuo } from './helper';
-import { id } from 'date-fns/locale';
 
 /**
  * CREATE - POST endpoint to create a new shared table
