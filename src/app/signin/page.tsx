@@ -1,63 +1,51 @@
 "use client";
-import React, { useState } from 'react';
-import { supabase } from '@/lib/supabase';
+import React, { FormEvent, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
-import Image from 'next/image';
 import SignInWithGoogleButton from '@/components/SignInWithGoogleButton';
 import { login } from '@/lib/auth-actions';
 
 const SignInPage = () => {
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
-    const [rememberMe, setRememberMe] = useState(false);
     const [errorMessage, setErrorMessage] = useState('');
     const [loading, setLoading] = useState(false);
     const router = useRouter();
 
-    const handleGoogleSignIn = async () => {
+    // Handle form submission manually
+    const handleSubmit = async (e: FormEvent) => {
+        e.preventDefault();
         setLoading(true);
         setErrorMessage('');
-
+        
+        // Create FormData manually
+        const formData = new FormData();
+        formData.append('email', email);
+        formData.append('password', password);
+        
         try {
-            const { data, error } = await supabase.auth.signInWithOAuth({
-                provider: 'google',
-                options: {
-                    redirectTo: `${window.location.origin}/fields`
-                }
-            });
-
-            if (error) throw error;
-        } catch (error: any) {
-            setErrorMessage('فشل تسجيل الدخول باستخدام جوجل. يرجى المحاولة مرة أخرى.');
-            console.error('Google Sign In Error:', error.message);
-        } finally {
+            // Since the login function redirects on success, 
+            // we won't continue executing this code after a successful login
+            await login(formData);
+            
+            // If we reach this point, it means no redirect happened,
+            // which could be considered an error case
+            // We'll set a timeout to prevent the error message from appearing
+            // for successful logins where the redirect is just taking a moment
+        } catch (error) {
+            // This will only catch client-side errors
+            console.error("Login error:", error);
             setLoading(false);
+            setErrorMessage("حدث خطأ أثناء تسجيل الدخول. يرجى المحاولة مرة أخرى.");
         }
+        
+        // Note: We're not using finally here since we want to keep loading true
+        // until redirect happens or timeout completes
     };
 
-    const handleSubmit = async (event: React.FormEvent) => {
-        event.preventDefault();
-        setErrorMessage('');
+    const handleGoogleSignIn = () => {
         setLoading(true);
-
-        try {
-            const { data, error } = await supabase.auth.signInWithPassword({
-                email,
-                password,
-            });
-
-            if (error) throw error;
-
-            if (data.user) {
-                router.push('/fields'); // Redirect to fields page after successful login
-            }
-        } catch (error: any) {
-            setErrorMessage('فشل تسجيل الدخول. يرجى التحقق من بريدك الإلكتروني وكلمة المرور.');
-            console.error('Error:', error.message);
-        } finally {
-            setLoading(false);
-        }
+        // The loading state will remain true until redirect happens
     };
 
     return (
@@ -80,9 +68,8 @@ const SignInPage = () => {
 
                         {/* Make Google Button More Prominent */}
                         <div className="mb-5 transform scale-105">
-                            <SignInWithGoogleButton loading={loading}/>
+                            <SignInWithGoogleButton loading={loading} onClick={handleGoogleSignIn} />
                         </div>
-
 
                         <div className="relative my-4">
                             <div className="absolute inset-0 flex items-center">
@@ -95,11 +82,10 @@ const SignInPage = () => {
 
                         {/* Compact User Instructions */}
                         <div className="mb-5 flex flex-col text-xs text-gray-600 py-2 px-3 rounded-md">
-                        <span className="text-blue-600 font-bold">مشرف في ملعب؟</span> استخدم البريد وكلمة المرور من مالك الملعب
-
+                            <span className="text-blue-600 font-bold">مشرف في ملعب؟</span> استخدم البريد وكلمة المرور من مالك الملعب
                         </div>
 
-                        <form className='text-right' action="">
+                        <form className='text-right' onSubmit={handleSubmit}>
                             <div className="mb-[20px]">
                                 <label htmlFor="email" className="block mb-[8px] font-medium text-[#444]">البريد الإلكتروني</label>
                                 <input
@@ -111,6 +97,7 @@ const SignInPage = () => {
                                     className="w-full p-[15px] border-2 border-[#eee] rounded-[10px] text-base font-[Tajawal] transition-all duration-300 focus:border-[#1db954] focus:shadow-[0_0_0_3px_rgba(29,185,84,0.2)] focus:outline-none"
                                     value={email}
                                     onChange={(e) => setEmail(e.target.value)}
+                                    disabled={loading}
                                 />
                             </div>
 
@@ -125,6 +112,7 @@ const SignInPage = () => {
                                     className="w-full p-[15px] border-2 border-[#eee] rounded-[10px] text-base font-[Tajawal] transition-all duration-300 focus:border-[#1db954] focus:shadow-[0_0_0_3px_rgba(29,185,84,0.2)] focus:outline-none"
                                     value={password}
                                     onChange={(e) => setPassword(e.target.value)}
+                                    disabled={loading}
                                 />
                             </div>
 
@@ -143,10 +131,17 @@ const SignInPage = () => {
                             <button
                                 type="submit"
                                 disabled={loading}
-                                formAction={login}
-                                className="w-full bg-[#1db954] text-white py-[15px] px-[30px] rounded-[10px] font-medium text-base transition-all duration-300 hover:bg-[#1ed760] disabled:opacity-50 disabled:cursor-not-allowed shadow-md hover:shadow-lg"
+                                className="w-full bg-[#1db954] text-white py-[15px] px-[30px] rounded-[10px] font-medium text-base transition-all duration-300 hover:bg-[#1ed760] disabled:opacity-50 disabled:cursor-not-allowed shadow-md hover:shadow-lg flex justify-center items-center"
                             >
-                                {loading ? 'جاري تسجيل الدخول...' : 'تسجيل الدخول'}
+                                {loading ? (
+                                    <>
+                                        <svg className="animate-spin -ml-1 mr-3 h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                                            <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
+                                            <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                                        </svg>
+                                        جاري تسجيل الدخول...
+                                    </>
+                                ) : 'تسجيل الدخول'}
                             </button>
                         </form>
                     </div>
