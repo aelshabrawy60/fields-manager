@@ -186,7 +186,7 @@ const CreateSharedTabel: React.FC<createSharedTableProps> = ({onAdd, onBoard = f
 
       // Success - store the table ID and close create form modal
       setCreatedTableId(data.table_id + `?p=${data.primary_color?.slice(1)}`);
-      onAdd? onAdd(data.table_id + `?p=${data.primary_color?.slice(1)}`) : null;
+      onAdd? onAdd(`${getCurrentDomain()}/public_table/` +data.table_id + `?p=${data.primary_color?.slice(1)}`) : null;
       setIsModalOpen(false);
     } catch (err) {
       if (err instanceof Error) {
