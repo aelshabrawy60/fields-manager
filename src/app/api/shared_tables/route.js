@@ -1,8 +1,9 @@
 // File: app/api/shared-tables/route.js
-import { table } from 'console';
 import { NextResponse } from 'next/server';
-import {supabase} from '../../../lib/supabase'
-import {isFieldsDuo} from './helper'
+import { supabase } from '../../../lib/supabase';
+import { isFieldsDuo } from './helper';
+import { id } from 'date-fns/locale';
+
 /**
  * CREATE - POST endpoint to create a new shared table
  * @param {Request} request
@@ -24,19 +25,18 @@ export async function POST(request) {
       );
     }
 
-    // TODO: Implement your logic for creating a shared table here
-    
-    const tableId = generateTabelId(group_id, from, to)
+    const tableId = generateTabelId(group_id, from, to);
 
-    let isDuo = false
-
+    let isDuo = false;
     if(fieldsIds.length == 2){
-     isDuo = await isFieldsDuo(fieldsIds)
+     isDuo = await isFieldsDuo(fieldsIds);
     }
 
-    const result = await addTabel(group_id, tableId, from, to , fieldsIds, isprivate, isDuo)
+    const result = await addTabel(group_id, tableId, from, to, fieldsIds, isprivate, isDuo);
+    const {data, error} = await supabase.from("Group").select("primary_color").eq("id", group_id).single()
+    
     return NextResponse.json(
-      { message: 'Shared table created successfully', table_id: tableId },
+      { message: 'Shared table created successfully', table_id: tableId, primary_color: data.primary_color },
       { status: 201 }
     );
   } catch (error) {
@@ -48,17 +48,24 @@ export async function POST(request) {
   }
 }
 
-async function addTabel(groupId, tableId, from, to , fieldsIds, isprivate, isDuo) {
-    const {data, error} = await supabase.from("SharedTables").insert([{group_id: groupId, hashed_id: tableId, fields: fieldsIds, from: from, to: to, private: isprivate, duo: isDuo}]);
+async function addTabel(groupId, tableId, from, to, fieldsIds, isprivate, isDuo) {
+    const {data, error} = await supabase.from("SharedTables").insert([{
+      group_id: groupId, 
+      hashed_id: tableId, 
+      fields: fieldsIds, 
+      from: from, 
+      to: to, 
+      private: isprivate, 
+      duo: isDuo
+    }]);
 
     if(error){
-        console.log(error)
-        return null
+        console.log(error);
+        return null;
     }
 
-    return true
+    return true;
 }
-
 
 /**
  * UPDATE - PUT endpoint to edit a shared table
@@ -164,7 +171,6 @@ export async function DELETE(request) {
   }
 }
 
-
 function generateTabelId(group_id, from, to) {
     const timestamp = Date.now(); // Current timestamp
     const uniqueString = `${group_id.toString()}-${from}-${to}-${timestamp}`;
@@ -174,9 +180,10 @@ function generateTabelId(group_id, from, to) {
 }
 
 /**
- * GET - GET endpoint to retrieve shared tables
+ * GET - GET endpoint to retrieve shared tables with fields data
  * If table_id is provided, returns that specific table
  * If group_id is provided, returns all tables for that group
+ * Now includes fields data in the response
  * @param {Request} request
  * @returns {Promise<NextResponse>}
  */
@@ -205,70 +212,108 @@ export async function GET(request) {
       );
     }
 
-    // Start queries in parallel - SharedTables and a function to fetch group data
-    let tablesPromise;
+    // Start query for SharedTables
     let query = supabase.from("SharedTables").select("*").order('created_at', { ascending: false });
 
     // If table_id is provided, get specific table
     if (table_id) {
-      tablesPromise = query.eq("hashed_id", table_id).single();
+      query = query.eq("hashed_id", table_id).single();
     } 
     // If group_id is provided, get all tables for that group
     else if (group_id) {
-      tablesPromise = query.eq("group_id", group_id).order('created_at', { ascending: false });
+      query = query.eq("group_id", group_id).order('created_at', { ascending: false });
     }
 
-    // Create a function to fetch group data
-    const fetchGroupData = async (groupId) => {
-      if (!groupId) return null;
-      
-      const { data, error } = await supabase
-        .from("Group")
-        .select("primary_color, secondary_color, address, phone, logo")
-        .eq("id", groupId)
-        .single();
-        
-      if (error) {
-        console.error('Error fetching group data:', error);
-        return null;
-      }
-      
-      return data;
-    };
-
     // Execute table query
-    const { data, error } = await tablesPromise;
+    const { data: tableData, error: tableError } = await query;
     
-    if (error) {
-      console.error('Error fetching shared table:', error);
+    if (tableError) {
+      console.error('Error fetching shared table:', tableError);
       return NextResponse.json(
         { error: 'Failed to fetch shared table' },
         { status: 500 }
       );
     }
     
-    if (!data) {
+    if (!tableData) {
       return NextResponse.json(
         { error: 'Shared table not found' },
         { status: 404 }
       );
     }
 
-    // Extract group_id from the fetched data
-    const tableData = Array.isArray(data) ? data : [data];
-    const fetchedGroupId = tableData[0]?.group_id;
+    // Process the results
+    const tables = Array.isArray(tableData) ? tableData : [tableData];
+    const fetchedGroupId = tables[0]?.group_id;
     
-    // Start group data fetch immediately
-    const groupDataPromise = fetchGroupData(fetchedGroupId);
+    // Start parallel requests for group data and fields data
+    const promises = [];
     
-    // Continue processing or do other work while waiting for group data
+    // Group data promise
+    const groupPromise = supabase
+      .from("Group")
+      .select("primary_color, secondary_color, address, phone, logo")
+      .eq("id", fetchedGroupId)
+      .single();
+      
+    promises.push(groupPromise);
     
-    // Await group data
-    const groupData = await groupDataPromise;
+    // Get all unique field IDs from all tables
+    const allFieldIds = tables.reduce((acc, table) => {
+      if (table.fields && Array.isArray(table.fields)) {
+        return [...acc, ...table.fields];
+      }
+      return acc;
+    }, []);
+    
+    // Remove duplicates
+    const uniqueFieldIds = [...new Set(allFieldIds)];
+    
+    // Only fetch fields if there are any
+    let fieldsPromise = null;
+    if (uniqueFieldIds.length > 0) {
+      fieldsPromise = supabase
+        .from("Fields")
+        .select("id, name, working_from, working_to, min_unit, need_deposit, hour_deposit_amount, depoist_wait_duration, deposit_rule, deposit_start_count, manual_deposit, manual_deposit_message")
+        .in('id', uniqueFieldIds)
+        .order('id', { ascending: true });
+        
+      promises.push(fieldsPromise);
+    }
+    
+    // Wait for all promises to resolve
+    const [groupResult, fieldsResult] = await Promise.all(promises);
+    
+    // Check for errors
+    if (groupResult.error) {
+      console.error('Error fetching group data:', groupResult.error);
+    }
+    
+    if (fieldsResult && fieldsResult.error) {
+      console.error('Error fetching fields data:', fieldsResult.error);
+    }
+    
+    // Map the fields data to a more frontend-friendly format
+    const fieldsData = fieldsResult?.data?.map(field => ({
+      id: field.id,
+      name: field.name,
+      workingFrom: field.working_from,
+      workingTo: field.working_to,
+      min_unit: field.min_unit,
+      need_deposit: field.need_deposit,
+      hour_deposit_amount: field.hour_deposit_amount,
+      depoist_wait_duration: field.depoist_wait_duration,
+      deposit_rule: field.deposit_rule,
+      deposit_start_count: field.deposit_start_count,
+      manual_deposit: field.manual_deposit,
+      manual_deposit_message: field.manual_deposit_message
+    })) || [];
 
+    // Prepare the response
     return NextResponse.json({
-      tables: data,
-      group: groupData
+      tables: Array.isArray(tableData) ? tableData : tableData,
+      group: groupResult.data || null,
+      fields: fieldsData
     }, { status: 200 });
   } catch (error) {
     console.error('Error retrieving shared table:', error);

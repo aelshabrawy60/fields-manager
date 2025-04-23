@@ -8,7 +8,8 @@ import DuoClosedSlotsTable from '@/components/Tabel/DuoClosedSlotsTable';
 import { createClient } from '@/utils/supabase/client';
 import SignInPage from '@/app/signin/page';
 import { useAuth } from '@/context/AuthContext';
-import { useRouter } from 'next/navigation';
+import { useSearchParams } from 'next/navigation';
+import { useRouter } from 'next/router';
 import Link from 'next/link';
 import DateRangeDropdown from '@/components/DaysList';
 import GroupCard from '@/components/Tabel/GroupCard';
@@ -47,36 +48,14 @@ interface GroupData{
   logo: string
 }
 
-// Skeleton components
-const SkeletonFilters = () => (
-  <div className="bg-white p-6 rounded-xl shadow-md border border-gray-100 mb-6 transition-all">
-    <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-      <div className="h-10 bg-gray-200 rounded-lg animate-pulse"></div>
-      <div className="h-10 bg-gray-200 rounded-lg animate-pulse"></div>
-      <div className="h-10 bg-gray-200 rounded-lg animate-pulse"></div>
-    </div>
-  </div>
-);
+interface FullPageLoadingProps{
+  p:string | null
+}
 
-const SkeletonTable = () => (
-  <div className="bg-white p-6 rounded-xl shadow-md border border-gray-100">
-    <div className="mb-4 h-8 bg-gray-200 w-1/4 rounded animate-pulse"></div>
-    <div className="space-y-3">
-      <div className="grid grid-cols-5 gap-4">
-        {[...Array(5)].map((_, i) => (
-          <div key={i} className="h-8 bg-gray-200 rounded animate-pulse"></div>
-        ))}
-      </div>
-      {[...Array(8)].map((_, i) => (
-        <div key={i} className="h-16 bg-gray-200 rounded animate-pulse"></div>
-      ))}
-    </div>
-  </div>
-);
-
-const FullPageLoading = () => (
-  <div className="flex items-center justify-center h-64 w-full">
-    <div className="animate-spin rounded-full h-16 w-16 border-t-2 border-b-2 border-gray-300"></div>
+const FullPageLoading:React.FC<FullPageLoadingProps> = ({p}) => (
+  <div className="flex flex-col items-center justify-center h-screen w-full">
+    <div className={`animate-spin rounded-full h-12 w-12 border-t-2 border-b-2`} style={{borderColor: `#${p}`}}></div>
+    <div className='h-[120px] w-12'></div>
   </div>
 );
 
@@ -87,18 +66,21 @@ const FieldSchedule = () => {
   const [fieldWorkingHours, setFieldWorkingHours] = useState<number[]>([0,0])
   const [fieldsData, setFieldsData] = useState<fieldsData[]>([])
   const [isLoading, setIsLoading] = useState<boolean>(false);
-  const [isLoadingFields, setIsLoadingFields] = useState<boolean>(true)
   const [isLoadingSharedTable, setIsLoadingSharedTable] = useState<boolean>(true)
   const [sharedTableDate, setSharedTabelDate] = useState<sharedTableData>()
   const [groupData, setGroupData] = useState<GroupData>()
   const [isDatesVaid, setIsDatesValid] = useState<boolean>(false)
-  const router = useRouter();
-  const supabase = createClient();
+  const [isDatesValidating, setIsDatesValidating] = useState(true);
 
+  const searchparams = useSearchParams()
   const params = useParams();
   const id = params.id as string;
 
+  const p = searchparams.get('p')
+  
+
   async function fetchSharedTableData() {
+    console.log("p", p)
     try {
       setIsLoadingSharedTable(true);
       const response = await fetch(`/api/shared_tables?table_id=${id}`);
@@ -110,6 +92,10 @@ const FieldSchedule = () => {
       const data = await response.json();
       setSharedTabelDate(data.tables);
       setGroupData(data.group)
+      setFieldsData(data.fields)
+      if (data.fields.length > 0 && !fieldId) {
+        setFieldId(data.fields[0].id);
+      }
       setIsLoadingSharedTable(false);
     } catch (err) {
       console.error('Error fetching shared table data:', err);
@@ -117,61 +103,12 @@ const FieldSchedule = () => {
     }
   }
 
-  async function fetchFieldsData() {
-    try {
-      setIsLoadingFields(true)
-      const {data, error} = await supabase
-        .from("Fields")
-        .select("id, name, working_from, working_to, min_unit, need_deposit, hour_deposit_amount, depoist_wait_duration, deposit_rule, deposit_start_count, manual_deposit, manual_deposit_message")
-        .in('id', sharedTableDate?.fields || [])
-        .order('id', { ascending: true }) // Sort by id in ascending order
-      
-      if (error) {
-        throw error;
-      }
-  
-      const mappedData = (data || []).map(field => ({
-        id: field.id,
-        name: field.name,
-        workingFrom: field.working_from,
-        workingTo: field.working_to,
-        min_unit: field.min_unit,
-        need_deposit: field.need_deposit,
-        hour_deposit_amount: field.hour_deposit_amount,
-        depoist_wait_duration: field.depoist_wait_duration,
-        deposit_rule: field.deposit_rule,
-        deposit_start_count: field.deposit_start_count,
-        manual_deposit: field.manual_deposit,
-        manual_deposit_message: field.manual_deposit_message
-      }))
-  
-      console.log("mapped data", mappedData)
-      setFieldsData(mappedData)
-      
-      // Set the initial fieldId to the first field's id if available
-      if (mappedData.length > 0 && !fieldId) {
-        setFieldId(mappedData[0].id);
-      }
-      setIsLoadingFields(false)
-    } catch (err) {
-      console.log(err)
-      console.error('Error fetching fields data:', err)
-      setFieldsData([])
-      setIsLoadingFields(false)
-    }
-  }
 
   // Fetch shared table data on component mount
   useEffect(() => {
     fetchSharedTableData();
   }, [id]);
   
-  // Fetch fields data when shared table data is available
-  useEffect(() => {
-    if (sharedTableDate) {
-      fetchFieldsData();
-    }
-  }, [sharedTableDate]);
 
   useEffect(() => {
     const selectedField = fieldsData.find(field => field.id == fieldId);
@@ -188,7 +125,7 @@ const FieldSchedule = () => {
   // Loading simulation when changing filters
   useEffect(() => {
     setIsLoading(true);
-    const timer = setTimeout(() => setIsLoading(false), 500);
+    const timer = setTimeout(() => setIsLoading(false), 50);
     return () => clearTimeout(timer);
   }, [fieldId, selectedDate]);
 
@@ -202,10 +139,11 @@ const FieldSchedule = () => {
   
   function onCalcDays(status: boolean){
     setIsDatesValid(status)
+    setIsDatesValidating(false);
   }
   // Show loading state while shared table data is being fetched
   if (isLoadingSharedTable) {
-    return <FullPageLoading />;
+    return <FullPageLoading p={p}/>;
   }
   
   // Show error message if shared table data couldn't be loaded
@@ -220,7 +158,7 @@ const FieldSchedule = () => {
   }
 
   // Check if fields exist after loading is complete
-  if (!isLoadingFields && fieldsData.length === 0) {
+  if (!isLoadingSharedTable && fieldsData.length === 0) {
     return (
       <div className="container mx-auto p-4 font-arabic" dir="rtl">
         <div className="bg-white p-8 rounded-xl shadow-md border border-gray-100 mb-6 text-center">
@@ -288,8 +226,8 @@ const FieldSchedule = () => {
       </div>
 
       {/* Table Section */}
-      {isLoading || isLoadingFields ? (
-        <FullPageLoading />
+      {isLoading || isLoadingSharedTable || isDatesValidating ? (
+        <FullPageLoading p={p}/>
       ) : (
         <>
           {isDatesVaid ? (

@@ -24,6 +24,7 @@ interface FormData {
 interface ApiResponse {
   message: string;
   table_id: string;
+  primary_color: string;
   error?: string;
 }
 
@@ -179,7 +180,7 @@ const CreateSharedTabel: React.FC = () => {
       }
 
       // Success - store the table ID and close create form modal
-      setCreatedTableId(data.table_id);
+      setCreatedTableId(data.table_id + `?p=${data.primary_color.slice(1)}`);
       setIsModalOpen(false);
     } catch (err) {
       if (err instanceof Error) {
