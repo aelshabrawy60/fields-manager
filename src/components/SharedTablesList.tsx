@@ -174,7 +174,7 @@ const SharedTablesList = () => {
                 
                 <button
                   onClick={(e) => {
-                    const link = `${window.location.origin}/public_table/${table.hashed_id  + `?p=${groupData?.primary_color.slice(1)}`}`;
+                    const link = `${window.location.origin}/public_table/${table.hashed_id  + `?p=${groupData?.primary_color?.slice(1)}`}`;
                     navigator.clipboard.writeText(link);
                     const button = e.currentTarget;
                     const originalText = button.innerText;
