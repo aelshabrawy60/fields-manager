@@ -85,7 +85,7 @@ function ClubSettingsPage() {
   }
 
   async function updateClubSettings() {
-    if (!clubName.trim()) {
+    if (!clubName?.trim()) {
       setStatusMessage({type: 'error', text: 'لا يمكن أن يكون اسم النادي فارغًا'});
       return;
     }
@@ -129,7 +129,7 @@ function ClubSettingsPage() {
     address !== originalAddress ||
     phone !== originalPhone;
 
-  const isFormValid = clubName.trim() !== '';
+  const isFormValid = clubName?.trim() !== '';
 
   if(loading){
     return <Loading/>
