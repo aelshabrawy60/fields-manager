@@ -14,7 +14,7 @@ function RenewalPage() {
             <p className="text-gray-700 text-lg mb-6">جدد اشتراكك الآن واستمر في الاستفادة من جميع المميزات</p>
           </div>
           
-          <Link href={""} className="block w-full bg-green-600 hover:bg-green-700 text-center text-white font-bold py-3 px-4 rounded-md transition duration-300 text-lg mb-4">
+          <Link href={"https://wa.me/201061410951"} className="block w-full bg-green-600 hover:bg-green-700 text-center text-white font-bold py-3 px-4 rounded-md transition duration-300 text-lg mb-4">
             جدد اشتراكك الآن
           </Link>
         </div>

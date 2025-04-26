@@ -200,7 +200,7 @@ export default function FieldDetailPage() {
       <div className="flex gap-4">
         <button 
           onClick={fetchFieldData}
-          className="bg-blue-600 hover:bg-blue-700 text-white py-2 px-6 rounded-lg font-medium transition-colors shadow-md"
+          className="bg-green-600 hover:bg-green-700 text-white py-2 px-6 rounded-lg font-medium transition-colors shadow-md"
         >
           إعادة المحاولة
         </button>
@@ -217,14 +217,14 @@ export default function FieldDetailPage() {
   // Not found state component
   const NotFoundState = () => (
     <div className="flex flex-col items-center justify-center min-h-[70vh] px-4 text-center" dir="rtl">
-      <div className="bg-blue-50 p-6 rounded-full mb-6">
-        <AlertCircle size={60} className="text-blue-500" />
+      <div className="bg-green-50 p-6 rounded-full mb-6">
+        <AlertCircle size={60} className="text-green-500" />
       </div>
       <h2 className="text-2xl font-bold mb-2">لم يتم العثور على الملعب</h2>
       <p className="text-gray-600 mb-8 max-w-md">الملعب الذي تبحث عنه غير موجود أو تم حذفه</p>
       <button 
         onClick={handleBackClick}
-        className="bg-blue-600 hover:bg-blue-700 text-white py-2 px-6 rounded-lg font-medium transition-colors shadow-md"
+        className="bg-green-600 hover:bg-green-700 text-white py-2 px-6 rounded-lg font-medium transition-colors shadow-md"
       >
         العودة إلى القائمة
       </button>
@@ -245,7 +245,7 @@ export default function FieldDetailPage() {
             <span className="mx-2 text-gray-400">/</span>
             <button onClick={() => router.push('/platform/fields')} className="text-gray-500 hover:text-gray-700">الملاعب</button>
             <span className="mx-2 text-gray-400">/</span>
-            <span className="text-blue-600 font-medium">{field.name}</span>
+            <span className="text-green-600 font-medium">{field.name}</span>
           </nav>
         </div>
       </div>
@@ -269,13 +269,13 @@ export default function FieldDetailPage() {
                   type="text"
                   value={editedName}
                   onChange={(e) => setEditedName(e.target.value)}
-                  className="text-2xl md:text-3xl font-bold mb-2 border-b-2 border-blue-400 focus:outline-none focus:border-blue-600 w-full"
+                  className="text-2xl md:text-3xl font-bold mb-2 border-b-2 border-green-400 focus:outline-none focus:border-green-600 w-full"
                   autoFocus
                 />
               ) : (
                 <h1 className="text-2xl md:text-3xl font-bold mb-2">{field.name}</h1>
               )}
-              <div className="inline-block bg-blue-100 text-blue-800 px-3 py-1 rounded-full text-sm font-medium">
+              <div className="inline-block bg-green-100 text-green-800 px-3 py-1 rounded-full text-sm font-medium">
                 {field.type == "separate" ? "منفصل" : "مجموعة"}
               </div>
             </div>
@@ -308,7 +308,7 @@ export default function FieldDetailPage() {
                 <>
                   <button 
                     onClick={toggleEditing}
-                    className="p-2 text-gray-500 hover:text-blue-600 hover:bg-blue-50 rounded-full transition-colors" 
+                    className="p-2 text-gray-500 hover:text-green-600 hover:bg-green-50 rounded-full transition-colors" 
                     title="تعديل"
                   >
                     <Edit size={20} />
@@ -335,7 +335,7 @@ export default function FieldDetailPage() {
                 onClick={() => setActiveTab(tab.id)}
                 className={`px-4 py-3 flex items-center gap-2 font-medium transition-colors border-b-2 min-w-max ${
                   activeTab === tab.id
-                    ? 'text-blue-600 border-blue-600'
+                    ? 'text-green-600 border-green-600'
                     : 'text-gray-500 border-transparent hover:text-gray-800 hover:border-gray-300'
                 }`}
               >
@@ -361,7 +361,7 @@ export default function FieldDetailPage() {
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
                   <div className="bg-white rounded-lg shadow-md p-6 border border-gray-200">
                     <div className="flex items-center gap-2 mb-4">
-                      <BookOpen size={20} className="text-blue-600" />
+                      <BookOpen size={20} className="text-green-600" />
                       <h2 className="text-xl font-bold">تفاصيل الملعب</h2>
                     </div>
                     
@@ -371,7 +371,7 @@ export default function FieldDetailPage() {
                         <textarea
                           value={editedDescription}
                           onChange={(e) => setEditedDescription(e.target.value)}
-                          className="w-full bg-white p-3 rounded-lg border border-gray-300 focus:border-blue-500 focus:ring-1 focus:ring-blue-500 focus:outline-none transition-colors text-gray-700 min-h-[100px]"
+                          className="w-full bg-white p-3 rounded-lg border border-gray-300 focus:border-green-500 focus:ring-1 focus:ring-green-500 focus:outline-none transition-colors text-gray-700 min-h-[100px]"
                           placeholder="أدخل وصف الملعب هنا..."
                         />
                       ) : (
@@ -424,7 +424,7 @@ export default function FieldDetailPage() {
               {activeTab === 'settings' && (
                 <div className="bg-white rounded-lg shadow-md p-6 border border-gray-200">
                   <div className="flex items-center gap-2 mb-6">
-                    <Settings size={20} className="text-blue-600" />
+                    <Settings size={20} className="text-green-600" />
                     <h2 className="text-xl font-bold">إعدادات الملعب</h2>
                   </div>
                   

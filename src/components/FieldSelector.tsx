@@ -78,8 +78,8 @@ const FieldSelector: React.FC<FieldSelectorProps> = ({ fields, selectedFieldId, 
           key={field.id}
           onClick={() => onChange(field.id)}
           style={{
-            backgroundColor: selectedFieldId === field.id ? selectedBg : lightBg,
-            color: selectedFieldId === field.id ? '#ffffff' : textColor,
+            backgroundColor: selectedFieldId == field.id ? selectedBg : lightBg,
+            color: selectedFieldId == field.id ? '#ffffff' : textColor,
           }}
           className="px-3 rounded-md py-2 flex-1 text-center cursor-pointer"
         >

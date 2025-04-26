@@ -32,7 +32,7 @@ function Page() {
             </div>
           </div>
           
-          <Link href={""} className="block w-full bg-green-600 hover:bg-green-700 text-center text-white font-bold py-3 px-4 rounded-md transition duration-300 text-lg">
+          <Link href={"https://wa.me/201061410951"} className="block w-full bg-green-600 hover:bg-green-700 text-center text-white font-bold py-3 px-4 rounded-md transition duration-300 text-lg">
             اشترك الان
           </Link>
         </div>

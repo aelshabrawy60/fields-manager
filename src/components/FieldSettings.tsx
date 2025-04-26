@@ -205,7 +205,7 @@ const FieldSettings: React.FC<FieldSettingsProps> = ({ fieldId }) => {
               value={settings.hour_price}
               onChange={handleChange}
               min="0"
-              className="w-full px-3 py-2 pr-12 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="w-full px-3 py-2 pr-12 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-500"
             />
           </div>
         </div>
@@ -222,7 +222,7 @@ const FieldSettings: React.FC<FieldSettingsProps> = ({ fieldId }) => {
               value={settings.available_to}
               onChange={handleChange}
               min="0"
-              className="w-full px-3 py-2 pr-12 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="w-full px-3 py-2 pr-12 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-500"
             />
             <div className="absolute inset-y-0 left-0 flex items-center px-3 pointer-events-none text-gray-500 border-r border-gray-300">
               أيام
@@ -243,7 +243,7 @@ const FieldSettings: React.FC<FieldSettingsProps> = ({ fieldId }) => {
               onChange={handleChange}
               min="0"
               step="0.01"
-              className="w-full px-3 py-2 pr-12 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="w-full px-3 py-2 pr-12 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-500"
             />
             <div className="absolute inset-y-0 left-0 flex items-center px-3 pointer-events-none text-gray-500 border-r border-gray-300">
               دقائق
@@ -264,7 +264,7 @@ const FieldSettings: React.FC<FieldSettingsProps> = ({ fieldId }) => {
               onChange={handleChange}
               min="0"
               step="0.01"
-              className="w-full px-3 py-2 pr-12 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="w-full px-3 py-2 pr-12 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-500"
             />
             <div className="absolute inset-y-0 left-0 flex items-center px-3 pointer-events-none text-gray-500 border-r border-gray-300">
               دقائق
@@ -284,7 +284,7 @@ const FieldSettings: React.FC<FieldSettingsProps> = ({ fieldId }) => {
               value={settings.min_unit}
               onChange={handleChange}
               min="0"
-              className="w-full px-3 py-2 pr-12 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="w-full px-3 py-2 pr-12 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-500"
             />
             <div className="absolute inset-y-0 left-0 flex items-center px-3 pointer-events-none text-gray-500 border-r border-gray-300">
               دقائق
@@ -304,7 +304,7 @@ const FieldSettings: React.FC<FieldSettingsProps> = ({ fieldId }) => {
               value={settings.min_to_cancel}
               onChange={handleChange}
               min="0"
-              className="w-full px-3 py-2 pr-12 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="w-full px-3 py-2 pr-12 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-500"
             />
             <div className="absolute inset-y-0 left-0 flex items-center px-3 pointer-events-none text-gray-500 border-r border-gray-300">
               ساعات
@@ -324,7 +324,7 @@ const FieldSettings: React.FC<FieldSettingsProps> = ({ fieldId }) => {
               value={settings.min_to_edit}
               onChange={handleChange}
               min="0"
-              className="w-full px-3 py-2 pr-12 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="w-full px-3 py-2 pr-12 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-500"
             />
             <div className="absolute inset-y-0 left-0 flex items-center px-3 pointer-events-none text-gray-500 border-r border-gray-300">
               ساعات
@@ -347,7 +347,7 @@ const FieldSettings: React.FC<FieldSettingsProps> = ({ fieldId }) => {
                 name="working_from"
                 value={settings.working_from}
                 onChange={handleChange}
-                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-500"
               />
             </div>
             <div>
@@ -360,7 +360,7 @@ const FieldSettings: React.FC<FieldSettingsProps> = ({ fieldId }) => {
                 name="working_to"
                 value={settings.working_to}
                 onChange={handleChange}
-                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-500"
               />
             </div>
           </div>
@@ -376,7 +376,7 @@ const FieldSettings: React.FC<FieldSettingsProps> = ({ fieldId }) => {
               name="need_deposit"
               checked={settings.need_deposit || false}
               onChange={handleChange}
-              className="h-5 w-5 text-blue-600 focus:ring-blue-500 border-gray-300 rounded"
+              className="h-5 w-5 text-green-600 focus:ring-green-500 border-gray-300 rounded"
             />
             <label htmlFor="need_deposit" className="mr-2 block text-gray-700 font-medium">
               يتطلب عربون
@@ -396,7 +396,7 @@ const FieldSettings: React.FC<FieldSettingsProps> = ({ fieldId }) => {
                     name="hour_deposit_amount"
                     value={settings.hour_deposit_amount}
                     onChange={handleChange}
-                    className="w-full px-3 py-2 pr-12 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    className="w-full px-3 py-2 pr-12 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-500"
                   />
                 </div>
                 <p className="text-sm text-gray-500 mt-1">الحد الأدنى 10</p>
@@ -413,7 +413,7 @@ const FieldSettings: React.FC<FieldSettingsProps> = ({ fieldId }) => {
                     name="depoist_wait_duration"
                     value={settings.depoist_wait_duration}
                     onChange={handleChange}
-                    className="w-full px-3 py-2 pr-12 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    className="w-full px-3 py-2 pr-12 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-500"
                   />
                   <div className="absolute inset-y-0 left-0 flex items-center px-3 pointer-events-none text-gray-500 border-r border-gray-300">
                     دقائق
@@ -432,7 +432,7 @@ const FieldSettings: React.FC<FieldSettingsProps> = ({ fieldId }) => {
                   name="deposit_rule"
                   value={settings.deposit_rule}
                   onChange={handleChange}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-500"
                 >
                   <option value="all">علي كل اللاعبين</option>
                   <option value="some">علي بعض اللاعبين</option>
@@ -453,7 +453,7 @@ const FieldSettings: React.FC<FieldSettingsProps> = ({ fieldId }) => {
                       value={settings.deposit_start_count}
                       onChange={handleChange}
                       min="2"
-                      className="w-full px-3 py-2 pr-12 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                      className="w-full px-3 py-2 pr-12 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-500"
                     />
                   </div>
                   <p className="text-sm text-gray-500 mt-1">يجب أن يكون الرقم أكبر من 1</p>
@@ -468,7 +468,7 @@ const FieldSettings: React.FC<FieldSettingsProps> = ({ fieldId }) => {
                   name="manual_deposit"
                   checked={settings.manual_deposit || false}
                   onChange={handleChange}
-                  className="h-5 w-5 text-blue-600 focus:ring-blue-500 border-gray-300 rounded"
+                  className="h-5 w-5 text-green-600 focus:ring-green-500 border-gray-300 rounded"
                 />
                 <label htmlFor="manual_deposit" className="mr-2 block text-gray-700 font-medium">
                   عربون يدوي
@@ -487,7 +487,7 @@ const FieldSettings: React.FC<FieldSettingsProps> = ({ fieldId }) => {
                     value={settings.manual_deposit_message || ''}
                     onChange={handleChange}
                     rows={4}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-500"
                     placeholder="أدخل رسالة العربون اليدوي للعميل هنا..."
                   />
                   <p className="text-sm text-gray-500 mt-1">يظهر للعميل عند الحجز</p>
@@ -502,8 +502,8 @@ const FieldSettings: React.FC<FieldSettingsProps> = ({ fieldId }) => {
             type="submit" 
             className={`w-full py-3 px-4 rounded-md text-white font-medium transition-colors ${
               saving 
-                ? 'bg-blue-400 cursor-not-allowed' 
-                : 'bg-blue-600 hover:bg-blue-700 shadow-sm'
+                ? 'bg-green-400 cursor-not-allowed' 
+                : 'bg-green-600 hover:bg-green-700 shadow-sm'
             }`}
             disabled={saving}
           >

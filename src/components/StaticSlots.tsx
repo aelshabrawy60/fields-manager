@@ -7,6 +7,7 @@ import AddStaticSlot from './StaticSlot/AddStaticSlot';
 import { supabase } from '@/lib/supabase';
 import { Toaster, toast } from 'react-hot-toast';
 import AddNewStaticSlot from './StaticSlot/AddNewStaticSlot';
+import FieldSelector from './FieldSelector';
 
 interface StaticSlotData {
   id: number;
@@ -20,12 +21,13 @@ interface StaticSlotData {
   day: number;
 }
 
-interface FieldData {
-  id: number;
-  name: string;
-  workingFrom: string;
-  workingTo: string;
-  min_unit: number;
+interface FieldsData {
+  id: string
+  name: string
+  workingFrom: string
+  workingTo: string
+  min_unit: number
+  deposit_rule: string
 }
 
 interface StaticSlotsProps{
@@ -41,7 +43,7 @@ const StaticSlots: React.FC<StaticSlotsProps> = ({groupId}) => {
   const [isDeleting, setIsDeleting] = useState<number | null>(null);
   
   // States for field filtering
-  const [fieldsData, setFieldsData] = useState<FieldData[]>([]);
+  const [fieldsData, setFieldsData] = useState<FieldsData[]>([]);
   const [fieldId, setFieldId] = useState<number | null>(null);
   const [isLoadingFields, setIsLoadingFields] = useState(true);
   
@@ -50,7 +52,7 @@ const StaticSlots: React.FC<StaticSlotsProps> = ({groupId}) => {
       setIsLoadingFields(true);
       const { data, error } = await supabase
         .from("Fields")
-        .select("id, name, working_from, working_to, min_unit")
+        .select("id, name, working_from, working_to, min_unit, deposit_rule")
         .eq("group_id", groupId)
         .order('id', { ascending: true }); // Added sorting by id
       
@@ -63,7 +65,8 @@ const StaticSlots: React.FC<StaticSlotsProps> = ({groupId}) => {
         name: field.name,
         workingFrom: field.working_from,
         workingTo: field.working_to,
-        min_unit: field.min_unit
+        min_unit: field.min_unit,
+        deposit_rule: field.deposit_rule
       }));
 
       setFieldsData(mappedData);
@@ -120,8 +123,13 @@ const StaticSlots: React.FC<StaticSlotsProps> = ({groupId}) => {
   useEffect(() => {
     if (fieldId) {
       fetchStaticSlots();
+      console.log("fieldId", fieldId)
     }
   }, [fieldId, fetchStaticSlots]);
+
+  function handleFieldChange(id: string){
+    setFieldId(parseInt(id))
+  }
 
   const handleDelete = async (id: number) => {
     try {
@@ -149,53 +157,6 @@ const StaticSlots: React.FC<StaticSlotsProps> = ({groupId}) => {
     }
   };
 
-  // Field selector component
-  const FieldSelector = () => (
-    <div className="relative">
-      <button
-        onClick={() => setIsFieldDropdownOpen(!isFieldDropdownOpen)}
-        disabled={isLoadingFields}
-        className="flex items-center justify-between min-w-[200px] px-3 py-2 bg-white border border-gray-300 rounded-md hover:bg-gray-50 transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent rtl:flex-row-reverse"
-      >
-        <span className="font-medium">
-          {isLoadingFields 
-            ? 'جاري التحميل...' 
-            : fieldId 
-              ? fieldsData.find(f => f.id === fieldId)?.name 
-              : 'اختر الملعب'}
-        </span>
-        <ChevronDown className={`h-4 w-4 transition-transform ${isFieldDropdownOpen ? 'transform rotate-180' : ''}`} />
-      </button>
-      
-      <AnimatePresence>
-        {isFieldDropdownOpen && (
-          <motion.div
-            initial={{ opacity: 0, y: -10 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -10 }}
-            transition={{ duration: 0.15 }}
-            className="absolute z-10 mt-1 w-full bg-white shadow-lg rounded-md py-1 border border-gray-200"
-          >
-            {fieldsData.map((field) => (
-              <button
-                key={field.id}
-                onClick={() => {
-                  setFieldId(field.id);
-                  setIsFieldDropdownOpen(false);
-                }}
-                className={`w-full text-right px-3 py-2 hover:bg-blue-50 transition-colors ${
-                  fieldId === field.id ? 'bg-blue-50 text-blue-600 font-medium' : ''
-                }`}
-              >
-                {field.name}
-              </button>
-            ))}
-          </motion.div>
-        )}
-      </AnimatePresence>
-    </div>
-  );
-
   // Empty state component
   const EmptyState = () => (
     <motion.div 
@@ -215,7 +176,7 @@ const StaticSlots: React.FC<StaticSlotsProps> = ({groupId}) => {
         className="flex items-center gap-3 bg-[#1db954] text-white py-2 px-4 rounded-md font-medium text-base transition-all duration-300 hover:bg-[#1ed760] disabled:opacity-50 disabled:cursor-not-allowed shadow-md hover:shadow-lg"
       >
         <Plus className="h-4 w-4 mr-2" />
-        إضافة حجز جديد
+        تثبيت حجز
       </button>
     </motion.div>
   );
@@ -267,26 +228,33 @@ const StaticSlots: React.FC<StaticSlotsProps> = ({groupId}) => {
         }}
       />
       
-      <div className="flex flex-col md:flex-row md:justify-between md:items-center mb-6 gap-4">
-        <h2 className="text-2xl font-bold text-gray-800">الحجوزات المثبتة</h2>
-        <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3">
-          <FieldSelector />
+      <div className="flex flex-col md:flex-row md:justify-between md:items-centers gap-4">
+        <div className="bg-white p-6 flex flex-col gap-6 rounded-xl shadow-md border border-gray-100 mb-6 transition-all hover:shadow-lg">
+
+          <div className="space-y-2">
+            <div className="relative">
+              <FieldSelector fields={fieldsData} selectedFieldId={fieldId?.toString() || ''} onChange={handleFieldChange}/>
+            </div>
+          </div>
           
-          <motion.button
-            whileTap={{ scale: 0.97 }}
-            onClick={() => setIsAddModalOpen(true)}
-            className="flex items-center gap-3 bg-[#1db954] text-white py-2 px-4 rounded-md font-medium text-base transition-all duration-300 hover:bg-[#1ed760] disabled:opacity-50 disabled:cursor-not-allowed shadow-md hover:shadow-lg"
-          >
-            <Plus className="h-4 w-4 mr-2" />
-            إضافة حجز جديد
-          </motion.button>
+          <div className="space-y-2">
+            <div className="relative">
+              <motion.button
+                whileTap={{ scale: 0.97 }}
+                onClick={() => setIsAddModalOpen(true)}
+                className="flex w-full justify-center text-center items-center gap-3 bg-[#1db954] text-white py-2 px-4 rounded-md font-medium transition-all duration-300 hover:bg-[#1ed760] disabled:opacity-50 disabled:cursor-not-allowed shadow-md hover:shadow-lg"
+              >
+                <Plus className="h-4 w-4 mr-2" />
+                تثبيت حجز
+              </motion.button>
+            </div>
+          </div>
         </div>
       </div>
       
       {isLoadingFields ? (
         <div className="flex justify-center items-center py-12">
-          <Loader2 className="h-8 w-8 text-blue-500 animate-spin" />
-          <span className="mr-3 text-lg text-gray-600">جاري تحميل الملاعب...</span>
+          <Loader2 className="h-8 w-8 text-green-500 animate-spin" />
         </div>
       ) : fieldsData.length === 0 ? (
         <div className="bg-yellow-50 border-l-4 border-yellow-400 p-4 rounded">
@@ -333,7 +301,7 @@ const StaticSlots: React.FC<StaticSlotsProps> = ({groupId}) => {
                       startDate={slot.start_date}
                       groupId={slot.group_id}
                       fieldId={slot.field_id}
-                      fieldName={fieldsData.find(f => f.id == fieldId)?.name}
+                      fieldName={fieldsData.find(f => parseInt(f.id) == fieldId)?.name}
                       from={slot.from}
                       to={slot.to}
                       day={slot.day}
@@ -350,7 +318,7 @@ const StaticSlots: React.FC<StaticSlotsProps> = ({groupId}) => {
       {fieldId ?
         <AddNewStaticSlot
           groupId={groupId}
-          minUnit={fieldsData.find( field => field.id == fieldId)?.min_unit}
+          minUnit={fieldsData.find( field => parseInt(field.id) == fieldId)?.min_unit}
           fieldId={fieldId || -1}
           isOpen={isAddModalOpen}
           onClose={() => setIsAddModalOpen(false)}
