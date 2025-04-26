@@ -173,7 +173,7 @@ const FieldSchedule = () => {
     <div className={`container mx-auto p-4 font-arabic`}  dir="rtl">
       {/* Filters Section */}
       <div className="bg-white p-6 rounded-xl shadow-md border border-gray-100 mb-6 transition-all hover:shadow-lg">
-        <div className={`grid grid-cols-1 md:grid-cols-2 ${!sharedTableDate.duo && !(fieldsData.length == 1) ? 'gap-6': ''} `} >
+        <div className={`grid grid-cols-1 md:grid-cols-3 items-center ${!sharedTableDate.duo && !(fieldsData.length == 1) ? 'gap-6': ''} `} >
           <div className="space-y-2">
             <DateRangeDropdown onCalcDays={onCalcDays} from={sharedTableDate.from || ''} to={sharedTableDate.to || ''} onDateSelect={handleDateChange} color={groupData?.primary_color}/>
           </div>

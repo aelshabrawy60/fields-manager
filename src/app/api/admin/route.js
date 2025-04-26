@@ -32,6 +32,8 @@ export async function POST(request) {
     // Create a dummy email that won't be used for login
     const dummyEmail = `${username}@sync.com`;
     
+
+    const subscriptionStatus = await fetchSubscriptionStatus(groupId)
     // Create the user in Supabase with dummy email
     const { data, error } = await supabaseAdmin.auth.admin.createUser({
       email: dummyEmail,
@@ -44,7 +46,9 @@ export async function POST(request) {
         is_email_real: false, // Flag to indicate this is not a real email
         role: "admin",
         group_id: groupId,
-        password_admin: password
+        password_admin: password,
+        subscription_end_date: subscriptionStatus.subscription_end_date,
+        free_trial: subscriptionStatus.free_trial
       }
     });
     
@@ -79,6 +83,14 @@ export async function POST(request) {
   }
 }
 
+async function fetchSubscriptionStatus(groupId) {
+  const {data, error} = await supabase.from("Profile").select("subscription_end_date, free_trial").eq("group_id", groupId).eq("role", "owner")
+
+  if(error){
+    return error
+  }
+  return data[0]
+} 
 
 export async function GET(request) {
   try {

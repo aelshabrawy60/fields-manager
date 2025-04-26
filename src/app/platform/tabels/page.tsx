@@ -58,7 +58,7 @@ const FieldSchedule = () => {
   const [isLoadingFields, setIsLoadingFields] = useState<boolean>(true)
   const [currentOnBoardSteps, setCurrentOnBoardSteps] = useState<number>()
   const router = useRouter();
-  const {user, groupId, role ,loading, onboardStep, onboardTableLink} = useAuth()
+  const {user, groupId, role ,loading, onboardStep, onboardTableLink, isSubscriptionValid, isFreeTrail, warning} = useAuth()
   const supabase = createClient();
 
   
@@ -140,6 +140,14 @@ const FieldSchedule = () => {
 
   if(user == null && !loading){
     router.push('/signin')
+  }
+
+  if(!isSubscriptionValid && !loading && !isFreeTrail){
+    router.push('/expire_sub')
+  }
+
+  if(!isSubscriptionValid && !loading && isFreeTrail){
+    router.push('/trail_end')
   }
 
   if(onboardStep == 0){
