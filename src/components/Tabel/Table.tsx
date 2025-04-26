@@ -239,7 +239,7 @@ const ClosedSlotsTable: React.FC<ClosedSlotsTableProps> = ({groupId ,fieldId, se
       <div className="bg-white rounded-lg shadow-lg p-md-6">
         <div className="flex justify-between items-center rounded-t-lg p-4" style={{backgroundColor: primary_color && client? primary_color : 'unset'}}>
           <h2 className="text-2xl font-bold text-gray-800" style={{color: secondary_color && client? secondary_color: 'black'}}>
-            جدول الحجوزات ليوم {selectedDate.toLocaleDateString('ar-EG', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}
+            جدول يوم {selectedDate.toLocaleDateString('ar-EG', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}
           </h2>
           <button 
             onClick={handleRefresh}

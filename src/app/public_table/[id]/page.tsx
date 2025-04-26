@@ -14,6 +14,7 @@ import Link from 'next/link';
 import DateRangeDropdown from '@/components/DaysList';
 import GroupCard from '@/components/Tabel/GroupCard';
 import {AlertCircle } from 'lucide-react';
+import FieldSelector from '@/components/FieldSelector';
 
 interface fieldsData{
   id: string,
@@ -133,8 +134,8 @@ const FieldSchedule = () => {
     setSelectedDate(new Date(date));
   };
 
-  const handleFieldChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
-    setFieldId(e.target.value);
+  const handleFieldChange = (id:string) => {
+    setFieldId(id);
   };
   
   function onCalcDays(status: boolean){
@@ -172,7 +173,7 @@ const FieldSchedule = () => {
     <div className={`container mx-auto p-4 font-arabic`}  dir="rtl">
       {/* Filters Section */}
       <div className="bg-white p-6 rounded-xl shadow-md border border-gray-100 mb-6 transition-all hover:shadow-lg">
-        <div className={`grid grid-cols-1 md:grid-cols-3 ${!sharedTableDate.duo && !(fieldsData.length == 1) ? 'gap-6': ''} `} >
+        <div className={`grid grid-cols-1 md:grid-cols-2 ${!sharedTableDate.duo && !(fieldsData.length == 1) ? 'gap-6': ''} `} >
           <div className="space-y-2">
             <DateRangeDropdown onCalcDays={onCalcDays} from={sharedTableDate.from || ''} to={sharedTableDate.to || ''} onDateSelect={handleDateChange} color={groupData?.primary_color}/>
           </div>
@@ -180,26 +181,15 @@ const FieldSchedule = () => {
           {!sharedTableDate.duo && !(fieldsData.length == 1) && (
             <div className="space-y-2">
               <div className="relative">
-                <select
-                  id="field-selector"
-                  className="w-full p-3 px-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 transition-all appearance-none bg-white"
-                  value={fieldId}
-                  onChange={handleFieldChange}
-                >
-                  {fieldsData.map(field => (
-                    <option key={field.id} value={field.id}>{field.name}</option>
-                  ))}
-                </select>
-                <div className="absolute left-3 top-1/2 transform -translate-y-1/2 pointer-events-none">
-                  <svg className="h-5 w-5 text-gray-400" viewBox="0 0 20 20" fill="currentColor">
-                    <path fillRule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clipRule="evenodd" />
-                  </svg>
+                <div className="relative">
+                  <FieldSelector fields={fieldsData} selectedFieldId={fieldId} onChange={handleFieldChange} color={groupData?.primary_color}/>
                 </div>
               </div>
             </div>
           )}
-          <div className="space-y-2">
+          
           {sharedTableDate.duo ? (
+            <div className="space-y-2">
               <div className="flex flex-col gap-2">
                 {fieldsData[0]?.need_deposit && fieldsData[0].deposit_rule == "all" && (
                   <div className="text-sm text-gray-600 mt-3">
@@ -212,6 +202,7 @@ const FieldSchedule = () => {
                   </div>
                 )}
               </div>
+              </div>
             ) : (
               <>
                 {fieldsData.find(field=> field.id == fieldId)?.need_deposit && fieldsData.find(field=> field.id == fieldId)?.deposit_rule == "all" && (
@@ -221,7 +212,6 @@ const FieldSchedule = () => {
                 )}
               </>
             )}
-          </div>
         </div>
       </div>
 

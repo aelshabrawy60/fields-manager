@@ -10,6 +10,7 @@ import Link from 'next/link';
 import Onboarding0 from '@/components/Onboarding0';
 import Onboarding1 from '@/components/Onboarding1';
 import Onboarding2 from '@/components/Onboarding2';
+import FieldSelector from '@/components/FieldSelector';
 
 interface fieldsData{
   id: string,
@@ -132,8 +133,8 @@ const FieldSchedule = () => {
     setSelectedDate(new Date(e.target.value));
   };
 
-  const handleFieldChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
-    setFieldId(e.target.value);
+  const handleFieldChange = (id:string) => {
+    setFieldId(id);
   };
 
 
@@ -188,7 +189,8 @@ const FieldSchedule = () => {
     <div className="container mx-auto p-4 font-arabic" dir="rtl">
       {/* Filters Section */}
       <div className="bg-white p-6 rounded-xl shadow-md border border-gray-100 mb-6 transition-all hover:shadow-lg">
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+
           <div className="space-y-2">
             <div className="relative group">
               <input
@@ -200,29 +202,11 @@ const FieldSchedule = () => {
               />
             </div>
           </div>
-          
+
           <div className="space-y-2">
             <div className="relative">
-              <select
-                id="field-selector"
-                className="w-full p-2 px-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 transition-all appearance-none bg-white"
-                value={fieldId}
-                onChange={handleFieldChange}
-              >
-                {fieldsData.map(field => (
-                  <option key={field.id} value={field.id}>{field.name}</option>
-                ))}
-              </select>
-              <div className="absolute left-3 top-1/2 transform -translate-y-1/2 pointer-events-none">
-                <svg className="h-5 w-5 text-gray-400" viewBox="0 0 20 20" fill="currentColor">
-                  <path fillRule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clipRule="evenodd" />
-                </svg>
-              </div>
+              <FieldSelector fields={fieldsData} selectedFieldId={fieldId} onChange={handleFieldChange}/>
             </div>
-          </div>
-
-          <div className='w-full'>
-            <AppointmentModal groupId={groupId} minUnit={fieldMinUnit} initialData={{tableId: fieldId}}/>
           </div>
         </div>
       </div>
