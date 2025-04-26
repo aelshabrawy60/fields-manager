@@ -34,6 +34,7 @@ export async function POST(request) {
     
 
     const subscriptionStatus = await fetchSubscriptionStatus(groupId)
+    console.log("subscriptionStatus",subscriptionStatus)
     // Create the user in Supabase with dummy email
     const { data, error } = await supabaseAdmin.auth.admin.createUser({
       email: dummyEmail,
@@ -84,7 +85,7 @@ export async function POST(request) {
 }
 
 async function fetchSubscriptionStatus(groupId) {
-  const {data, error} = await supabase.from("Profile").select("subscription_end_date, free_trial").eq("group_id", groupId).eq("role", "owner")
+  const {data, error} = await supabase.from("profiles").select("subscription_end_date, free_trial").eq("group_id", groupId).eq("role", "owner")
 
   if(error){
     return error
