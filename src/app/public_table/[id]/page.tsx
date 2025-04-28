@@ -15,6 +15,7 @@ import DateRangeDropdown from '@/components/DaysList';
 import GroupCard from '@/components/Tabel/GroupCard';
 import {AlertCircle } from 'lucide-react';
 import FieldSelector from '@/components/FieldSelector';
+import FullDayTable from '@/components/Tabel/FullDayTable';
 
 interface fieldsData{
   id: string,
@@ -29,6 +30,7 @@ interface fieldsData{
   deposit_start_count: number
   manual_deposit: boolean,
   manual_deposit_message: string
+  book_type: string
 }
 interface sharedTableData{
     id: number, 
@@ -222,49 +224,74 @@ const FieldSchedule = () => {
         <>
           {isDatesVaid ? (
             <div className="transition-opacity duration-300 opacity-100">
-            {sharedTableDate.duo ? (
-              <DuoClosedSlotsTable
-                groupId={sharedTableDate.group_id || 0}
-                field1Id={fieldsData[0].id}
-                field2Id={fieldsData[1].id}
-                field1Name={fieldsData[0].name}
-                field2Name={fieldsData[1].name}
-                selectedDate={selectedDate}
-                minUnit={fieldsData[0].min_unit}
-                workingFrom={extractHour(fieldsData[0].workingFrom)}
-                workingTo={extractHour(fieldsData[0].workingTo)}
-                client={true}
-                needDeposit1={fieldsData[0].need_deposit}
-                needDeposit2={fieldsData[1].need_deposit}
-                depositAmount={fieldsData[0].hour_deposit_amount}
-                depositType={fieldsData[0].deposit_rule}
-                depositStartCount={fieldsData[0].deposit_start_count}
-                isManualDeposit={fieldsData[0].manual_deposit}
-                manual_deposit_message={fieldsData[0].manual_deposit_message}
-                isPrivate={sharedTableDate.private}
-                primary_color={groupData?.primary_color}
-                secondary_color={groupData?.secondary_color}
-              />
-              ) : (
-                <ClosedSlotsTable 
-                  groupId={sharedTableDate.group_id || 0} 
-                  fieldId={fieldId} 
-                  selectedDate={selectedDate} 
-                  minUnit={fieldMinUnit} 
-                  workingFrom={fieldWorkingHours[0]} 
-                  workingTo={fieldWorkingHours[1]} 
-                  client={true}
-                  needDeposit={fieldsData.find(field=> field.id == fieldId)?.need_deposit}
-                  depositAmount={fieldsData.find(field=> field.id == fieldId)?.hour_deposit_amount}
-                  depositType={fieldsData.find(field=> field.id == fieldId)?.deposit_rule}
-                  depositStartCount={fieldsData.find(field=> field.id == fieldId)?.deposit_start_count}
-                  isManualDeposit={fieldsData.find(field=> field.id == fieldId)?.manual_deposit}
-                  manual_deposit_message={fieldsData.find(field=> field.id == fieldId)?.manual_deposit_message}
-                  isPrivate={sharedTableDate.private}
-                  primary_color={groupData?.primary_color}
-                  secondary_color={groupData?.secondary_color}
-                />
-              )}
+              {isDatesVaid ? (
+                <div className="transition-opacity duration-300 opacity-100">
+                  {fieldsData[0].book_type == "day" ? 
+                    <FullDayTable 
+                      groupId={sharedTableDate.group_id || 0} 
+                      fieldId={fieldId} 
+                      selectedDate={selectedDate} 
+                      minUnit={fieldMinUnit} 
+                      workingFrom={fieldWorkingHours[0]} 
+                      workingTo={fieldWorkingHours[1]} 
+                      client={true}
+                      needDeposit={fieldsData.find(field => field.id == fieldId)?.need_deposit}
+                      depositAmount={fieldsData.find(field => field.id == fieldId)?.hour_deposit_amount}
+                      depositType={fieldsData.find(field => field.id == fieldId)?.deposit_rule}
+                      depositStartCount={fieldsData.find(field => field.id == fieldId)?.deposit_start_count}
+                      isManualDeposit={fieldsData.find(field => field.id == fieldId)?.manual_deposit}
+                      manual_deposit_message={fieldsData.find(field => field.id == fieldId)?.manual_deposit_message}
+                      isPrivate={sharedTableDate.private}
+                      primary_color={groupData?.primary_color}
+                      secondary_color={groupData?.secondary_color}
+                    />
+                    :
+                    sharedTableDate.duo ? (
+                      <DuoClosedSlotsTable
+                        groupId={sharedTableDate.group_id || 0}
+                        field1Id={fieldsData[0].id}
+                        field2Id={fieldsData[1].id}
+                        field1Name={fieldsData[0].name}
+                        field2Name={fieldsData[1].name}
+                        selectedDate={selectedDate}
+                        minUnit={fieldsData[0].min_unit}
+                        workingFrom={extractHour(fieldsData[0].workingFrom)}
+                        workingTo={extractHour(fieldsData[0].workingTo)}
+                        client={true}
+                        needDeposit1={fieldsData[0].need_deposit}
+                        needDeposit2={fieldsData[1].need_deposit}
+                        depositAmount={fieldsData[0].hour_deposit_amount}
+                        depositType={fieldsData[0].deposit_rule}
+                        depositStartCount={fieldsData[0].deposit_start_count}
+                        isManualDeposit={fieldsData[0].manual_deposit}
+                        manual_deposit_message={fieldsData[0].manual_deposit_message}
+                        isPrivate={sharedTableDate.private}
+                        primary_color={groupData?.primary_color}
+                        secondary_color={groupData?.secondary_color}
+                      />
+                    ) : (
+                      <ClosedSlotsTable 
+                        groupId={sharedTableDate.group_id || 0} 
+                        fieldId={fieldId} 
+                        selectedDate={selectedDate} 
+                        minUnit={fieldMinUnit} 
+                        workingFrom={fieldWorkingHours[0]} 
+                        workingTo={fieldWorkingHours[1]} 
+                        client={true}
+                        needDeposit={fieldsData.find(field => field.id == fieldId)?.need_deposit}
+                        depositAmount={fieldsData.find(field => field.id == fieldId)?.hour_deposit_amount}
+                        depositType={fieldsData.find(field => field.id == fieldId)?.deposit_rule}
+                        depositStartCount={fieldsData.find(field => field.id == fieldId)?.deposit_start_count}
+                        isManualDeposit={fieldsData.find(field => field.id == fieldId)?.manual_deposit}
+                        manual_deposit_message={fieldsData.find(field => field.id == fieldId)?.manual_deposit_message}
+                        isPrivate={sharedTableDate.private}
+                        primary_color={groupData?.primary_color}
+                        secondary_color={groupData?.secondary_color}
+                      />
+                    )
+                  }
+                </div>
+              ) : null}
             </div>
           ): 
             <div className="flex flex-col items-center justify-center py-20 px-4 bg-gray-50 rounded-lg shadow-sm">

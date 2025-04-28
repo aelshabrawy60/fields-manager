@@ -51,6 +51,7 @@ interface AppointmentModalProps {
   onSuccess?: () => void; // Callback when appointment is successfully added
   primary_color?: string;
   secondary_color?: string;
+  isFullDay?: boolean
 }
 
 const PHONE_COOKIE_NAME = 'user_phone';
@@ -64,7 +65,8 @@ const AddSlotClient: React.FC<AppointmentModalProps> = ({
   onClose,
   onSuccess,
   primary_color = null,
-  secondary_color = null
+  secondary_color = null,
+  isFullDay = false
 }) => {
   // Country codes data - focused on Middle Eastern countries
   const countryCodes: CountryCode[] = [
@@ -121,8 +123,8 @@ const AddSlotClient: React.FC<AppointmentModalProps> = ({
     name: '',
     phone: '',
     day: initialData?.day || '',
-    from: initialData?.from || '',
-    to: initialData?.to || '',
+    from: isFullDay ? '20:00' : (initialData?.from || ''),
+    to: isFullDay ? '21:00' : (initialData?.to || ''),
     currentDate: getCurrentDateTime(),
     tableId: initialData.tableId,
     groupId: groupId,
@@ -326,6 +328,7 @@ const AddSlotClient: React.FC<AppointmentModalProps> = ({
   // Add a slot
   const addSlot = async () => {
     try {
+      
       const response = await axios.post('/api/add_slot', formData);
       
       if (response.status === 200) {
@@ -363,13 +366,17 @@ const AddSlotClient: React.FC<AppointmentModalProps> = ({
       setError('الرجاء اختيار اليوم');
       return;
     }
-    if (!formData.from) {
-      setError('الرجاء اختيار وقت البداية');
-      return;
-    }
-    if (!formData.to) {
-      setError('الرجاء اختيار وقت النهاية');
-      return;
+
+    if (!isFullDay) {
+      if (!formData.from) {
+        setError('الرجاء اختيار وقت البداية');
+        return false;
+      }
+      
+      if (!formData.to) {
+        setError('الرجاء اختيار وقت النهاية');
+        return false;
+      }
     }
 
     setIsLoading(true);
@@ -420,7 +427,7 @@ const AddSlotClient: React.FC<AppointmentModalProps> = ({
           className={`w-full text-white py-2 px-4 rounded-md font-medium text-base transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed shadow-md hover:shadow-lg`}
           dir="rtl"
         >
-          حجز موعد جديد
+          {isFullDay ? 'حجز يوم' : 'حجز موعد جديد'}
         </button>
       )}
 
@@ -429,7 +436,7 @@ const AddSlotClient: React.FC<AppointmentModalProps> = ({
         <div className="fixed inset-0 bg-gray-600 bg-opacity-50 flex justify-center items-center z-50 p-4">
           <div className="bg-white p-6 rounded-lg shadow-lg w-full max-w-md" dir="rtl">
             <div className="flex justify-between items-center mb-4">
-              <h2 className="text-xl font-bold">حجز موعد جديد</h2>
+              <h2 className="text-xl font-bold">{isFullDay ? 'حجز يوم' : 'حجز موعد جديد'}</h2>
               <button
                 onClick={handleCloseModal}
                 className="text-gray-500 hover:text-gray-700"
@@ -576,49 +583,54 @@ const AddSlotClient: React.FC<AppointmentModalProps> = ({
                   </div>
                 )}
 
-                {/* From time selector */}
-                <div className="mb-4">
-                  <label className="block text-gray-700 text-sm font-bold mb-2" htmlFor="from">
-                    من
-                  </label>
-                  <select
-                    id="from"
-                    name="from"
-                    value={formData.from}
-                    onChange={handleTimeChange}
-                    className="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline"
-                    required
-                  >
-                    <option value="">اختر وقت</option>
-                    {options.map((timeValue, index) => (
-                      <option key={timeValue} value={timeValue}>
-                        {displayOptions[index]}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-
-                {/* To time selector */}
-                <div className="mb-4">
-                  <label className="block text-gray-700 text-sm font-bold mb-2" htmlFor="to">
-                    إلى
-                  </label>
-                  <select
-                    id="to"
-                    name="to"
-                    value={formData.to}
-                    onChange={handleTimeChange}
-                    className="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline"
-                    required
-                  >
-                    <option value="">اختر وقت</option>
-                    {options.map((timeValue, index) => (
-                      <option key={timeValue} value={timeValue}>
-                        {displayOptions[index]}
-                      </option>
-                    ))}
-                  </select>
-                </div>
+                {/* Only show time selectors if not in full day mode */}
+              {!isFullDay && (
+                <>
+                  {/* From time selector */}
+                  <div className="mb-4">
+                    <label className="block text-gray-700 text-sm font-bold mb-2" htmlFor="from">
+                      من
+                    </label>
+                    <select
+                      id="from"
+                      name="from"
+                      value={formData.from}
+                      onChange={handleTimeChange}
+                      className="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline"
+                      required
+                    >
+                      <option value="">اختر وقت</option>
+                      {options.map((timeValue, index) => (
+                        <option key={timeValue} value={timeValue}>
+                          {displayOptions[index]}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                  
+                  {/* To time selector */}
+                  <div className="mb-4">
+                    <label className="block text-gray-700 text-sm font-bold mb-2" htmlFor="to">
+                      إلى
+                    </label>
+                    <select
+                      id="to"
+                      name="to"
+                      value={formData.to}
+                      onChange={handleTimeChange}
+                      className="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline"
+                      required
+                    >
+                      <option value="">اختر وقت</option>
+                      {options.map((timeValue, index) => (
+                        <option key={timeValue} value={timeValue}>
+                          {displayOptions[index]}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                </>
+              )}
 
                 <button
                   type="submit"

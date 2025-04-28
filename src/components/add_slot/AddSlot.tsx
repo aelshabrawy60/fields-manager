@@ -4,6 +4,7 @@ import PhoneInput from 'react-phone-number-input';
 import 'react-phone-number-input/style.css';
 import { isPossiblePhoneNumber, isValidPhoneNumber } from 'libphonenumber-js';
 import PlayerChooser from '../PlayerChooser';
+
 // Interface for the appointment data
 interface AppointmentData {
   name: string;
@@ -41,6 +42,7 @@ interface AppointmentModalProps {
   isOpen?: boolean; // Control modal visibility externally
   onClose?: () => void; // Callback when modal is closed
   onSuccess?: () => void; // Callback when appointment is successfully added
+  isFullDay?: boolean; // Flag to indicate full day booking
 }
 
 const AppointmentModal: React.FC<AppointmentModalProps> = ({ 
@@ -49,7 +51,8 @@ const AppointmentModal: React.FC<AppointmentModalProps> = ({
   initialData,
   isOpen = false,
   onClose,
-  onSuccess
+  onSuccess,
+  isFullDay = false,
 }) => {
   const [isModalOpen, setIsModalOpen] = useState(isOpen);
   const [isLoading, setIsLoading] = useState(false);
@@ -68,8 +71,8 @@ const AppointmentModal: React.FC<AppointmentModalProps> = ({
     name: '',
     phone: '',
     day: initialData?.day || '',
-    from: initialData?.from || '',
-    to: initialData?.to || '',
+    from: isFullDay ? '20:00' : (initialData?.from || ''),
+    to: isFullDay ? '21:00' : (initialData?.to || ''),
     currentDate: getCurrentDateTime(),
     tableId: initialData.tableId,
     groupId: groupId,
@@ -87,12 +90,12 @@ const AppointmentModal: React.FC<AppointmentModalProps> = ({
       setFormData(prev => ({
         ...prev,
         day: initialData.day || prev.day,
-        from: initialData.from || prev.from,
-        to: initialData.to || prev.to,
+        from: isFullDay ? '20:00' : (initialData.from || prev.from),
+        to: isFullDay ? '21:00' : (initialData.to || prev.to),
         tableId: initialData.tableId || prev.tableId,
       }));
     }
-  }, [initialData]);
+  }, [initialData, isFullDay]);
   
   // Create time options based on minUnit with AM/PM in Arabic
   const getTimeOptions = () => {
@@ -227,14 +230,17 @@ const AppointmentModal: React.FC<AppointmentModalProps> = ({
       return false;
     }
     
-    if (!formData.from) {
-      setError('الرجاء اختيار وقت البداية');
-      return false;
-    }
-    
-    if (!formData.to) {
-      setError('الرجاء اختيار وقت النهاية');
-      return false;
+    // Skip time validation for full day bookings
+    if (!isFullDay) {
+      if (!formData.from) {
+        setError('الرجاء اختيار وقت البداية');
+        return false;
+      }
+      
+      if (!formData.to) {
+        setError('الرجاء اختيار وقت النهاية');
+        return false;
+      }
     }
     
     return true;
@@ -249,6 +255,15 @@ const AppointmentModal: React.FC<AppointmentModalProps> = ({
   // Add a slot after player registration
   const addSlot = async (playerData: AppointmentData) => {
     try {
+      // For full day bookings, ensure the from and to times are set to 20:00 and 21:00
+      if (isFullDay) {
+        playerData = {
+          ...playerData,
+          from: '20:00',
+          to: '21:00'
+        };
+      }
+      
       console.log("Adding slot with data:", playerData);
       const response = await axios.post('/api/add_slot', playerData);
       
@@ -258,8 +273,8 @@ const AppointmentModal: React.FC<AppointmentModalProps> = ({
           name: '',
           phone: '',
           day: '',
-          from: '',
-          to: '',
+          from: isFullDay ? '20:00' : '',
+          to: isFullDay ? '21:00' : '',
           currentDate: getCurrentDateTime(),
           tableId: initialData.tableId,
           groupId: groupId,
@@ -273,7 +288,7 @@ const AppointmentModal: React.FC<AppointmentModalProps> = ({
       }
     } catch (err: any) {
       console.error("Error adding slot:", err);
-      setError(err.response.data.message || 'فشل في إضافة الموعد. يرجى المحاولة مرة أخرى.');
+      setError(err.response?.data?.message || 'فشل في إضافة الموعد. يرجى المحاولة مرة أخرى.');
       throw err; // Rethrow to propagate the error
     }
   };
@@ -294,7 +309,10 @@ const AppointmentModal: React.FC<AppointmentModalProps> = ({
       // Create a copy of form data to modify
       const submitData = {
         ...formData,
-        currentDate: getCurrentDateTime()
+        currentDate: getCurrentDateTime(),
+        // Ensure time values are set for full day bookings
+        from: isFullDay ? '20:00' : formData.from,
+        to: isFullDay ? '21:00' : formData.to
       };
       
       // Check if we need to register a new player first
@@ -355,7 +373,9 @@ const AppointmentModal: React.FC<AppointmentModalProps> = ({
         <div className="fixed inset-0 bg-gray-600 bg-opacity-50 flex justify-center items-center z-50 p-4">
           <div className="bg-white p-6 rounded-lg shadow-lg w-full max-w-md" dir="rtl">
             <div className="flex justify-between items-center mb-4">
-              <h2 className="text-xl font-bold">إضافة موعد جديد</h2>
+              <h2 className="text-xl font-bold">
+                {isFullDay ? 'حجز يوم' : 'إضافة موعد جديد'}
+              </h2>
               <button 
                 onClick={handleCloseModal}
                 className="text-gray-500 hover:text-gray-700"
@@ -422,49 +442,54 @@ const AppointmentModal: React.FC<AppointmentModalProps> = ({
                 </div>
               )}
               
-              {/* From time selector - always editable */}
-              <div className="mb-4">
-                <label className="block text-gray-700 text-sm font-bold mb-2" htmlFor="from">
-                  من
-                </label>
-                <select
-                  id="from"
-                  name="from"
-                  value={formData.from}
-                  onChange={handleTimeChange}
-                  className="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline"
-                  required
-                >
-                  <option value="">اختر وقت</option>
-                  {options.map((timeValue, index) => (
-                    <option key={timeValue} value={timeValue}>
-                      {displayOptions[index]}
-                    </option>
-                  ))}
-                </select>
-              </div>
-              
-              {/* To time selector - always editable */}
-              <div className="mb-4">
-                <label className="block text-gray-700 text-sm font-bold mb-2" htmlFor="to">
-                  إلى
-                </label>
-                <select
-                  id="to"
-                  name="to"
-                  value={formData.to}
-                  onChange={handleTimeChange}
-                  className="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline"
-                  required
-                >
-                  <option value="">اختر وقت</option>
-                  {options.map((timeValue, index) => (
-                    <option key={timeValue} value={timeValue}>
-                      {displayOptions[index]}
-                    </option>
-                  ))}
-                </select>
-              </div>
+              {/* Only show time selectors if not in full day mode */}
+              {!isFullDay && (
+                <>
+                  {/* From time selector */}
+                  <div className="mb-4">
+                    <label className="block text-gray-700 text-sm font-bold mb-2" htmlFor="from">
+                      من
+                    </label>
+                    <select
+                      id="from"
+                      name="from"
+                      value={formData.from}
+                      onChange={handleTimeChange}
+                      className="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline"
+                      required
+                    >
+                      <option value="">اختر وقت</option>
+                      {options.map((timeValue, index) => (
+                        <option key={timeValue} value={timeValue}>
+                          {displayOptions[index]}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                  
+                  {/* To time selector */}
+                  <div className="mb-4">
+                    <label className="block text-gray-700 text-sm font-bold mb-2" htmlFor="to">
+                      إلى
+                    </label>
+                    <select
+                      id="to"
+                      name="to"
+                      value={formData.to}
+                      onChange={handleTimeChange}
+                      className="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline"
+                      required
+                    >
+                      <option value="">اختر وقت</option>
+                      {options.map((timeValue, index) => (
+                        <option key={timeValue} value={timeValue}>
+                          {displayOptions[index]}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                </>
+              )}
               
               <div className="flex items-center justify-between">
                 <button
@@ -472,7 +497,7 @@ const AppointmentModal: React.FC<AppointmentModalProps> = ({
                   className={`w-full bg-[#1db954] text-white py-2 px-4 rounded-md font-medium text-base transition-all duration-300 hover:bg-[#1ed760] disabled:opacity-50 disabled:cursor-not-allowed shadow-md hover:shadow-lg ${isLoading ? 'opacity-50 cursor-not-allowed' : ''}`}
                   disabled={isLoading}
                 >
-                  {isLoading ? 'جاري الإضافة...' : 'إضافة موعد'}
+                  {isLoading ? 'جاري الإضافة...' : isFullDay ? 'حجز اليوم' : 'إضافة موعد'}
                 </button>
               </div>
             </form>

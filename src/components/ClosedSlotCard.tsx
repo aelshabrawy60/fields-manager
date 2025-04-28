@@ -19,6 +19,7 @@ interface ClosedSlotCardProps {
     onClose: () => void
     isDeletingSlot: boolean
     onSuccess?: () => void
+    isFullDay?: boolean
 }
 
 const ClosedSlotCard: React.FC<ClosedSlotCardProps> = ({
@@ -32,7 +33,8 @@ const ClosedSlotCard: React.FC<ClosedSlotCardProps> = ({
     onDelete, 
     onClose, 
     isDeletingSlot,
-    onSuccess
+    onSuccess,
+    isFullDay= false
 }) => {
     const [isDeleteModalOpen, setIsDeleteModalOpen] = useState<boolean>(false);
     const [fromTime, setFromTime] = useState<string>()
@@ -133,16 +135,20 @@ const ClosedSlotCard: React.FC<ClosedSlotCardProps> = ({
                             </div>
                         </div>
                         
-                        {/* Time info section */}
-                        <div className="flex items-start space-x-4 rtl:space-x-reverse">
-                            <div className="bg-green-50 rounded-full p-3">
-                                <Clock size={24} className="text-green-600" />
+                        {isFullDay ? 
+                            <></>
+                            :
+                            <div className="flex items-start space-x-4 rtl:space-x-reverse">
+                                <div className="bg-green-50 rounded-full p-3">
+                                    <Clock size={24} className="text-green-600" />
+                                </div>
+                                <div className="flex-1">
+                                    <div className="font-semibold text-gray-800">وقت الحجز</div>
+                                    <div className="text-gray-600 mt-1">{fromTime} - {toTime}</div>
+                                </div>
                             </div>
-                            <div className="flex-1">
-                                <div className="font-semibold text-gray-800">وقت الحجز</div>
-                                <div className="text-gray-600 mt-1">{fromTime} - {toTime}</div>
-                            </div>
-                        </div>
+                        }
+                        
                         
                         {/* Day info section */}
                         <div className="flex items-start space-x-4 rtl:space-x-reverse">

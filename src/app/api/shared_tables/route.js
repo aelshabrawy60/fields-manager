@@ -273,7 +273,7 @@ export async function GET(request) {
     if (uniqueFieldIds.length > 0) {
       fieldsPromise = supabase
         .from("Fields")
-        .select("id, name, working_from, working_to, min_unit, need_deposit, hour_deposit_amount, depoist_wait_duration, deposit_rule, deposit_start_count, manual_deposit, manual_deposit_message")
+        .select("id, name, working_from, working_to, min_unit, need_deposit, hour_deposit_amount, depoist_wait_duration, deposit_rule, deposit_start_count, manual_deposit, manual_deposit_message, book_type")
         .in('id', uniqueFieldIds)
         .order('id', { ascending: true });
         
@@ -305,7 +305,8 @@ export async function GET(request) {
       deposit_rule: field.deposit_rule,
       deposit_start_count: field.deposit_start_count,
       manual_deposit: field.manual_deposit,
-      manual_deposit_message: field.manual_deposit_message
+      manual_deposit_message: field.manual_deposit_message,
+      book_type: field.book_type
     })) || [];
 
     // Prepare the response

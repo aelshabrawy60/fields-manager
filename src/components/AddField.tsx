@@ -36,6 +36,7 @@ const AddField: React.FC<AddFieldProps> = ({ onFieldAdded, fieldsData, groupsDat
   const [workingFrom, setWorkingFrom] = useState('09:00');
   const [workingTo, setWorkingTo] = useState('21:00');
   const [image, setImage] = useState<File | null>(null);
+  const [bookType, setBookType] = useState<'slots' | 'day'>('slots');
   
   // UI state
   const [isLoading, setIsLoading] = useState(false);
@@ -65,7 +66,8 @@ const AddField: React.FC<AddFieldProps> = ({ onFieldAdded, fieldsData, groupsDat
         childs: fieldType === 'parent' ? selectedChildFields : null,
         working_from: workingFrom,
         working_to: workingTo,
-        hour_price: hourPrice
+        hour_price: hourPrice,
+        book_type: bookType // Add booking type to database
       }]);
 
       if (error) {
@@ -74,10 +76,6 @@ const AddField: React.FC<AddFieldProps> = ({ onFieldAdded, fieldsData, groupsDat
 
       setSuccessMessage('تم إضافة الملعب بنجاح!');
       
-      
-      
-     
-
       // Close modal after successful submission
       setTimeout(() => {
         setIsModalOpen(false);
@@ -88,6 +86,7 @@ const AddField: React.FC<AddFieldProps> = ({ onFieldAdded, fieldsData, groupsDat
         setSelectedChildFields([]);
         setWorkingFrom('09:00');
         setWorkingTo('21:00');
+        setBookType('slots');
         setCurrentStep(1);
         if (onFieldAdded) {
           onFieldAdded();
@@ -136,6 +135,7 @@ const AddField: React.FC<AddFieldProps> = ({ onFieldAdded, fieldsData, groupsDat
       setSelectedChildFields([]);
       setWorkingFrom('09:00');
       setWorkingTo('21:00');
+      setBookType('slots');
       setCurrentStep(1);
       setError(null);
       setSuccessMessage(null);
@@ -274,6 +274,43 @@ const AddField: React.FC<AddFieldProps> = ({ onFieldAdded, fieldsData, groupsDat
                       />
                     </div>
 
+                    {/* Add booking type selection */}
+                    <div>
+                      <label htmlFor="bookType" className="block text-sm font-medium text-gray-700 mb-1">
+                        نوع الحجز <span className="text-red-500">*</span>
+                      </label>
+                      <div className="flex items-center space-x-4 space-x-reverse mt-2">
+                        <div className="flex items-center">
+                          <input
+                            id="bookTypeSlots"
+                            type="radio"
+                            name="bookType"
+                            value="slots"
+                            checked={bookType === 'slots'}
+                            onChange={() => setBookType('slots')}
+                            className="h-4 w-4 text-green-600 focus:ring-green-500 border-gray-300"
+                          />
+                          <label htmlFor="bookTypeSlots" className="mr-2 block text-sm text-gray-700">
+                            مواعيد
+                          </label>
+                        </div>
+                        <div className="flex items-center">
+                          <input
+                            id="bookTypeDay"
+                            type="radio"
+                            name="bookType"
+                            value="day"
+                            checked={bookType === 'day'}
+                            onChange={() => setBookType('day')}
+                            className="h-4 w-4 text-green-600 focus:ring-green-500 border-gray-300"
+                          />
+                          <label htmlFor="bookTypeDay" className="mr-2 block text-sm text-gray-700">
+                            يوم كامل
+                          </label>
+                        </div>
+                      </div>
+                    </div>
+
                   </motion.div>
                 )}
 
@@ -314,22 +351,22 @@ const AddField: React.FC<AddFieldProps> = ({ onFieldAdded, fieldsData, groupsDat
                       </div>
                     </div>
                     <div>
-                      <label htmlFor="name" className="block text-sm font-medium text-gray-700 mb-1">
+                      <label htmlFor="hourPrice" className="block text-sm font-medium text-gray-700 mb-1">
                        سعر الساعة <span className="text-red-500">*</span>
                       </label>
                       <input
-                        id="name"
+                        id="hourPrice"
                         type="text"
                         value={hourPrice}
                         onChange={(e) => setHourPrice(e.target.value)}
                         onBlur={() => markAsTouched('hourPrice')}
                         className={`w-full px-4 py-2 border text-black border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-500 ${
-                          touched.name && !name.trim() ? 'border-red-500 bg-red-50' : ''
+                          touched.hourPrice && !hourPrice.trim() ? 'border-red-500 bg-red-50' : ''
                         }`}
                         placeholder="ادخل سعر الساعة"
                         required
                       />
-                      {touched.name && !name.trim() && (
+                      {touched.hourPrice && !hourPrice.trim() && (
                         <p className="mt-1 text-sm text-red-600">سعر الساعة مطلوب</p>
                       )}
                     </div>
@@ -360,11 +397,20 @@ const AddField: React.FC<AddFieldProps> = ({ onFieldAdded, fieldsData, groupsDat
                           </div>
                         )}
                         
+                        <div>
+                          <p className="text-sm font-medium text-gray-600">نوع الحجز:</p>
+                          <p className="text-base text-gray-900">{bookType === 'slots' ? 'مواعيد' : 'يوم كامل'}</p>
+                        </div>
+                        
+                        <div>
+                          <p className="text-sm font-medium text-gray-600">سعر الساعة:</p>
+                          <p className="text-base text-gray-900">{hourPrice || '-'}</p>
+                        </div>
+                        
                         <div className="col-span-2">
                           <p className="text-sm font-medium text-gray-600">ساعات العمل:</p>
                           <p className="text-base text-gray-900">من {workingFrom} إلى {workingTo}</p>
                         </div>
-                        
                       </div>
                     </div>
                   </motion.div>
