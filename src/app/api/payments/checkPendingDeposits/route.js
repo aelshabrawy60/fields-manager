@@ -1,6 +1,6 @@
 // app/api/payment/confirm/route.js
 import { NextResponse } from 'next/server';
-import {PaymentRedirectFlow} from '../../../../../utils/payments/payments'
+import { PaymentRedirectFlow } from "@/utils/payments/payments";
 import { fetchPaymentsOptions } from "@/utils/group/group";
 import { supabaseAdmin } from '@/utils/supabase/service';
 import { confirmDeposit } from '@/utils/payments/helpers';
