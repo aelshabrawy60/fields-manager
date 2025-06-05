@@ -459,40 +459,6 @@ const FieldSettings: React.FC<FieldSettingsProps> = ({ fieldId }) => {
                   <p className="text-sm text-gray-500 mt-1">يجب أن يكون الرقم أكبر من 1</p>
                 </div>
               )}
-
-              {/* New Manual Deposit Option */}
-              <div className="flex items-center mt-10">
-                <input
-                  type="checkbox"
-                  id="manual_deposit"
-                  name="manual_deposit"
-                  checked={settings.manual_deposit || false}
-                  onChange={handleChange}
-                  className="h-5 w-5 text-green-600 focus:ring-green-500 border-gray-300 rounded"
-                />
-                <label htmlFor="manual_deposit" className="mr-2 block text-gray-700 font-medium">
-                  عربون يدوي
-                </label>
-              </div>
-
-              {/* Conditional Field for Manual Deposit Message */}
-              {settings.manual_deposit && (
-                <div className="space-y-1 mt-3">
-                  <label htmlFor="manual_deposit_message" className="block text-gray-700 font-medium">
-                    رسالة للعميل
-                  </label>
-                  <textarea
-                    id="manual_deposit_message"
-                    name="manual_deposit_message"
-                    value={settings.manual_deposit_message || ''}
-                    onChange={handleChange}
-                    rows={4}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-500"
-                    placeholder="أدخل رسالة العربون اليدوي للعميل هنا..."
-                  />
-                  <p className="text-sm text-gray-500 mt-1">يظهر للعميل عند الحجز</p>
-                </div>
-              )}
             </>
           )}
         </div>

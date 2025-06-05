@@ -1,0 +1,160 @@
+"filename", "language", "TypeScript", "JavaScript", "TypeScript JSX", "CSS", "comment", "blank", "total"
+"c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src\app\(auth)\auth\confirm\route.ts", "TypeScript", 27, 0, 0, 0, 1, 5, 33
+"c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src\app\Admin\Dashboard\page.tsx", "TypeScript JSX", 0, 0, 256, 0, 10, 23, 289
+"c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src\app\api\add_bot\route.js", "JavaScript", 0, 36, 0, 0, 1, 13, 50
+"c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src\app\api\add_slot\route.js", "JavaScript", 0, 132, 0, 0, 12, 41, 185
+"c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src\app\api\add_static_slot\route.js", "JavaScript", 0, 100, 0, 0, 18, 41, 159
+"c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src\app\api\add_to_chat\route.js", "JavaScript", 0, 62, 0, 0, 7, 14, 83
+"c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src\app\api\add_user\route.js", "JavaScript", 0, 47, 0, 0, 1, 16, 64
+"c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src\app\api\admin\route.js", "JavaScript", 0, 122, 0, 0, 7, 23, 152
+"c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src\app\api\avaliable_days\route.js", "JavaScript", 0, 71, 0, 0, 2, 25, 98
+"c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src\app\api\block_player\route.js", "JavaScript", 0, 36, 0, 0, 1, 13, 50
+"c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src\app\api\bot_active\route.js", "JavaScript", 0, 37, 0, 0, 1, 13, 51
+"c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src\app\api\bot_fields\route.js", "JavaScript", 0, 37, 0, 0, 1, 13, 51
+"c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src\app\api\bot_info\route.js", "JavaScript", 0, 96, 0, 0, 6, 19, 121
+"c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src\app\api\bot_private\route.js", "JavaScript", 0, 37, 0, 0, 1, 13, 51
+"c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src\app\api\cancel\route.js", "JavaScript", 0, 89, 0, 0, 4, 35, 128
+"c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src\app\api\cancel_by_id\route.js", "JavaScript", 0, 41, 0, 0, 1, 14, 56
+"c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src\app\api\cancel_confirmation\route.js", "JavaScript", 0, 40, 0, 0, 1, 14, 55
+"c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src\app\api\cancel_static_slot\route.js", "JavaScript", 0, 62, 0, 0, 6, 19, 87
+"c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src\app\api\chats\route.js", "JavaScript", 0, 37, 0, 0, 1, 13, 51
+"c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src\app\api\checkPendingPayments\route.js", "JavaScript", 0, 92, 0, 0, 11, 14, 117
+"c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src\app\api\check\helpers\checkHelpers.js", "JavaScript", 0, 342, 0, 0, 37, 99, 478
+"c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src\app\api\check\route.js", "JavaScript", 0, 111, 0, 0, 9, 27, 147
+"c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src\app\api\classes\Field.js", "JavaScript", 0, 72, 0, 0, 4, 15, 91
+"c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src\app\api\classes\Group.js", "JavaScript", 0, 0, 0, 0, 0, 1, 1
+"c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src\app\api\classes\Slot.js", "JavaScript", 0, 0, 0, 0, 0, 1, 1
+"c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src\app\api\closed_slots\route.js", "JavaScript", 0, 110, 0, 0, 16, 32, 158
+"c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src\app\api\confirm_slot\route.js", "JavaScript", 0, 36, 0, 0, 1, 13, 50
+"c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src\app\api\confirm_vfcash_payment\route.js", "JavaScript", 0, 57, 0, 0, 7, 12, 76
+"c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src\app\api\create_down_payment\route.js", "JavaScript", 0, 55, 0, 0, 2, 22, 79
+"c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src\app\api\create_vfcash_payment\route.js", "JavaScript", 0, 70, 0, 0, 8, 16, 94
+"c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src\app\api\delete_user\route.js", "JavaScript", 0, 35, 0, 0, 1, 14, 50
+"c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src\app\api\deposits\route.js", "JavaScript", 0, 37, 0, 0, 8, 11, 56
+"c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src\app\api\edit\route.js", "JavaScript", 0, 115, 0, 0, 5, 38, 158
+"c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src\app\api\edit_bot\route.js", "JavaScript", 0, 37, 0, 0, 1, 13, 51
+"c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src\app\api\edit_welcome_message\route.js", "JavaScript", 0, 31, 0, 0, 1, 13, 45
+"c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src\app\api\fields\route.js", "JavaScript", 0, 32, 0, 0, 1, 14, 47
+"c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src\app\api\getPaymentData\route.js", "JavaScript", 0, 31, 0, 0, 1, 12, 44
+"c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src\app\api\get_all_bot_data\route.js", "JavaScript", 0, 94, 0, 0, 14, 26, 134
+"c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src\app\api\get_chat\route.js", "JavaScript", 0, 38, 0, 0, 1, 13, 52
+"c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src\app\api\get_confirmation\route.js", "JavaScript", 0, 37, 0, 0, 1, 12, 50
+"c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src\app\api\get_telegram_bots\route.js", "JavaScript", 0, 38, 0, 0, 5, 9, 52
+"c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src\app\api\get_whatsapp_bots\route.js", "JavaScript", 0, 38, 0, 0, 5, 9, 52
+"c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src\app\api\groups\route.js", "JavaScript", 0, 19, 0, 0, 0, 7, 26
+"c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src\app\api\open_confirmation\route.js", "JavaScript", 0, 47, 0, 0, 1, 14, 62
+"c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src\app\api\open_slots\route.js", "JavaScript", 0, 163, 0, 0, 32, 59, 254
+"c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src\app\api\parse-vcf\route.js", "JavaScript", 0, 175, 0, 0, 26, 35, 236
+"c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src\app\api\payment_status\route.js", "JavaScript", 0, 47, 0, 0, 4, 15, 66
+"c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src\app\api\pixel\route.js", "JavaScript", 0, 32, 0, 0, 5, 6, 43
+"c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src\app\api\records\route.js", "JavaScript", 0, 67, 0, 0, 1, 18, 86
+"c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src\app\api\remove_static_slot\route.js", "JavaScript", 0, 36, 0, 0, 2, 13, 51
+"c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src\app\api\revenue\route.js", "JavaScript", 0, 32, 0, 0, 10, 14, 56
+"c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src\app\api\send_telegram_message\helpers.js", "JavaScript", 0, 284, 0, 0, 30, 59, 373
+"c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src\app\api\send_telegram_message\route.js", "JavaScript", 0, 86, 0, 0, 11, 19, 116
+"c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src\app\api\shared_tables\helper.js", "JavaScript", 0, 25, 0, 0, 0, 12, 37
+"c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src\app\api\shared_tables\route.js", "JavaScript", 0, 225, 0, 0, 54, 46, 325
+"c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src\app\api\static_slots\route.js", "JavaScript", 0, 32, 0, 0, 1, 8, 41
+"c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src\app\api\user\route.js", "JavaScript", 0, 39, 0, 0, 1, 14, 54
+"c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src\app\api\user_slots\route.js", "JavaScript", 0, 29, 0, 0, 1, 7, 37
+"c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src\app\api\users\route.js", "JavaScript", 0, 32, 0, 0, 1, 14, 47
+"c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src\app\api\vfcash_payment_info\route.js", "JavaScript", 0, 41, 0, 0, 6, 10, 57
+"c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src\app\api\welcome_message\route.js", "JavaScript", 0, 32, 0, 0, 1, 11, 44
+"c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src\app\api\withdraws\route.js", "JavaScript", 0, 162, 0, 0, 38, 30, 230
+"c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src\app\downpayments\[id]\page.tsx", "TypeScript JSX", 0, 0, 415, 0, 13, 47, 475
+"c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src\app\error\page.tsx", "TypeScript JSX", 0, 0, 3, 0, 0, 0, 3
+"c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src\app\expire_sub\page.tsx", "TypeScript JSX", 0, 0, 22, 0, 0, 5, 27
+"c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src\app\globals.css", "CSS", 0, 0, 0, 28, 0, 6, 34
+"c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src\app\landing\components\Features.tsx", "TypeScript JSX", 0, 0, 75, 0, 0, 6, 81
+"c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src\app\landing\components\Hero.tsx", "TypeScript JSX", 0, 0, 137, 0, 0, 8, 145
+"c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src\app\landing\components\Navbar.tsx", "TypeScript JSX", 0, 0, 91, 0, 6, 8, 105
+"c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src\app\landing\components\Pricing.tsx", "TypeScript JSX", 0, 0, 109, 0, 0, 9, 118
+"c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src\app\landing\page.tsx", "TypeScript JSX", 0, 0, 83, 0, 5, 7, 95
+"c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src\app\layout.tsx", "TypeScript JSX", 0, 0, 55, 0, 2, 12, 69
+"c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src\app\onboarding\[id]\page.tsx", "TypeScript JSX", 0, 0, 12, 0, 0, 2, 14
+"c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src\app\page.tsx", "TypeScript JSX", 0, 0, 8, 0, 0, 5, 13
+"c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src\app\platform\admins\page.tsx", "TypeScript JSX", 0, 0, 27, 0, 0, 7, 34
+"c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src\app\platform\bots\loading.js", "JavaScript", 0, 14, 0, 0, 0, 2, 16
+"c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src\app\platform\bots\page.tsx", "TypeScript JSX", 0, 0, 34, 0, 0, 5, 39
+"c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src\app\platform\clube_name\loading.js", "JavaScript", 0, 14, 0, 0, 0, 2, 16
+"c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src\app\platform\clube_name\page.tsx", "TypeScript JSX", 0, 0, 260, 0, 0, 30, 290
+"c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src\app\platform\deposits\page.tsx", "TypeScript JSX", 0, 0, 63, 0, 17, 14, 94
+"c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src\app\platform\fields\[id]\loading.js", "JavaScript", 0, 14, 0, 0, 0, 2, 16
+"c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src\app\platform\fields\[id]\page.tsx", "TypeScript JSX", 0, 0, 416, 0, 18, 44, 478
+"c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src\app\platform\fields\loading.js", "JavaScript", 0, 14, 0, 0, 0, 2, 16
+"c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src\app\platform\fields\page.tsx", "TypeScript JSX", 0, 0, 178, 0, 11, 25, 214
+"c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src\app\platform\layout.tsx", "TypeScript JSX", 0, 0, 33, 0, 1, 5, 39
+"c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src\app\platform\onboard_field\loading.js", "JavaScript", 0, 14, 0, 0, 0, 2, 16
+"c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src\app\platform\onboard_field\page.tsx", "TypeScript JSX", 0, 0, 53, 0, 1, 10, 64
+"c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src\app\platform\onboard_share\loading.js", "JavaScript", 0, 14, 0, 0, 0, 2, 16
+"c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src\app\platform\onboard_share\page.tsx", "TypeScript JSX", 0, 0, 33, 0, 0, 7, 40
+"c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src\app\platform\page.tsx", "TypeScript JSX", 0, 0, 7, 0, 0, 2, 9
+"c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src\app\platform\players\loading.js", "JavaScript", 0, 14, 0, 0, 0, 2, 16
+"c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src\app\platform\players\page.tsx", "TypeScript JSX", 0, 0, 26, 0, 0, 7, 33
+"c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src\app\platform\records\loading.js", "JavaScript", 0, 8, 0, 0, 0, 1, 9
+"c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src\app\platform\records\page.tsx", "TypeScript JSX", 0, 0, 25, 0, 0, 6, 31
+"c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src\app\platform\shared_tables\loading.js", "JavaScript", 0, 8, 0, 0, 0, 1, 9
+"c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src\app\platform\shared_tables\page.tsx", "TypeScript JSX", 0, 0, 16, 0, 0, 3, 19
+"c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src\app\platform\static_slots\loading.js", "JavaScript", 0, 8, 0, 0, 0, 2, 10
+"c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src\app\platform\static_slots\page.tsx", "TypeScript JSX", 0, 0, 25, 0, 0, 5, 30
+"c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src\app\platform\tabels\page.tsx", "TypeScript JSX", 0, 0, 220, 0, 9, 40, 269
+"c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src\app\public_table\[id]\page.tsx", "TypeScript JSX", 0, 0, 283, 0, 9, 32, 324
+"c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src\app\registers\page.tsx", "TypeScript JSX", 0, 0, 140, 0, 0, 16, 156
+"c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src\app\registers\success\page.tsx", "TypeScript JSX", 0, 0, 121, 0, 2, 10, 133
+"c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src\app\signin\page.tsx", "TypeScript JSX", 0, 0, 120, 0, 15, 19, 154
+"c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src\app\signup\page.tsx", "TypeScript JSX", 0, 0, 172, 0, 1, 26, 199
+"c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src\app\trail_end\page.tsx", "TypeScript JSX", 0, 0, 41, 0, 0, 7, 48
+"c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src\components\AddAdminModal.tsx", "TypeScript JSX", 0, 0, 113, 0, 0, 13, 126
+"c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src\components\AddField.tsx", "TypeScript JSX", 0, 0, 430, 0, 14, 38, 482
+"c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src\components\AdminList.tsx", "TypeScript JSX", 0, 0, 98, 0, 0, 17, 115
+"c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src\components\BotCard.tsx", "TypeScript JSX", 0, 0, 420, 0, 21, 49, 490
+"c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src\components\BotsViewer.tsx", "TypeScript JSX", 0, 0, 122, 0, 8, 23, 153
+"c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src\components\ChatList.tsx", "TypeScript JSX", 0, 0, 441, 0, 19, 51, 511
+"c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src\components\ClosedSlotCard.tsx", "TypeScript JSX", 0, 0, 221, 0, 8, 19, 248
+"c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src\components\CreateSharedTabel.tsx", "TypeScript JSX", 0, 0, 332, 0, 24, 39, 395
+"c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src\components\CreateWithdraw.tsx", "TypeScript JSX", 0, 0, 221, 0, 15, 34, 270
+"c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src\components\DaysList.tsx", "TypeScript JSX", 0, 0, 207, 0, 22, 36, 265
+"c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src\components\DepositsList.tsx", "TypeScript JSX", 0, 0, 138, 0, 20, 23, 181
+"c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src\components\EditSharedTable.tsx", "TypeScript JSX", 0, 0, 230, 0, 0, 26, 256
+"c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src\components\Field.tsx", "TypeScript JSX", 0, 0, 25, 0, 1, 4, 30
+"c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src\components\FieldSelector.tsx", "TypeScript JSX", 0, 0, 81, 0, 2, 11, 94
+"c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src\components\FieldSettings.tsx", "TypeScript JSX", 0, 0, 475, 0, 15, 36, 526
+"c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src\components\Loading.tsx", "TypeScript JSX", 0, 0, 14, 0, 0, 2, 16
+"c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src\components\MessagesCounter.tsx", "TypeScript JSX", 0, 0, 78, 0, 0, 11, 89
+"c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src\components\Onboarding0.tsx", "TypeScript JSX", 0, 0, 24, 0, 0, 4, 28
+"c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src\components\Onboarding1.tsx", "TypeScript JSX", 0, 0, 24, 0, 0, 5, 29
+"c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src\components\Onboarding2.tsx", "TypeScript JSX", 0, 0, 89, 0, 7, 17, 113
+"c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src\components\OnboardingSteps.tsx", "TypeScript JSX", 0, 0, 68, 0, 4, 8, 80
+"c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src\components\PlayerChooser.tsx", "TypeScript JSX", 0, 0, 315, 0, 18, 44, 377
+"c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src\components\Player\Player.tsx", "TypeScript JSX", 0, 0, 401, 0, 9, 39, 449
+"c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src\components\Players\AddPlayerForm.tsx", "TypeScript JSX", 0, 0, 243, 0, 8, 31, 282
+"c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src\components\Players\players.tsx", "TypeScript JSX", 0, 0, 175, 0, 4, 19, 198
+"c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src\components\Record.tsx", "TypeScript JSX", 0, 0, 177, 0, 12, 20, 209
+"c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src\components\Records.tsx", "TypeScript JSX", 0, 0, 165, 0, 18, 23, 206
+"c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src\components\SharedTablesList.tsx", "TypeScript JSX", 0, 0, 203, 0, 5, 26, 234
+"c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src\components\Sidebar.tsx", "TypeScript JSX", 0, 0, 315, 0, 26, 38, 379
+"c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src\components\SignInWithGoogleButton.tsx", "TypeScript JSX", 0, 0, 35, 0, 4, 5, 44
+"c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src\components\StaticSlot\AddNewStaticSlot.tsx", "TypeScript JSX", 0, 0, 421, 0, 40, 70, 531
+"c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src\components\StaticSlot\AddStaticSlot.tsx", "TypeScript JSX", 0, 0, 279, 0, 12, 31, 322
+"c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src\components\StaticSlot\StaticSlot.tsx", "TypeScript JSX", 0, 0, 180, 0, 7, 19, 206
+"c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src\components\StaticSlots.tsx", "TypeScript JSX", 0, 0, 301, 0, 5, 33, 339
+"c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src\components\Tabel\DuoClosedSlotsTable.tsx", "TypeScript JSX", 0, 0, 395, 0, 13, 37, 445
+"c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src\components\Tabel\FullDayTable.tsx", "TypeScript JSX", 0, 0, 337, 0, 15, 33, 385
+"c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src\components\Tabel\GroupCard.tsx", "TypeScript JSX", 0, 0, 54, 0, 4, 5, 63
+"c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src\components\Tabel\Table.tsx", "TypeScript JSX", 0, 0, 346, 0, 17, 36, 399
+"c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src\components\Tabel\tableHelpers.ts", "TypeScript", 309, 0, 0, 0, 30, 74, 413
+"c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src\components\UnseenCount.tsx", "TypeScript JSX", 0, 0, 51, 0, 2, 13, 66
+"c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src\components\VfcUploader.tsx", "TypeScript JSX", 0, 0, 207, 0, 12, 25, 244
+"c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src\components\WithdrawsList.tsx", "TypeScript JSX", 0, 0, 167, 0, 6, 20, 193
+"c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src\components\add_slot\AddSlot.tsx", "TypeScript JSX", 0, 0, 404, 0, 43, 64, 511
+"c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src\components\add_slot\AddSlotClient.tsx", "TypeScript JSX", 0, 0, 582, 0, 46, 71, 699
+"c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src\context\AuthContext.js", "JavaScript", 0, 51, 0, 0, 3, 10, 64
+"c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src\context\helpers.js", "JavaScript", 0, 8, 0, 0, 0, 3, 11
+"c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src\lib\auth-actions.ts", "TypeScript", 66, 0, 0, 0, 4, 17, 87
+"c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src\lib\supabase.ts", "TypeScript", 6, 0, 0, 0, 0, 4, 10
+"c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src\middleware.ts", "TypeScript", 10, 0, 0, 0, 7, 2, 19
+"c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src\utils\supabase\client.ts", "TypeScript", 7, 0, 0, 0, 0, 1, 8
+"c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src\utils\supabase\middleware.ts", "TypeScript", 44, 0, 0, 0, 2, 6, 52
+"c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src\utils\supabase\server.ts", "TypeScript", 31, 0, 0, 0, 3, 2, 36
+"c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src\utils\supabase\service.ts", "TypeScript", 11, 0, 0, 0, 0, 1, 12
+"Total", "-", 511, 4376, 13163, 28, 1111, 2955, 22144

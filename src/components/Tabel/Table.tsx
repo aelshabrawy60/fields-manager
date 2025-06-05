@@ -37,8 +37,6 @@ interface ClosedSlotsTableProps {
   depositType? : string
   depositAmount? :number
   depositStartCount? : number
-  isManualDeposit? : boolean
-  manual_deposit_message?: string,
   isPrivate? : boolean
   primary_color?: string;
   secondary_color?: string;
@@ -56,7 +54,7 @@ interface SelectedSlotInfo {
   to: string;
 }
 
-const ClosedSlotsTable: React.FC<ClosedSlotsTableProps> = ({groupId ,fieldId, selectedDate, minUnit = 30 , workingFrom = 12, workingTo = 4, needDeposit = false, depositAmount = null, isManualDeposit = false , depositType= "all", depositStartCount = 4, manual_deposit_message = null ,client = false, isPrivate = false, primary_color= null, secondary_color= null}) => {
+const ClosedSlotsTable: React.FC<ClosedSlotsTableProps> = ({groupId ,fieldId, selectedDate, minUnit = 30 , workingFrom = 12, workingTo = 4, needDeposit = false, depositAmount = null , depositType= "all", depositStartCount = 4 ,client = false, isPrivate = false, primary_color= null, secondary_color= null}) => {
   const [closedSlots, setClosedSlots] = useState<ClosedSlot[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
@@ -343,8 +341,6 @@ const ClosedSlotsTable: React.FC<ClosedSlotsTableProps> = ({groupId ,fieldId, se
               depositAmount: depositAmount? depositAmount : 0,
               depositType: depositType,
               depositStartCount: depositStartCount,
-              isManualDeposit: isManualDeposit,
-              manual_deposit_message: manual_deposit_message,
               isPrivate: isPrivate,
             }}
             primary_color={primary_color || ''}

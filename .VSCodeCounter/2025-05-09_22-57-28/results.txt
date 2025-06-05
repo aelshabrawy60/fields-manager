@@ -1,0 +1,295 @@
+Date : 2025-05-09 22:57:28
+Directory : c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src
+Total : 158 files,  18078 codes, 1111 comments, 2955 blanks, all 22144 lines
+
+Languages
++----------------+------------+------------+------------+------------+------------+
+| language       | files      | code       | comment    | blank      | total      |
++----------------+------------+------------+------------+------------+------------+
+| TypeScript JSX |         76 |     13,163 |        626 |      1,620 |     15,409 |
+| JavaScript     |         72 |      4,376 |        438 |      1,217 |      6,031 |
+| TypeScript     |          9 |        511 |         47 |        112 |        670 |
+| CSS            |          1 |         28 |          0 |          6 |         34 |
++----------------+------------+------------+------------+------------+------------+
+
+Directories
++----------------------------------------------------------------------------------------------------------------+------------+------------+------------+------------+------------+
+| path                                                                                                           | files      | code       | comment    | blank      | total      |
++----------------------------------------------------------------------------------------------------------------+------------+------------+------------+------------+------------+
+| .                                                                                                              |        158 |     18,078 |      1,111 |      2,955 |     22,144 |
+| . (Files)                                                                                                      |          1 |         10 |          7 |          2 |         19 |
+| app                                                                                                            |        105 |      7,931 |        556 |      1,667 |     10,154 |
+| app (Files)                                                                                                    |          3 |         91 |          2 |         23 |        116 |
+| app\(auth)                                                                                                     |          1 |         27 |          1 |          5 |         33 |
+| app\(auth)\auth                                                                                                |          1 |         27 |          1 |          5 |         33 |
+| app\(auth)\auth\confirm                                                                                        |          1 |         27 |          1 |          5 |         33 |
+| app\Admin                                                                                                      |          1 |        256 |         10 |         23 |        289 |
+| app\Admin\Dashboard                                                                                            |          1 |        256 |         10 |         23 |        289 |
+| app\api                                                                                                        |         60 |      4,195 |        435 |      1,186 |      5,816 |
+| app\api\add_bot                                                                                                |          1 |         36 |          1 |         13 |         50 |
+| app\api\add_slot                                                                                               |          1 |        132 |         12 |         41 |        185 |
+| app\api\add_static_slot                                                                                        |          1 |        100 |         18 |         41 |        159 |
+| app\api\add_to_chat                                                                                            |          1 |         62 |          7 |         14 |         83 |
+| app\api\add_user                                                                                               |          1 |         47 |          1 |         16 |         64 |
+| app\api\admin                                                                                                  |          1 |        122 |          7 |         23 |        152 |
+| app\api\avaliable_days                                                                                         |          1 |         71 |          2 |         25 |         98 |
+| app\api\block_player                                                                                           |          1 |         36 |          1 |         13 |         50 |
+| app\api\bot_active                                                                                             |          1 |         37 |          1 |         13 |         51 |
+| app\api\bot_fields                                                                                             |          1 |         37 |          1 |         13 |         51 |
+| app\api\bot_info                                                                                               |          1 |         96 |          6 |         19 |        121 |
+| app\api\bot_private                                                                                            |          1 |         37 |          1 |         13 |         51 |
+| app\api\cancel                                                                                                 |          1 |         89 |          4 |         35 |        128 |
+| app\api\cancel_by_id                                                                                           |          1 |         41 |          1 |         14 |         56 |
+| app\api\cancel_confirmation                                                                                    |          1 |         40 |          1 |         14 |         55 |
+| app\api\cancel_static_slot                                                                                     |          1 |         62 |          6 |         19 |         87 |
+| app\api\chats                                                                                                  |          1 |         37 |          1 |         13 |         51 |
+| app\api\check                                                                                                  |          2 |        453 |         46 |        126 |        625 |
+| app\api\check (Files)                                                                                          |          1 |        111 |          9 |         27 |        147 |
+| app\api\checkPendingPayments                                                                                   |          1 |         92 |         11 |         14 |        117 |
+| app\api\check\helpers                                                                                          |          1 |        342 |         37 |         99 |        478 |
+| app\api\classes                                                                                                |          3 |         72 |          4 |         17 |         93 |
+| app\api\closed_slots                                                                                           |          1 |        110 |         16 |         32 |        158 |
+| app\api\confirm_slot                                                                                           |          1 |         36 |          1 |         13 |         50 |
+| app\api\confirm_vfcash_payment                                                                                 |          1 |         57 |          7 |         12 |         76 |
+| app\api\create_down_payment                                                                                    |          1 |         55 |          2 |         22 |         79 |
+| app\api\create_vfcash_payment                                                                                  |          1 |         70 |          8 |         16 |         94 |
+| app\api\delete_user                                                                                            |          1 |         35 |          1 |         14 |         50 |
+| app\api\deposits                                                                                               |          1 |         37 |          8 |         11 |         56 |
+| app\api\edit                                                                                                   |          1 |        115 |          5 |         38 |        158 |
+| app\api\edit_bot                                                                                               |          1 |         37 |          1 |         13 |         51 |
+| app\api\edit_welcome_message                                                                                   |          1 |         31 |          1 |         13 |         45 |
+| app\api\fields                                                                                                 |          1 |         32 |          1 |         14 |         47 |
+| app\api\getPaymentData                                                                                         |          1 |         31 |          1 |         12 |         44 |
+| app\api\get_all_bot_data                                                                                       |          1 |         94 |         14 |         26 |        134 |
+| app\api\get_chat                                                                                               |          1 |         38 |          1 |         13 |         52 |
+| app\api\get_confirmation                                                                                       |          1 |         37 |          1 |         12 |         50 |
+| app\api\get_telegram_bots                                                                                      |          1 |         38 |          5 |          9 |         52 |
+| app\api\get_whatsapp_bots                                                                                      |          1 |         38 |          5 |          9 |         52 |
+| app\api\groups                                                                                                 |          1 |         19 |          0 |          7 |         26 |
+| app\api\open_confirmation                                                                                      |          1 |         47 |          1 |         14 |         62 |
+| app\api\open_slots                                                                                             |          1 |        163 |         32 |         59 |        254 |
+| app\api\parse-vcf                                                                                              |          1 |        175 |         26 |         35 |        236 |
+| app\api\payment_status                                                                                         |          1 |         47 |          4 |         15 |         66 |
+| app\api\pixel                                                                                                  |          1 |         32 |          5 |          6 |         43 |
+| app\api\records                                                                                                |          1 |         67 |          1 |         18 |         86 |
+| app\api\remove_static_slot                                                                                     |          1 |         36 |          2 |         13 |         51 |
+| app\api\revenue                                                                                                |          1 |         32 |         10 |         14 |         56 |
+| app\api\send_telegram_message                                                                                  |          2 |        370 |         41 |         78 |        489 |
+| app\api\shared_tables                                                                                          |          2 |        250 |         54 |         58 |        362 |
+| app\api\static_slots                                                                                           |          1 |         32 |          1 |          8 |         41 |
+| app\api\user                                                                                                   |          1 |         39 |          1 |         14 |         54 |
+| app\api\user_slots                                                                                             |          1 |         29 |          1 |          7 |         37 |
+| app\api\users                                                                                                  |          1 |         32 |          1 |         14 |         47 |
+| app\api\vfcash_payment_info                                                                                    |          1 |         41 |          6 |         10 |         57 |
+| app\api\welcome_message                                                                                        |          1 |         32 |          1 |         11 |         44 |
+| app\api\withdraws                                                                                              |          1 |        162 |         38 |         30 |        230 |
+| app\downpayments                                                                                               |          1 |        415 |         13 |         47 |        475 |
+| app\downpayments\[id]                                                                                          |          1 |        415 |         13 |         47 |        475 |
+| app\error                                                                                                      |          1 |          3 |          0 |          0 |          3 |
+| app\expire_sub                                                                                                 |          1 |         22 |          0 |          5 |         27 |
+| app\landing                                                                                                    |          5 |        495 |         11 |         38 |        544 |
+| app\landing (Files)                                                                                            |          1 |         83 |          5 |          7 |         95 |
+| app\landing\components                                                                                         |          4 |        412 |          6 |         31 |        449 |
+| app\onboarding                                                                                                 |          1 |         12 |          0 |          2 |         14 |
+| app\onboarding\[id]                                                                                            |          1 |         12 |          0 |          2 |         14 |
+| app\platform                                                                                                   |         25 |      1,538 |         57 |        228 |      1,823 |
+| app\platform (Files)                                                                                           |          2 |         40 |          1 |          7 |         48 |
+| app\platform\admins                                                                                            |          1 |         27 |          0 |          7 |         34 |
+| app\platform\bots                                                                                              |          2 |         48 |          0 |          7 |         55 |
+| app\platform\clube_name                                                                                        |          2 |        274 |          0 |         32 |        306 |
+| app\platform\deposits                                                                                          |          1 |         63 |         17 |         14 |         94 |
+| app\platform\fields                                                                                            |          4 |        622 |         29 |         73 |        724 |
+| app\platform\fields (Files)                                                                                    |          2 |        192 |         11 |         27 |        230 |
+| app\platform\fields\[id]                                                                                       |          2 |        430 |         18 |         46 |        494 |
+| app\platform\onboard_field                                                                                     |          2 |         67 |          1 |         12 |         80 |
+| app\platform\onboard_share                                                                                     |          2 |         47 |          0 |          9 |         56 |
+| app\platform\players                                                                                           |          2 |         40 |          0 |          9 |         49 |
+| app\platform\records                                                                                           |          2 |         33 |          0 |          7 |         40 |
+| app\platform\shared_tables                                                                                     |          2 |         24 |          0 |          4 |         28 |
+| app\platform\static_slots                                                                                      |          2 |         33 |          0 |          7 |         40 |
+| app\platform\tabels                                                                                            |          1 |        220 |          9 |         40 |        269 |
+| app\public_table                                                                                               |          1 |        283 |          9 |         32 |        324 |
+| app\public_table\[id]                                                                                          |          1 |        283 |          9 |         32 |        324 |
+| app\registers                                                                                                  |          2 |        261 |          2 |         26 |        289 |
+| app\registers (Files)                                                                                          |          1 |        140 |          0 |         16 |        156 |
+| app\registers\success                                                                                          |          1 |        121 |          2 |         10 |        133 |
+| app\signin                                                                                                     |          1 |        120 |         15 |         19 |        154 |
+| app\signup                                                                                                     |          1 |        172 |          1 |         26 |        199 |
+| app\trail_end                                                                                                  |          1 |         41 |          0 |          7 |         48 |
+| components                                                                                                     |         44 |      9,913 |        536 |      1,242 |     11,691 |
+| components (Files)                                                                                             |         31 |      5,787 |        288 |        713 |      6,788 |
+| components\Player                                                                                              |          1 |        401 |          9 |         39 |        449 |
+| components\Players                                                                                             |          2 |        418 |         12 |         50 |        480 |
+| components\StaticSlot                                                                                          |          3 |        880 |         59 |        120 |      1,059 |
+| components\Tabel                                                                                               |          5 |      1,441 |         79 |        185 |      1,705 |
+| components\add_slot                                                                                            |          2 |        986 |         89 |        135 |      1,210 |
+| context                                                                                                        |          2 |         59 |          3 |         13 |         75 |
+| lib                                                                                                            |          2 |         72 |          4 |         21 |         97 |
+| utils                                                                                                          |          4 |         93 |          5 |         10 |        108 |
+| utils\supabase                                                                                                 |          4 |         93 |          5 |         10 |        108 |
++----------------------------------------------------------------------------------------------------------------+------------+------------+------------+------------+------------+
+
+Files
++----------------------------------------------------------------------------------------------------------------+----------------+------------+------------+------------+------------+
+| filename                                                                                                       | language       | code       | comment    | blank      | total      |
++----------------------------------------------------------------------------------------------------------------+----------------+------------+------------+------------+------------+
+| c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src\app\(auth)\auth\confirm\route.ts           | TypeScript     |         27 |          1 |          5 |         33 |
+| c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src\app\Admin\Dashboard\page.tsx               | TypeScript JSX |        256 |         10 |         23 |        289 |
+| c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src\app\api\add_bot\route.js                   | JavaScript     |         36 |          1 |         13 |         50 |
+| c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src\app\api\add_slot\route.js                  | JavaScript     |        132 |         12 |         41 |        185 |
+| c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src\app\api\add_static_slot\route.js           | JavaScript     |        100 |         18 |         41 |        159 |
+| c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src\app\api\add_to_chat\route.js               | JavaScript     |         62 |          7 |         14 |         83 |
+| c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src\app\api\add_user\route.js                  | JavaScript     |         47 |          1 |         16 |         64 |
+| c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src\app\api\admin\route.js                     | JavaScript     |        122 |          7 |         23 |        152 |
+| c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src\app\api\avaliable_days\route.js            | JavaScript     |         71 |          2 |         25 |         98 |
+| c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src\app\api\block_player\route.js              | JavaScript     |         36 |          1 |         13 |         50 |
+| c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src\app\api\bot_active\route.js                | JavaScript     |         37 |          1 |         13 |         51 |
+| c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src\app\api\bot_fields\route.js                | JavaScript     |         37 |          1 |         13 |         51 |
+| c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src\app\api\bot_info\route.js                  | JavaScript     |         96 |          6 |         19 |        121 |
+| c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src\app\api\bot_private\route.js               | JavaScript     |         37 |          1 |         13 |         51 |
+| c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src\app\api\cancel\route.js                    | JavaScript     |         89 |          4 |         35 |        128 |
+| c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src\app\api\cancel_by_id\route.js              | JavaScript     |         41 |          1 |         14 |         56 |
+| c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src\app\api\cancel_confirmation\route.js       | JavaScript     |         40 |          1 |         14 |         55 |
+| c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src\app\api\cancel_static_slot\route.js        | JavaScript     |         62 |          6 |         19 |         87 |
+| c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src\app\api\chats\route.js                     | JavaScript     |         37 |          1 |         13 |         51 |
+| c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src\app\api\checkPendingPayments\route.js      | JavaScript     |         92 |         11 |         14 |        117 |
+| c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src\app\api\check\helpers\checkHelpers.js      | JavaScript     |        342 |         37 |         99 |        478 |
+| c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src\app\api\check\route.js                     | JavaScript     |        111 |          9 |         27 |        147 |
+| c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src\app\api\classes\Field.js                   | JavaScript     |         72 |          4 |         15 |         91 |
+| c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src\app\api\classes\Group.js                   | JavaScript     |          0 |          0 |          1 |          1 |
+| c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src\app\api\classes\Slot.js                    | JavaScript     |          0 |          0 |          1 |          1 |
+| c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src\app\api\closed_slots\route.js              | JavaScript     |        110 |         16 |         32 |        158 |
+| c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src\app\api\confirm_slot\route.js              | JavaScript     |         36 |          1 |         13 |         50 |
+| c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src\app\api\confirm_vfcash_payment\route.js    | JavaScript     |         57 |          7 |         12 |         76 |
+| c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src\app\api\create_down_payment\route.js       | JavaScript     |         55 |          2 |         22 |         79 |
+| c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src\app\api\create_vfcash_payment\route.js     | JavaScript     |         70 |          8 |         16 |         94 |
+| c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src\app\api\delete_user\route.js               | JavaScript     |         35 |          1 |         14 |         50 |
+| c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src\app\api\deposits\route.js                  | JavaScript     |         37 |          8 |         11 |         56 |
+| c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src\app\api\edit\route.js                      | JavaScript     |        115 |          5 |         38 |        158 |
+| c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src\app\api\edit_bot\route.js                  | JavaScript     |         37 |          1 |         13 |         51 |
+| c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src\app\api\edit_welcome_message\route.js      | JavaScript     |         31 |          1 |         13 |         45 |
+| c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src\app\api\fields\route.js                    | JavaScript     |         32 |          1 |         14 |         47 |
+| c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src\app\api\getPaymentData\route.js            | JavaScript     |         31 |          1 |         12 |         44 |
+| c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src\app\api\get_all_bot_data\route.js          | JavaScript     |         94 |         14 |         26 |        134 |
+| c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src\app\api\get_chat\route.js                  | JavaScript     |         38 |          1 |         13 |         52 |
+| c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src\app\api\get_confirmation\route.js          | JavaScript     |         37 |          1 |         12 |         50 |
+| c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src\app\api\get_telegram_bots\route.js         | JavaScript     |         38 |          5 |          9 |         52 |
+| c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src\app\api\get_whatsapp_bots\route.js         | JavaScript     |         38 |          5 |          9 |         52 |
+| c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src\app\api\groups\route.js                    | JavaScript     |         19 |          0 |          7 |         26 |
+| c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src\app\api\open_confirmation\route.js         | JavaScript     |         47 |          1 |         14 |         62 |
+| c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src\app\api\open_slots\route.js                | JavaScript     |        163 |         32 |         59 |        254 |
+| c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src\app\api\parse-vcf\route.js                 | JavaScript     |        175 |         26 |         35 |        236 |
+| c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src\app\api\payment_status\route.js            | JavaScript     |         47 |          4 |         15 |         66 |
+| c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src\app\api\pixel\route.js                     | JavaScript     |         32 |          5 |          6 |         43 |
+| c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src\app\api\records\route.js                   | JavaScript     |         67 |          1 |         18 |         86 |
+| c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src\app\api\remove_static_slot\route.js        | JavaScript     |         36 |          2 |         13 |         51 |
+| c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src\app\api\revenue\route.js                   | JavaScript     |         32 |         10 |         14 |         56 |
+| c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src\app\api\send_telegram_message\helpers.js   | JavaScript     |        284 |         30 |         59 |        373 |
+| c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src\app\api\send_telegram_message\route.js     | JavaScript     |         86 |         11 |         19 |        116 |
+| c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src\app\api\shared_tables\helper.js            | JavaScript     |         25 |          0 |         12 |         37 |
+| c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src\app\api\shared_tables\route.js             | JavaScript     |        225 |         54 |         46 |        325 |
+| c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src\app\api\static_slots\route.js              | JavaScript     |         32 |          1 |          8 |         41 |
+| c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src\app\api\user\route.js                      | JavaScript     |         39 |          1 |         14 |         54 |
+| c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src\app\api\user_slots\route.js                | JavaScript     |         29 |          1 |          7 |         37 |
+| c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src\app\api\users\route.js                     | JavaScript     |         32 |          1 |         14 |         47 |
+| c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src\app\api\vfcash_payment_info\route.js       | JavaScript     |         41 |          6 |         10 |         57 |
+| c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src\app\api\welcome_message\route.js           | JavaScript     |         32 |          1 |         11 |         44 |
+| c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src\app\api\withdraws\route.js                 | JavaScript     |        162 |         38 |         30 |        230 |
+| c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src\app\downpayments\[id]\page.tsx             | TypeScript JSX |        415 |         13 |         47 |        475 |
+| c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src\app\error\page.tsx                         | TypeScript JSX |          3 |          0 |          0 |          3 |
+| c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src\app\expire_sub\page.tsx                    | TypeScript JSX |         22 |          0 |          5 |         27 |
+| c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src\app\globals.css                            | CSS            |         28 |          0 |          6 |         34 |
+| c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src\app\landing\components\Features.tsx        | TypeScript JSX |         75 |          0 |          6 |         81 |
+| c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src\app\landing\components\Hero.tsx            | TypeScript JSX |        137 |          0 |          8 |        145 |
+| c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src\app\landing\components\Navbar.tsx          | TypeScript JSX |         91 |          6 |          8 |        105 |
+| c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src\app\landing\components\Pricing.tsx         | TypeScript JSX |        109 |          0 |          9 |        118 |
+| c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src\app\landing\page.tsx                       | TypeScript JSX |         83 |          5 |          7 |         95 |
+| c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src\app\layout.tsx                             | TypeScript JSX |         55 |          2 |         12 |         69 |
+| c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src\app\onboarding\[id]\page.tsx               | TypeScript JSX |         12 |          0 |          2 |         14 |
+| c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src\app\page.tsx                               | TypeScript JSX |          8 |          0 |          5 |         13 |
+| c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src\app\platform\admins\page.tsx               | TypeScript JSX |         27 |          0 |          7 |         34 |
+| c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src\app\platform\bots\loading.js               | JavaScript     |         14 |          0 |          2 |         16 |
+| c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src\app\platform\bots\page.tsx                 | TypeScript JSX |         34 |          0 |          5 |         39 |
+| c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src\app\platform\clube_name\loading.js         | JavaScript     |         14 |          0 |          2 |         16 |
+| c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src\app\platform\clube_name\page.tsx           | TypeScript JSX |        260 |          0 |         30 |        290 |
+| c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src\app\platform\deposits\page.tsx             | TypeScript JSX |         63 |         17 |         14 |         94 |
+| c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src\app\platform\fields\[id]\loading.js        | JavaScript     |         14 |          0 |          2 |         16 |
+| c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src\app\platform\fields\[id]\page.tsx          | TypeScript JSX |        416 |         18 |         44 |        478 |
+| c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src\app\platform\fields\loading.js             | JavaScript     |         14 |          0 |          2 |         16 |
+| c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src\app\platform\fields\page.tsx               | TypeScript JSX |        178 |         11 |         25 |        214 |
+| c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src\app\platform\layout.tsx                    | TypeScript JSX |         33 |          1 |          5 |         39 |
+| c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src\app\platform\onboard_field\loading.js      | JavaScript     |         14 |          0 |          2 |         16 |
+| c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src\app\platform\onboard_field\page.tsx        | TypeScript JSX |         53 |          1 |         10 |         64 |
+| c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src\app\platform\onboard_share\loading.js      | JavaScript     |         14 |          0 |          2 |         16 |
+| c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src\app\platform\onboard_share\page.tsx        | TypeScript JSX |         33 |          0 |          7 |         40 |
+| c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src\app\platform\page.tsx                      | TypeScript JSX |          7 |          0 |          2 |          9 |
+| c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src\app\platform\players\loading.js            | JavaScript     |         14 |          0 |          2 |         16 |
+| c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src\app\platform\players\page.tsx              | TypeScript JSX |         26 |          0 |          7 |         33 |
+| c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src\app\platform\records\loading.js            | JavaScript     |          8 |          0 |          1 |          9 |
+| c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src\app\platform\records\page.tsx              | TypeScript JSX |         25 |          0 |          6 |         31 |
+| c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src\app\platform\shared_tables\loading.js      | JavaScript     |          8 |          0 |          1 |          9 |
+| c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src\app\platform\shared_tables\page.tsx        | TypeScript JSX |         16 |          0 |          3 |         19 |
+| c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src\app\platform\static_slots\loading.js       | JavaScript     |          8 |          0 |          2 |         10 |
+| c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src\app\platform\static_slots\page.tsx         | TypeScript JSX |         25 |          0 |          5 |         30 |
+| c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src\app\platform\tabels\page.tsx               | TypeScript JSX |        220 |          9 |         40 |        269 |
+| c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src\app\public_table\[id]\page.tsx             | TypeScript JSX |        283 |          9 |         32 |        324 |
+| c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src\app\registers\page.tsx                     | TypeScript JSX |        140 |          0 |         16 |        156 |
+| c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src\app\registers\success\page.tsx             | TypeScript JSX |        121 |          2 |         10 |        133 |
+| c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src\app\signin\page.tsx                        | TypeScript JSX |        120 |         15 |         19 |        154 |
+| c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src\app\signup\page.tsx                        | TypeScript JSX |        172 |          1 |         26 |        199 |
+| c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src\app\trail_end\page.tsx                     | TypeScript JSX |         41 |          0 |          7 |         48 |
+| c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src\components\AddAdminModal.tsx               | TypeScript JSX |        113 |          0 |         13 |        126 |
+| c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src\components\AddField.tsx                    | TypeScript JSX |        430 |         14 |         38 |        482 |
+| c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src\components\AdminList.tsx                   | TypeScript JSX |         98 |          0 |         17 |        115 |
+| c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src\components\BotCard.tsx                     | TypeScript JSX |        420 |         21 |         49 |        490 |
+| c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src\components\BotsViewer.tsx                  | TypeScript JSX |        122 |          8 |         23 |        153 |
+| c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src\components\ChatList.tsx                    | TypeScript JSX |        441 |         19 |         51 |        511 |
+| c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src\components\ClosedSlotCard.tsx              | TypeScript JSX |        221 |          8 |         19 |        248 |
+| c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src\components\CreateSharedTabel.tsx           | TypeScript JSX |        332 |         24 |         39 |        395 |
+| c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src\components\CreateWithdraw.tsx              | TypeScript JSX |        221 |         15 |         34 |        270 |
+| c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src\components\DaysList.tsx                    | TypeScript JSX |        207 |         22 |         36 |        265 |
+| c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src\components\DepositsList.tsx                | TypeScript JSX |        138 |         20 |         23 |        181 |
+| c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src\components\EditSharedTable.tsx             | TypeScript JSX |        230 |          0 |         26 |        256 |
+| c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src\components\Field.tsx                       | TypeScript JSX |         25 |          1 |          4 |         30 |
+| c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src\components\FieldSelector.tsx               | TypeScript JSX |         81 |          2 |         11 |         94 |
+| c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src\components\FieldSettings.tsx               | TypeScript JSX |        475 |         15 |         36 |        526 |
+| c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src\components\Loading.tsx                     | TypeScript JSX |         14 |          0 |          2 |         16 |
+| c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src\components\MessagesCounter.tsx             | TypeScript JSX |         78 |          0 |         11 |         89 |
+| c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src\components\Onboarding0.tsx                 | TypeScript JSX |         24 |          0 |          4 |         28 |
+| c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src\components\Onboarding1.tsx                 | TypeScript JSX |         24 |          0 |          5 |         29 |
+| c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src\components\Onboarding2.tsx                 | TypeScript JSX |         89 |          7 |         17 |        113 |
+| c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src\components\OnboardingSteps.tsx             | TypeScript JSX |         68 |          4 |          8 |         80 |
+| c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src\components\PlayerChooser.tsx               | TypeScript JSX |        315 |         18 |         44 |        377 |
+| c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src\components\Player\Player.tsx               | TypeScript JSX |        401 |          9 |         39 |        449 |
+| c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src\components\Players\AddPlayerForm.tsx       | TypeScript JSX |        243 |          8 |         31 |        282 |
+| c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src\components\Players\players.tsx             | TypeScript JSX |        175 |          4 |         19 |        198 |
+| c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src\components\Record.tsx                      | TypeScript JSX |        177 |         12 |         20 |        209 |
+| c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src\components\Records.tsx                     | TypeScript JSX |        165 |         18 |         23 |        206 |
+| c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src\components\SharedTablesList.tsx            | TypeScript JSX |        203 |          5 |         26 |        234 |
+| c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src\components\Sidebar.tsx                     | TypeScript JSX |        315 |         26 |         38 |        379 |
+| c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src\components\SignInWithGoogleButton.tsx      | TypeScript JSX |         35 |          4 |          5 |         44 |
+| c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src\components\StaticSlot\AddNewStaticSlot.tsx | TypeScript JSX |        421 |         40 |         70 |        531 |
+| c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src\components\StaticSlot\AddStaticSlot.tsx    | TypeScript JSX |        279 |         12 |         31 |        322 |
+| c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src\components\StaticSlot\StaticSlot.tsx       | TypeScript JSX |        180 |          7 |         19 |        206 |
+| c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src\components\StaticSlots.tsx                 | TypeScript JSX |        301 |          5 |         33 |        339 |
+| c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src\components\Tabel\DuoClosedSlotsTable.tsx   | TypeScript JSX |        395 |         13 |         37 |        445 |
+| c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src\components\Tabel\FullDayTable.tsx          | TypeScript JSX |        337 |         15 |         33 |        385 |
+| c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src\components\Tabel\GroupCard.tsx             | TypeScript JSX |         54 |          4 |          5 |         63 |
+| c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src\components\Tabel\Table.tsx                 | TypeScript JSX |        346 |         17 |         36 |        399 |
+| c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src\components\Tabel\tableHelpers.ts           | TypeScript     |        309 |         30 |         74 |        413 |
+| c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src\components\UnseenCount.tsx                 | TypeScript JSX |         51 |          2 |         13 |         66 |
+| c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src\components\VfcUploader.tsx                 | TypeScript JSX |        207 |         12 |         25 |        244 |
+| c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src\components\WithdrawsList.tsx               | TypeScript JSX |        167 |          6 |         20 |        193 |
+| c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src\components\add_slot\AddSlot.tsx            | TypeScript JSX |        404 |         43 |         64 |        511 |
+| c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src\components\add_slot\AddSlotClient.tsx      | TypeScript JSX |        582 |         46 |         71 |        699 |
+| c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src\context\AuthContext.js                     | JavaScript     |         51 |          3 |         10 |         64 |
+| c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src\context\helpers.js                         | JavaScript     |          8 |          0 |          3 |         11 |
+| c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src\lib\auth-actions.ts                        | TypeScript     |         66 |          4 |         17 |         87 |
+| c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src\lib\supabase.ts                            | TypeScript     |          6 |          0 |          4 |         10 |
+| c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src\middleware.ts                              | TypeScript     |         10 |          7 |          2 |         19 |
+| c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src\utils\supabase\client.ts                   | TypeScript     |          7 |          0 |          1 |          8 |
+| c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src\utils\supabase\middleware.ts               | TypeScript     |         44 |          2 |          6 |         52 |
+| c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src\utils\supabase\server.ts                   | TypeScript     |         31 |          3 |          2 |         36 |
+| c:\Users\aelsh\Desktop\AI agent fields managment\fields-manager\src\utils\supabase\service.ts                  | TypeScript     |         11 |          0 |          1 |         12 |
+| Total                                                                                                          |                |     18,078 |      1,111 |      2,955 |     22,144 |
++----------------------------------------------------------------------------------------------------------------+----------------+------------+------------+------------+------------+

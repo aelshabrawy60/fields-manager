@@ -164,7 +164,8 @@ const ClosedSlotCard: React.FC<ClosedSlotCardProps> = ({
                     
                     {/* Action buttons */}
                     <div className="mt-8 flex justify-end gap-3">
-                        {/* Only show confirm payment button if status is pending and user is not a client */}
+                        {/* Only show confirm payment button if status is pending and user is not a client
+                        
                         {status === "pending" && !isClient && (
                             <button 
                                 onClick={handleConfirmPayment}
@@ -187,6 +188,9 @@ const ClosedSlotCard: React.FC<ClosedSlotCardProps> = ({
                                 )}
                             </button>
                         )}
+                        
+                        */}
+                        
                         <button 
                             onClick={handleDelete}
                             className="flex items-center bg-red-50 hover:bg-red-100 text-red-600 px-4 py-2 rounded-lg transition-colors"

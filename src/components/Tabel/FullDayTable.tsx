@@ -35,8 +35,6 @@ interface ClosedSlotsTableProps {
   depositType?: string;
   depositAmount?: number;
   depositStartCount?: number;
-  isManualDeposit?: boolean;
-  manual_deposit_message?: string;
   isPrivate?: boolean;
   primary_color?: string;
   secondary_color?: string;
@@ -57,10 +55,8 @@ const FullDayTable: React.FC<ClosedSlotsTableProps> = ({
   workingTo = 4,
   needDeposit = false,
   depositAmount = null,
-  isManualDeposit = false,
   depositType = "all",
   depositStartCount = 4,
-  manual_deposit_message = null,
   client = false,
   isPrivate = false,
   primary_color = null,
@@ -326,8 +322,6 @@ const FullDayTable: React.FC<ClosedSlotsTableProps> = ({
               depositAmount: depositAmount ? depositAmount : 0,
               depositType: depositType,
               depositStartCount: depositStartCount,
-              isManualDeposit: isManualDeposit,
-              manual_deposit_message: manual_deposit_message,
               isPrivate: isPrivate,
             }}
             primary_color={primary_color || ''}

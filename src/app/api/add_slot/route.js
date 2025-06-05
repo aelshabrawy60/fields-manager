@@ -3,6 +3,9 @@ import { supabase } from '@/lib/supabase'
 import { NextResponse } from 'next/server'
 import {convertInputsToSupabaseDate, convertTo12HourFormatArabic, getDayNameInArabic} from '../check/helpers/checkHelpers'
 import { da } from 'date-fns/locale';
+import { fetchPaymentsOptions } from "@/utils/group/group";
+import { initDepositPayment, initManualDepositPayment } from "@/utils/payments/payments";
+import { link } from 'fs';
 
 export async function POST(request) {
 
@@ -41,9 +44,11 @@ export async function POST(request) {
 
 
   let pricing = null
+  let depositPrice = null
+  let totalPrice = null
 
   try{
-    const response = await fetch('https://fields-manager-five.vercel.app/api/check', {
+    const response = await fetch(`${process.env.NEXT_PUBLIC_SITE_URL}/api/check`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json'
@@ -53,9 +58,12 @@ export async function POST(request) {
     
     
     const data = await response.json();
+
     pricing = data.pricing
 
-    console.log("checked", data)
+    depositPrice = data.depositPrice
+    totalPrice = data.totalPrice
+
     if(response.status == 400){
       return NextResponse.json({message: data.message}, { status: 400 })
     }else if(response.ok){
@@ -70,54 +78,96 @@ export async function POST(request) {
     return NextResponse.json({message: err}, {status: 500});
   }
 
-  // add slot
   
-  const slot = await addSlot(payload.tableId, payload.name, payload.phone, payload.day, payload.from, payload.to, payload.groupId, calculateSlotPrice(timeDifference(payload.from, payload.to), pricing ,payload.from) ,payload.needDeposit)
-
   if(payload.needDeposit && !payload.isManualDeposit){
-    const response = await fetch('https://fields-manager-five.vercel.app/api/create_down_payment', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json'
-      },
-      body: JSON.stringify({
-        phone: payload.phone,
-        groupId: payload.groupId,
-        fieldId: payload.tableId,
-        slotId: slot?.id,
-        slotDuration: timeDifference(payload.from, payload.to),
-      })
-    });
 
-    const data = await response.json();
+    const paymentOptions = await fetchPaymentsOptions(payload.groupId)
 
-    let message = `✅ تم إضافة الحجز بنجاح!  
-    📅 التاريخ: يوم ${getDayNameInArabic(payload.day)} ${payload.day}  
-    ⏰ من: ${convertTo12HourFormatArabic(payload.from)}  
-    ⏳ إلى: ${convertTo12HourFormatArabic(payload.to)}`
-
-    message += "\n\n💳 لتأكيد الحجز، يرجى دفع العربون عن طريق فودافون كاش من خلال الرابط التالي:"
-
-    if (response.status == 200) {
-      const transaction_id = data.id;
-      const duration = data.duration;
-      
-      message += `\n🔗 ${process.env.NEXT_PUBLIC_SITE_URL}/downpayments/${transaction_id}`;
-      message += `\n⏳ لديك ${duration} دقائق لإتمام الدفع قبل إلغاء الحجز.`
-
-      return NextResponse.json({ message: message , link: `${process.env.NEXT_PUBLIC_SITE_URL}/downpayments/${transaction_id}`, duration: data.duration});
-    } else {
-      return NextResponse.json({ message: `❌ ${data.message}` }, { status: 400 });
+    if(paymentOptions == null){
+      return NextResponse.json({message: 'لم يتم العثور علي بوابة دفع خاصة بالملعب'}, {status: 400})
     }
+
+    const slot = await addSlot(payload.tableId, payload.name, payload.phone, payload.day, payload.from, payload.to, payload.groupId, totalPrice, depositPrice ,payload.needDeposit)
+
+    
+    if(paymentOptions.type == "sync_sha7nawy"){
+      const response = await fetch('https://fields-manager-five.vercel.app/api/create_down_payment', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          phone: payload.phone,
+          groupId: payload.groupId,
+          fieldId: payload.tableId,
+          slotId: slot?.id,
+          slotDuration: timeDifference(payload.from, payload.to),
+        })
+      });
+
+      const data = await response.json();
+
+      let message = `✅ تم إضافة الحجز بنجاح!  
+      📅 التاريخ: يوم ${getDayNameInArabic(payload.day)} ${payload.day}  
+      ⏰ من: ${convertTo12HourFormatArabic(payload.from)}  
+      ⏳ إلى: ${convertTo12HourFormatArabic(payload.to)}`
+
+      message += "\n\n💳 لتأكيد الحجز، يرجى دفع العربون عن طريق فودافون كاش من خلال الرابط التالي:"
+
+      if (response.status == 200) {
+        const transaction_id = data.id;
+        const duration = data.duration;
+        
+        message += `\n🔗 ${process.env.NEXT_PUBLIC_SITE_URL}/downpayments/${transaction_id}`;
+        message += `\n⏳ لديك ${duration} دقائق لإتمام الدفع قبل إلغاء الحجز.`
+
+        return NextResponse.json({ message: message , link: `${process.env.NEXT_PUBLIC_SITE_URL}/downpayments/${transaction_id}`, duration: data.duration});
+      } else {
+        return NextResponse.json({ message: `❌ ${data.message}` }, { status: 400 });
+      }
+    }else{
+      const slotData = {
+        "group_id": payload.groupId,
+        "bookable_id": payload.tableId,
+        "deposite_price": depositPrice,
+        "client_phone": payload.phone,
+        "id": slot?.id,
+      }
+
+      if(paymentOptions.type == "auto"){
+        const payment = await initDepositPayment(slotData, paymentOptions.name, paymentOptions)
+        return NextResponse.json({ success: true, data: slotData, link: payment.redirectUrl, duration: payment.valid_duration });
+      }else{
+        const payment = await initManualDepositPayment(slotData)
+        return NextResponse.json({ success: true, data: slotData, link: `${process.env.NEXT_PUBLIC_SITE_URL}/manual_payment/${payment}` });
+      }
+    }
+    
   }else{
-    return NextResponse.json({ message: `تم اضافة الحجز بنجاح من ${convertTo12HourFormatArabic(payload.from)} الي ${convertTo12HourFormatArabic(payload.to)} يوم ${getDayNameInArabic(payload.day)} ${payload.day}` })
+
+    const slot = await addSlot(payload.tableId, payload.name, payload.phone, payload.day, payload.from, payload.to, payload.groupId, totalPrice, depositPrice ,payload.needDeposit)
+
+    const slotData = {
+        "group_id": payload.groupId,
+        "bookable_id": payload.tableId,
+        "deposite_price": depositPrice,
+        "client_phone": payload.phone,
+        "id": slot?.id,
+    }
+    // deposit with 0$
+    const payment = await initManualDepositPayment(slotData)
+    
+    return NextResponse.json({ success: true, data: slotData, link: `${process.env.NEXT_PUBLIC_SITE_URL}/booking?paymentId=${payment}` });
+
+    //return NextResponse.json({ message: `تم اضافة الحجز بنجاح من ${convertTo12HourFormatArabic(payload.from)} الي ${convertTo12HourFormatArabic(payload.to)} يوم ${getDayNameInArabic(payload.day)} ${payload.day}` })
   }
 }
 
 
-async function addSlot(tableId, name, phone, day, from, to, groupId, price ,needDeposit = false, isManualDeposit = false){
+async function addSlot(tableId, name, phone, day, from, to, groupId, price ,depositPrice, needDeposit = false){
   const {fromTimestamp, toTimestamp} = convertInputsToSupabaseDate(day,from, to)
-  const {data, error} = await supabase.from('Slots').insert([{field_id: tableId, name: name, phone: phone, from: fromTimestamp, to: toTimestamp, group_id: groupId, status: needDeposit? 'pending' : 'confirmed', deposit: needDeposit, price: price}]).select();
+  const {data, error} = await supabase.from('Slots').insert([{field_id: tableId, name: name, phone: phone, from: fromTimestamp, to: toTimestamp, group_id: groupId, status: needDeposit? 'pending' : 'confirmed', deposit: needDeposit, price: price, deposite_price: depositPrice, total_price: price}]).select();
+
   if(error){
     console.log(error)
   }
@@ -144,42 +194,4 @@ function timeDifference(from, to) {
   }
   
   return difference;
-}
-
-
-function calculateSlotPrice(duration, pricing, from){
-  const hourPrice = extractHourPrice(from, pricing)
-  return duration * hourPrice
-}
-
-function extractHourPrice(from, pricing) {
-  if(pricing == null){
-    return 0
-  }
-  // Parse the input hour to get the numeric hour value
-  const [hours, minutes] = from.split(':').map(Number);
-  const inputHour = hours + (minutes / 60);
-  
-  // Check each pricing range
-  for (const range of pricing) {
-    let fromHour = range.from;
-    let toHour = range.to;
-    
-    // Handle ranges that cross midnight
-    if (toHour < fromHour) {
-      // This range crosses midnight
-      // Check if input hour is between from and 24 OR between 0 and to
-      if (inputHour >= fromHour || inputHour <= toHour) {
-        return range.price;
-      }
-    } else {
-      // Regular range (doesn't cross midnight)
-      if (inputHour >= fromHour && inputHour < toHour) {
-        return range.price;
-      }
-    }
-  }
-  
-  // If no matching range is found, return the price from the first range
-  return pricing[0].price;
 }

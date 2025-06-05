@@ -189,7 +189,8 @@ const Record: React.FC<RecordProps> = ({
           </div>
         </div>
         
-        {/* Confirmation button for pending status */}
+        {/* Confirmation button for pending status
+        
         {status === "pending" && (
           <div className="mt-3">
             <button
@@ -201,6 +202,8 @@ const Record: React.FC<RecordProps> = ({
             </button>
           </div>
         )}
+        */}
+        
       </div>
     </div>
   );

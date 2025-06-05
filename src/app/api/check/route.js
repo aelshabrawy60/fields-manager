@@ -143,5 +143,72 @@ export async function POST(request) {
     const totalEnd = performance.now()
     console.log(`Total execution time: ${(totalEnd - totalStart).toFixed(2)}ms`)
     
-    return NextResponse.json({ message: is_range_available, pricing: fieldsData.data[0].pricing })
+    const depositPrice = calculateDepositPrice(fieldsData.data[0], from, to)
+    const totalPrice = calculateTotalPrice(fieldsData.data[0].pricing, from, to)
+
+    return NextResponse.json({ message: is_range_available, pricing: fieldsData.data[0].pricing, depositPrice, totalPrice})
+}
+
+
+
+function calculateDepositPrice(fieldData, from, to){
+    console.log("calculating deposit price")
+    const duration = timeDifference(from, to)
+    console.log("duration", duration)
+    const depositHourPrice = fieldData.hour_deposit_amount
+    console.log("depositHourPrice", depositHourPrice)
+    return duration * depositHourPrice
+}
+function calculateTotalPrice(pricing, from, to){
+  console.log("calculating total price")
+  const duration = timeDifference(from, to)
+  const hourPrice = extractHourPrice(from, pricing)
+  return duration * hourPrice
+}
+
+function timeDifference(from, to) {
+  const [fromHours, fromMinutes] = from.split(":").map(Number);
+  const [toHours, toMinutes] = to.split(":").map(Number);
+  
+  const fromTime = fromHours + fromMinutes / 60;
+  const toTime = toHours + toMinutes / 60;
+  
+  let difference = toTime - fromTime;
+  if (difference < 0) {
+      difference += 24; // Handle cross-night scenarios
+  }
+  
+  return difference;
+}
+
+function extractHourPrice(from, pricing) {
+  if(pricing == null){
+    return 0
+  }
+  // Parse the input hour to get the numeric hour value
+  const [hours, minutes] = from.split(':').map(Number);
+  const inputHour = hours + (minutes / 60);
+  
+  // Check each pricing range
+  for (const range of pricing) {
+    let fromHour = range.from;
+    let toHour = range.to;
+    
+    // Handle ranges that cross midnight
+    if (toHour < fromHour) {
+      // This range crosses midnight
+      // Check if input hour is between from and 24 OR between 0 and to
+      if (inputHour >= fromHour || inputHour <= toHour) {
+        return range.price;
+      }
+    } else {
+      // Regular range (doesn't cross midnight)
+      if (inputHour >= fromHour && inputHour < toHour) {
+        return range.price;
+      }
+    }
+  }
+  
+  // If no matching range is found, return the price from the first range
+  return pricing[0].price;
 }

@@ -23,7 +23,6 @@ interface AppointmentData {
   needDeposit: boolean;
   depositType: string;
   depositStartCount: number;
-  isManualDeposit: boolean
 }
 
 // Interface for initial data that can be passed to pre-fill the form
@@ -36,8 +35,6 @@ interface InitialData {
   depositType: string;
   depositAmount: number;
   depositStartCount: number;
-  isManualDeposit: boolean;
-  manual_deposit_message?: string | null;
   isPrivate: boolean
 }
 
@@ -132,7 +129,6 @@ const AddSlotClient: React.FC<AppointmentModalProps> = ({
     needDeposit: initialData.needDeposit && initialData.depositType == "all",
     depositType: initialData.depositType,
     depositStartCount: initialData.depositStartCount,
-    isManualDeposit: initialData.isManualDeposit
   });
 
   // Check for stored phone on mount
@@ -333,19 +329,13 @@ const AddSlotClient: React.FC<AppointmentModalProps> = ({
       
       if (response.status === 200) {
         // If deposit is needed, check for payment link in the response
-        if (formData.needDeposit && response.data.message) {
-          // Extract payment link from response message
-          if(formData.isManualDeposit){
-            setStep('manualPayment')
-          }else{
-            // auto deposit
+        if (formData.needDeposit) {
             setPaymentLink(response.data.link);
             setPaymentDuration(response.data.duration)
             setStep('payment');
-          }
-          
         } else {
           // No deposit needed, close modal and trigger success callback
+          window.location.href = response.data.link
           setIsModalOpen(false);
           if (onSuccess) onSuccess();
         }
@@ -675,17 +665,6 @@ const AddSlotClient: React.FC<AppointmentModalProps> = ({
                     في حالة عدم الدفع خلال المدة سيتم الغاء الحجز تلقائيا
                   </p>
 
-                </div>
-              </div>
-            )}
-
-            {step === 'manualPayment' && (
-              <div className="text-center">
-                <div className="mb-6">
-                  <h3 className="text-lg font-bold mb-2">مطلوب دفع عربون</h3>
-                  <p className="text-gray-700 mb-4 text-right">
-                    {initialData.manual_deposit_message}
-                  </p>
                 </div>
               </div>
             )}

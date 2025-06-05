@@ -28,8 +28,6 @@ interface fieldsData{
   depoist_wait_duration: number
   deposit_rule: string
   deposit_start_count: number
-  manual_deposit: boolean,
-  manual_deposit_message: string
   book_type: string
 }
 interface sharedTableData{
@@ -83,7 +81,6 @@ const FieldSchedule = () => {
   
 
   async function fetchSharedTableData() {
-    console.log("p", p)
     try {
       setIsLoadingSharedTable(true);
       const response = await fetch(`/api/shared_tables?table_id=${id}`);
@@ -92,6 +89,7 @@ const FieldSchedule = () => {
         throw new Error('Failed to fetch shared table data');
       }
       
+
       const data = await response.json();
       setSharedTabelDate(data.tables);
       setGroupData(data.group)
@@ -239,8 +237,6 @@ const FieldSchedule = () => {
                       depositAmount={fieldsData.find(field => field.id == fieldId)?.hour_deposit_amount}
                       depositType={fieldsData.find(field => field.id == fieldId)?.deposit_rule}
                       depositStartCount={fieldsData.find(field => field.id == fieldId)?.deposit_start_count}
-                      isManualDeposit={fieldsData.find(field => field.id == fieldId)?.manual_deposit}
-                      manual_deposit_message={fieldsData.find(field => field.id == fieldId)?.manual_deposit_message}
                       isPrivate={sharedTableDate.private}
                       primary_color={groupData?.primary_color}
                       secondary_color={groupData?.secondary_color}
@@ -263,8 +259,6 @@ const FieldSchedule = () => {
                         depositAmount={fieldsData[0].hour_deposit_amount}
                         depositType={fieldsData[0].deposit_rule}
                         depositStartCount={fieldsData[0].deposit_start_count}
-                        isManualDeposit={fieldsData[0].manual_deposit}
-                        manual_deposit_message={fieldsData[0].manual_deposit_message}
                         isPrivate={sharedTableDate.private}
                         primary_color={groupData?.primary_color}
                         secondary_color={groupData?.secondary_color}
@@ -282,8 +276,6 @@ const FieldSchedule = () => {
                         depositAmount={fieldsData.find(field => field.id == fieldId)?.hour_deposit_amount}
                         depositType={fieldsData.find(field => field.id == fieldId)?.deposit_rule}
                         depositStartCount={fieldsData.find(field => field.id == fieldId)?.deposit_start_count}
-                        isManualDeposit={fieldsData.find(field => field.id == fieldId)?.manual_deposit}
-                        manual_deposit_message={fieldsData.find(field => field.id == fieldId)?.manual_deposit_message}
                         isPrivate={sharedTableDate.private}
                         primary_color={groupData?.primary_color}
                         secondary_color={groupData?.secondary_color}
