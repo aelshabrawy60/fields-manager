@@ -253,6 +253,7 @@ const AddSlotClient: React.FC<AppointmentModalProps> = ({
         name: name,
         phone: getFullPhoneNumber()
       }));
+      
       setStep('booking');
     } catch (e: any) {
       setError(e.message);

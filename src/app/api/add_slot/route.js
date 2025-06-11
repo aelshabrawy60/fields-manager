@@ -140,7 +140,7 @@ export async function POST(request) {
       }else{
         const payment = await initManualDepositPayment(slotData)
         return NextResponse.json({ success: true, data: slotData, link: `${process.env.NEXT_PUBLIC_SITE_URL}/manual_payment/${payment}` });
-      }
+      }//
     }
     
   }else{

@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { supabase } from '@/lib/supabase';
 
+
 interface FieldSettingsData {
   id: string | number;
   available_to: number;
@@ -18,9 +19,6 @@ interface FieldSettingsData {
   // New fields for deposit type and allowed cancel count (for "some")
   deposit_rule: 'all' | 'some';
   deposit_start_count: number;
-  // New fields for manual deposit
-  manual_deposit: boolean;
-  manual_deposit_message: string;
 }
 
 interface FieldSettingsProps {
@@ -44,7 +42,7 @@ const FieldSettings: React.FC<FieldSettingsProps> = ({ fieldId }) => {
       const { data, error } = await supabase
         .from('Fields')
         .select(`
-          id, 
+          id,
           available_to, 
           min_charge, 
           max_charge, 
@@ -52,20 +50,19 @@ const FieldSettings: React.FC<FieldSettingsProps> = ({ fieldId }) => {
           min_to_cancel, 
           min_to_edit, 
           working_from, 
-          working_to, 
+          working_to,
           hour_price, 
           need_deposit, 
           hour_deposit_amount, 
           depoist_wait_duration,
           deposit_rule,
-          deposit_start_count,
-          manual_deposit,
-          manual_deposit_message
+          deposit_start_count
         `)
         .eq('id', fieldId)
         .single();
 
       if (error) throw error;
+
       setSettings(data);
     } catch (err: any) {
       setError(err.message || 'حدث خطأ أثناء تحميل الإعدادات');
@@ -126,11 +123,6 @@ const FieldSettings: React.FC<FieldSettingsProps> = ({ fieldId }) => {
           return;
         }
       }
-      // Validate manual deposit message when manual_deposit is true
-      if (settings.manual_deposit && (!settings.manual_deposit_message || settings.manual_deposit_message.trim() === '')) {
-        setError('يجب إدخال رسالة للعميل عند اختيار العربون اليدوي');
-        return;
-      }
     }
 
     try {
@@ -152,8 +144,6 @@ const FieldSettings: React.FC<FieldSettingsProps> = ({ fieldId }) => {
           depoist_wait_duration: settings.depoist_wait_duration,
           deposit_rule: settings.deposit_rule,
           deposit_start_count: settings.deposit_rule === 'some' ? settings.deposit_start_count : 0,
-          manual_deposit: settings.manual_deposit || false,
-          manual_deposit_message: settings.manual_deposit_message || ''
         })
         .eq('id', fieldId);
 
