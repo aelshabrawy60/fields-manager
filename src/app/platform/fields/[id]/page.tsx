@@ -359,7 +359,7 @@ export default function FieldDetailPage() {
             >
               {activeTab === 'details' && (
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-                  <div className="bg-white rounded-lg shadow-md p-6 border border-gray-200">
+                  <div className="bg-white rounded-lg shadow-md p-4 border border-gray-200">
                     <div className="flex items-center gap-2 mb-4">
                       <BookOpen size={20} className="text-green-600" />
                       <h2 className="text-xl font-bold">تفاصيل الملعب</h2>

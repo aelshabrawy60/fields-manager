@@ -1,6 +1,7 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useCallback } from 'react';
 import { supabase } from '@/lib/supabase';
-
+import { Plus, Trash2, Clock } from 'lucide-react';
+import HourlyPricingComponent from './FieldPriceEditor';
 
 interface FieldSettingsData {
   id: string | number;
@@ -12,11 +13,10 @@ interface FieldSettingsData {
   min_to_edit: number;
   working_from: string;
   working_to: string;
-  hour_price: string;
+  pricing: any[]; // Changed from hour_price to pricing (JSON array)
   need_deposit: boolean;
   hour_deposit_amount: number;
   depoist_wait_duration: number;
-  // New fields for deposit type and allowed cancel count (for "some")
   deposit_rule: 'all' | 'some';
   deposit_start_count: number;
 }
@@ -51,7 +51,7 @@ const FieldSettings: React.FC<FieldSettingsProps> = ({ fieldId }) => {
           min_to_edit, 
           working_from, 
           working_to,
-          hour_price, 
+          pricing, 
           need_deposit, 
           hour_deposit_amount, 
           depoist_wait_duration,
@@ -62,6 +62,17 @@ const FieldSettings: React.FC<FieldSettingsProps> = ({ fieldId }) => {
         .single();
 
       if (error) throw error;
+
+      // Parse pricing JSON if it exists
+      if (data.pricing && typeof data.pricing === 'string') {
+        try {
+          data.pricing = JSON.parse(data.pricing);
+        } catch {
+          data.pricing = [{ from: 6, to: 18, price: 200 }];
+        }
+      } else if (!data.pricing) {
+        data.pricing = [{ from: 6, to: 18, price: 200 }];
+      }
 
       setSettings(data);
     } catch (err: any) {
@@ -79,20 +90,17 @@ const FieldSettings: React.FC<FieldSettingsProps> = ({ fieldId }) => {
 
     if (type === 'checkbox') {
       parsedValue = (e.target as HTMLInputElement).checked;
-    } else if (name === 'working_from' || name === 'working_to' || name === 'hour_price' || name === 'deposit_rule' || name === 'manual_deposit_message') {
-      // For select, textarea, and time/text inputs we keep the value as is.
+    } else if (name === 'working_from' || name === 'working_to' || name === 'deposit_rule') {
       parsedValue = value;
     } else {
       parsedValue = parseFloat(value);
     }
 
-    // Update settings based on field name.
-    // If the deposit_rule is changed to "all", you can optionally reset deposit_start_count or leave it.
     if (name === 'deposit_rule' && parsedValue === 'all') {
       setSettings({
         ...settings,
         deposit_rule: parsedValue,
-        deposit_start_count: 0, // or keep the previous value if that suits your use case
+        deposit_start_count: 0,
       });
     } else {
       setSettings({
@@ -101,6 +109,15 @@ const FieldSettings: React.FC<FieldSettingsProps> = ({ fieldId }) => {
       });
     }
   };
+
+  // Memoize the pricing change handler to prevent useEffect issues
+  const handlePricingChange = useCallback((pricingData: any[]) => {
+    if (!settings) return;
+    setSettings(prevSettings => ({
+      ...prevSettings!,
+      pricing: pricingData
+    }));
+  }, [settings?.id]); // Only depend on settings.id to prevent unnecessary re-renders
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -116,7 +133,6 @@ const FieldSettings: React.FC<FieldSettingsProps> = ({ fieldId }) => {
         setError('مدة انتظار العربون يجب أن تكون 5 دقائق على الأقل');
         return;
       }
-      // Validate additional field when deposit_rule is "some"
       if (settings.deposit_rule === 'some') {
         if (settings.deposit_start_count <= 1) {
           setError('عدد مرات السماح بالاغاء يجب أن يكون أكبر من 1');
@@ -138,7 +154,7 @@ const FieldSettings: React.FC<FieldSettingsProps> = ({ fieldId }) => {
           min_to_edit: settings.min_to_edit,
           working_from: settings.working_from,
           working_to: settings.working_to,
-          hour_price: settings.hour_price,
+          pricing: JSON.stringify(settings.pricing), // Store as JSON string
           need_deposit: settings.need_deposit,
           hour_deposit_amount: settings.hour_deposit_amount,
           depoist_wait_duration: settings.depoist_wait_duration,
@@ -163,7 +179,7 @@ const FieldSettings: React.FC<FieldSettingsProps> = ({ fieldId }) => {
   if (!settings) return <div className="text-red-600 p-4" dir="rtl">لم يتم العثور على إعدادات</div>;
 
   return (
-    <div className="w-full bg-white rounded-lg shadow-sm p-6" dir="rtl">
+    <div className="w-full bg-white rounded-lg shadow-sm p-1" dir="rtl">
       <h2 className="text-2xl font-bold mb-6 text-gray-800">قواعد الملعب</h2>
       
       {error && (
@@ -181,23 +197,15 @@ const FieldSettings: React.FC<FieldSettingsProps> = ({ fieldId }) => {
       )}
       
       <form onSubmit={handleSubmit} className="space-y-5">
-        {/* Other Input Fields */}
-
+        {/* Pricing Component - Replaces hour_price field */}
         <div className="space-y-1">
-          <label htmlFor="hour_price" className="block text-gray-700 font-medium">
-            سعر الساعة
+          <label className="block text-gray-700 font-medium mb-2">
+            تسعير الساعات
           </label>
-          <div className="relative">
-            <input
-              type="text"
-              id="hour_price"
-              name="hour_price"
-              value={settings.hour_price}
-              onChange={handleChange}
-              min="0"
-              className="w-full px-3 py-2 pr-12 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-500"
-            />
-          </div>
+          <HourlyPricingComponent
+            value={settings.pricing}
+            onChange={handlePricingChange}
+          />
         </div>
 
         <div className="space-y-1">
@@ -356,7 +364,6 @@ const FieldSettings: React.FC<FieldSettingsProps> = ({ fieldId }) => {
           </div>
         </div>
 
-        {/* Other settings fields … */}
         {/* Deposit Section */}
         <div className="space-y-5 border-t pt-4 mt-4">
           <div className="flex items-center mb-3">
@@ -412,7 +419,6 @@ const FieldSettings: React.FC<FieldSettingsProps> = ({ fieldId }) => {
                 <p className="text-sm text-gray-500 mt-1">الحد الأدنى 5 دقائق</p>
               </div>
 
-              {/* New Deposit Type Selection */}
               <div className="space-y-1 mt-3">
                 <label htmlFor="deposit_rule" className="block text-gray-700 font-medium">
                   نوع العربون
@@ -429,7 +435,6 @@ const FieldSettings: React.FC<FieldSettingsProps> = ({ fieldId }) => {
                 </select>
               </div>
 
-              {/* Conditional Field for "some" */}
               {settings.deposit_rule === 'some' && (
                 <div className="space-y-1 mt-3">
                   <label htmlFor="deposit_start_count" className="block text-gray-700 font-medium">
