@@ -154,7 +154,7 @@ const FieldSettings: React.FC<FieldSettingsProps> = ({ fieldId }) => {
           min_to_edit: settings.min_to_edit,
           working_from: settings.working_from,
           working_to: settings.working_to,
-          pricing: JSON.stringify(settings.pricing), // Store as JSON string
+          pricing: settings.pricing, // Store as JSON string
           need_deposit: settings.need_deposit,
           hour_deposit_amount: settings.hour_deposit_amount,
           depoist_wait_duration: settings.depoist_wait_duration,
