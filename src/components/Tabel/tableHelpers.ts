@@ -152,8 +152,6 @@ export const generateTimeSlotsNew = (
             const fromMinutes2 = minute
             const fromHours2 = hour
 
-            console.log("original from to", sortedClosedSlots[i + 1].from, "from to", fromHours2)
-            console.log("original to", sortedClosedSlots[i].to, "to to", toHours)
             if(`${toHours}:${toMinutes}` != `${fromHours2}:${fromMinutes2}`){
               slots.push(...generateSlots(`${toHours}:${toMinutes}`, `${fromHours2}:${fromMinutes2}`))
             }
@@ -233,7 +231,8 @@ function generateSlots(start: string, end:string): TimeSlot[]{
       });
 
       // incermntal
-      if(i == 0){
+      if(false){
+        console.log("startTime", startTime, "endTime", endTime)
         if((startTime - endTime ) % 1 === 0){
             lastSlotGenerated2 += 1
         }else{

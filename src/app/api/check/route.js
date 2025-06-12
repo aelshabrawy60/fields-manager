@@ -161,6 +161,9 @@ export async function POST(request) {
   });
 }
 
+
+
+
 // Utilities
 function calculateDepositPrice(fieldData, from, to) {
   const duration = timeDifference(from, to);

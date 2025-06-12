@@ -4,6 +4,7 @@ import { confirmDeposit } from '@/utils/payments/helpers';
 import { fetchPaymentsOptions } from "@/utils/group/group";
 import { supabaseAdmin } from '@/utils/supabase/service';
 import { Check, Calendar, Clock, Phone, CreditCard, Info, MapPin, User } from 'lucide-react';
+import EditSlotClient from '@/components/EditSlot/EditSlotClient';
 
 // Fetch slot booking data from Supabase
 async function fetchSlotData(id) {
@@ -11,7 +12,7 @@ async function fetchSlotData(id) {
     .from("Slots")
     .select(`
       *,
-      Fields!field_id(name)
+      Fields!field_id(name, min_unit)
     `)
     .eq("id", id)
     .single();
@@ -164,6 +165,9 @@ const ConfirmationReceipt = ({ slotData }) => {
               </div>
             </div>
           )}
+          <div className='mt-5'>
+            <EditSlotClient minUnit={slotData.Fields.min_unit} groupId={slotData.group_id} initialData={{slotId: slotData.id, phone: slotData.phone, day: extractDay(slotData.from), from: extractTime(slotData.from), to: extractTime(slotData.to), tableId: slotData.field_id}}/>
+          </div>
         </div>
       </div>
     </div>
@@ -233,4 +237,16 @@ export default async function Page({ searchParams }) {
     console.error("Error in slot booking page:", error);
     return <ErrorDisplay message={error.message} />;
   }
+}
+
+function extractDay(timestamp) {
+  console.log("dtaa",timestamp.split('T')[0])
+  return timestamp.split('T')[0];
+}
+
+function extractTime(datetime) {
+  const timePart = datetime.split("T")[1];
+  if (!timePart) return "";
+  const [hours, minutes] = timePart.split(":");
+  return `${hours}:${minutes}`;
 }

@@ -6,13 +6,14 @@ import {
 import { motion, AnimatePresence } from 'framer-motion';
 import { convertTo12HourFormat, decimalToTime } from "./Tabel/tableHelpers";
 import axios from 'axios';
+import EditSlotAdmin from "./EditSlot/EditSlotAdmin";
 
 interface ClosedSlotCardProps {
     name: string
     phone: string
     from: string
     to: string
-    slotId?: number
+    slotId: number
     status?: string
     isClient?: boolean
     onDelete: () => void
@@ -20,6 +21,9 @@ interface ClosedSlotCardProps {
     isDeletingSlot: boolean
     onSuccess?: () => void
     isFullDay?: boolean
+    groupId: number,
+    fieldId: number,
+    minUnit: number
 }
 
 const ClosedSlotCard: React.FC<ClosedSlotCardProps> = ({
@@ -34,7 +38,10 @@ const ClosedSlotCard: React.FC<ClosedSlotCardProps> = ({
     onClose, 
     isDeletingSlot,
     onSuccess,
-    isFullDay= false
+    isFullDay= false,
+    minUnit = 60,
+    groupId,
+    fieldId
 }) => {
     const [isDeleteModalOpen, setIsDeleteModalOpen] = useState<boolean>(false);
     const [fromTime, setFromTime] = useState<string>()
@@ -198,6 +205,11 @@ const ClosedSlotCard: React.FC<ClosedSlotCardProps> = ({
                             <Trash2 size={18} className="mr-1 rtl:ml-1" />
                             <span>حذف</span>
                         </button>
+
+                        <div>
+                            <EditSlotAdmin minUnit={minUnit} groupId={groupId} initialData={{slotId: slotId, phone: phone, day: extractDay(from), from: extractTime(from), to: extractTime(to), tableId: fieldId.toString()}} />
+                        </div>
+                        
                     </div>
                 </motion.div>
 
@@ -250,3 +262,18 @@ const ClosedSlotCard: React.FC<ClosedSlotCardProps> = ({
 }
 
 export default ClosedSlotCard
+
+
+
+
+function extractDay(timestamp: string) {
+  console.log("dtaa",timestamp.split('T')[0])
+  return timestamp.split('T')[0];
+}
+
+function extractTime(datetime: string) {
+  const timePart = datetime.split("T")[1];
+  if (!timePart) return "";
+  const [hours, minutes] = timePart.split(":");
+  return `${hours}:${minutes}`;
+}

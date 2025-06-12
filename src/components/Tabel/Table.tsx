@@ -426,11 +426,14 @@ const ClosedSlotsTable: React.FC<ClosedSlotsTableProps> = ({groupId ,fieldId, se
           from={slotToDelete?.from || ""} 
           to={slotToDelete?.to || ""} 
           phone={slotToDelete?.phone || ""} 
-          slotId={slotToDelete?.id} 
+          slotId={slotToDelete?.id || 0}
+          groupId={groupId}
+          fieldId={parseInt(fieldId)} 
           status={slotToDelete?.status} 
           isClient={client}
           onDelete={handleDeleteSlot} 
-          onClose={handleCloseClosedSlotModal} 
+          onClose={handleCloseClosedSlotModal}
+          minUnit={minUnit} 
           isDeletingSlot={isDeletingSlot}
           onSuccess={refreshClosedSlots}
         />

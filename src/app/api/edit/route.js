@@ -1,7 +1,7 @@
 import {supabase} from '../../../lib/supabase'
 import { NextResponse } from 'next/server'
 import {convertInputsToSupabaseDate, isSlotCanStillBeChanged, convertTo12HourFormatArabic, getDayNameInArabic} from '../check/helpers/checkHelpers'
-
+import { isDepositLessorEqualToOldDeposit } from './helpers';
 
 export async function POST(request) {
 
@@ -29,35 +29,38 @@ export async function POST(request) {
     }
 
     const payload = body
+    
 
+    // fetch slot
     const {data, error} = await supabase
         .from('Slots')
         .select('id, from, field_id')
-        .eq('phone', payload.phone)
-        .eq('group_id', payload.groupId)
+        .eq('id', payload.slotId)
+        .single()
+
     
-    console.log(data)
-    // if user has no slot
+    // console.log(data)
+    // // if user has no slot
 
-    if(data.length < 1){
-        return NextResponse.json({message : "لا يوجد حجز بهذا الرقم"}, {status: 400})
-    }
+    // if(data.length < 1){
+    //     return NextResponse.json({message : "لا يوجد حجز بهذا الرقم"}, {status: 400})
+    // }
 
-    // if user have 1 slot
+    // // if user have 1 slot
 
-    if(data.length == 1){
+    // if(data.length == 1){
 
-        if(! await canEditd(data[0].field_id, payload.currentDate, data[0].from)){
-            return NextResponse.json({message: `لا يمكنك تعديل الحجز`}, {status: 400})
-        }
+    //     if(! await canEditd(data[0].field_id, payload.currentDate, data[0].from)){
+    //         return NextResponse.json({message: `لا يمكنك تعديل الحجز`}, {status: 400})
+    //     }
 
-        const response = await editSlot(data[0].id, payload.newFrom, payload.newTo, payload.newDay, payload.newFieldId, payload.currentDate)
-        if(response ==  true){
-            return NextResponse.json({message : `تم تغيير الحجز الي يوم ${getDayNameInArabic(payload.newDay)} ${payload.newDay} من ${convertTo12HourFormatArabic(payload.newFrom)} الي ${convertTo12HourFormatArabic(payload.newTo)}`}, {status: 200})
-        }else{
-            return NextResponse.json({message: response}, {status: 400})
-        }
-    }
+    //     const response = await editSlot(data[0].id, payload.newFrom, payload.newTo, payload.newDay, payload.newFieldId, payload.currentDate)
+    //     if(response ==  true){
+    //         return NextResponse.json({message : `تم تغيير الحجز الي يوم ${getDayNameInArabic(payload.newDay)} ${payload.newDay} من ${convertTo12HourFormatArabic(payload.newFrom)} الي ${convertTo12HourFormatArabic(payload.newTo)}`}, {status: 200})
+    //     }else{
+    //         return NextResponse.json({message: response}, {status: 400})
+    //     }
+    // }
     // if user have more than one
 
     if(payload.slotId){
@@ -66,13 +69,13 @@ export async function POST(request) {
             return NextResponse.json({message : "لا يوجد حجز لهذا الرقم بهذا الID"}, {status: 400})
         }
 
-        const slotObject = data.find(item => item.id == payload.slotId)
+        const slotObject = data
 
         if(! await canEditd(slotObject.field_id, payload.currentDate, slotObject.from)){
-            return NextResponse.json({message: `لا يمكنك تعديل الحجز`}, {status: 400})
+            return NextResponse.json({message: `لم يعد يمكنك تعديل الحجز`}, {status: 400})
         }
 
-        const response = await editSlot(payload.slotId, payload.newFrom, payload.newTo, payload.newDay, payload.newFieldId, payload.currentDate)
+        const response = await editSlot(payload.slotId, payload.newFrom, payload.newTo, payload.newDay, payload.newFieldId, payload.currentDate, payload.isAdmin)
         if(response == true){
             return NextResponse.json({message : `تم تغيير الحجز الي يوم ${getDayNameInArabic(payload.newDay)} ${payload.newDay} من ${convertTo12HourFormatArabic(payload.newFrom)} الي ${convertTo12HourFormatArabic(payload.newTo)}`}, {status: 200})
         }else{
@@ -85,7 +88,7 @@ export async function POST(request) {
         
 }
 
-async function editSlot(id, newFrom, newTo, newDay, newFieldId, currentDate) {
+async function editSlot(id, newFrom, newTo, newDay, newFieldId, currentDate, isAdmin = false) {
     const {fromTimestamp, toTimestamp} = convertInputsToSupabaseDate(newDay, newFrom, newTo)
 
     // check if the slot avaliabel
@@ -97,9 +100,13 @@ async function editSlot(id, newFrom, newTo, newDay, newFieldId, currentDate) {
         tableId: newFieldId,
         currentDate: currentDate,
         ignores: id,
+        isAdmin: isAdmin
     }
+
+    console.log("day", payload.day)
+    let checkResult = null
     try{
-        const response = await fetch('https://fields-manager-five.vercel.app/api/check', {
+        const response = await fetch(`${process.env.NEXT_PUBLIC_SITE_URL}/api/check`, {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json'
@@ -110,7 +117,8 @@ async function editSlot(id, newFrom, newTo, newDay, newFieldId, currentDate) {
         
         
         const data = await response.json();
-    
+        checkResult = data
+
         
         if(response.status == 400){
             return data.message
@@ -127,7 +135,19 @@ async function editSlot(id, newFrom, newTo, newDay, newFieldId, currentDate) {
         return err;
       }
 
-      const {data, error} = await supabase.from('Slots').update({"from" : fromTimestamp, "to": toTimestamp, "field_id": newFieldId}).eq("id", id)
+
+      if(!payload.isAdmin){
+        // check if can edit beacuse of deposit price
+        const isEditable = await isDepositLessorEqualToOldDeposit(id, checkResult.depositPrice)
+
+        console.log("isEditable", isEditable)
+        if(!isEditable){
+            return 'لا يمكن تعديل الحجز الي حجز يتطلب عربون اكبر من المدفوع'
+        }
+      }
+      
+
+      const {data, error} = await supabase.from('Slots').update({"from" : fromTimestamp, "to": toTimestamp, "field_id": newFieldId, "total_price": checkResult.totalPrice}).eq("id", id)
         if(error){
         console.log(error)
             return false

@@ -275,20 +275,22 @@ const FieldSettings: React.FC<FieldSettingsProps> = ({ fieldId }) => {
             اقل وحدة للحجز
           </label>
           <div className="relative">
-            <input
-              type="number"
+            <select
               id="min_unit"
               name="min_unit"
               value={settings.min_unit}
               onChange={handleChange}
-              min="0"
               className="w-full px-3 py-2 pr-12 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-500"
-            />
+            >
+              <option value={30}>30</option>
+              <option value={60}>60</option>
+            </select>
             <div className="absolute inset-y-0 left-0 flex items-center px-3 pointer-events-none text-gray-500 border-r border-gray-300">
               دقائق
             </div>
           </div>
         </div>
+
 
         <div className="space-y-1">
           <label htmlFor="min_to_cancel" className="block text-gray-700 font-medium">

@@ -427,7 +427,11 @@ const DuoClosedSlotsTable: React.FC<DuoClosedSlotsTableProps> = ({
           from={slotToDelete?.from || ""}
           to={slotToDelete?.to || ""}
           phone={slotToDelete?.phone || ""}
+          slotId={slotToDelete?.id || 0}
+          groupId={groupId}
+          fieldId={parseInt(selectedFieldId)}
           onDelete={handleDeleteSlot}
+          minUnit={minUnit}
           onClose={() => setIsClosedSlotModalOpen(false)}
           isDeletingSlot={isDeletingSlot}
         />
