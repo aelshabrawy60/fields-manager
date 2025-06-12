@@ -19,6 +19,8 @@ interface ClosedSlot {
   status?: string;
   deposit?: boolean
   phone?: string
+  is_parent?: boolean
+  field_id?: string | number
 }
 
 interface ApiResponse {
@@ -40,6 +42,7 @@ interface ClosedSlotsTableProps {
   isPrivate? : boolean
   primary_color?: string;
   secondary_color?: string;
+  isParent? : boolean
 }
 
 interface TimeSlot {
@@ -54,7 +57,7 @@ interface SelectedSlotInfo {
   to: string;
 }
 
-const ClosedSlotsTable: React.FC<ClosedSlotsTableProps> = ({groupId ,fieldId, selectedDate, minUnit = 30 , workingFrom = 12, workingTo = 4, needDeposit = false, depositAmount = null , depositType= "all", depositStartCount = 4 ,client = false, isPrivate = false, primary_color= null, secondary_color= null}) => {
+const ClosedSlotsTable: React.FC<ClosedSlotsTableProps> = ({groupId ,fieldId, selectedDate, minUnit = 30 , workingFrom = 12, workingTo = 4, needDeposit = false, depositAmount = null , depositType= "all", depositStartCount = 4 ,client = false, isPrivate = false, primary_color= null, secondary_color= null, isParent = false}) => {
   const [closedSlots, setClosedSlots] = useState<ClosedSlot[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
@@ -74,9 +77,30 @@ const ClosedSlotsTable: React.FC<ClosedSlotsTableProps> = ({groupId ,fieldId, se
   // State for ClosedSlotModal
   const [isClosedSlotModalOpen, setIsClosedSlotModalOpen] = useState<boolean>(false)
   const [phone, setPhone] = useState('');
+  
+  // Helper function to check if slot is from different field
+  const isFromDifferentField = (closedSlot: ClosedSlot): boolean => {
+    return isParent && closedSlot.field_id != fieldId;
+  };
+
+  // Helper function to check if slot is a full field booking
+  const isFullFieldBooking = (closedSlot: ClosedSlot): boolean => {
+    return !isParent && closedSlot.is_parent == true;
+  };
+
   // Handle click on a time slot
   const handleSlotClick = (timeSlot: string, index: number, isNextDay: boolean, closedSlot?: ClosedSlot) => {
     if (closedSlot) {
+      // If it's from a different field and isParent is true, don't allow interaction
+      if (isFromDifferentField(closedSlot)) {
+        return;
+      }
+      
+      // If it's a full field booking and current field is not parent, don't allow interaction
+      if (isFullFieldBooking(closedSlot)) {
+        return;
+      }
+      
       if(!client || client && closedSlot.phone == phone){
         setSlotToDelete(closedSlot);
         setIsClosedSlotModalOpen(true);
@@ -128,7 +152,7 @@ const ClosedSlotsTable: React.FC<ClosedSlotsTableProps> = ({groupId ,fieldId, se
       const fetchedSlots = response.data.message;
       console.log("fetched slots", response)
       setClosedSlots(fetchedSlots);
-      const generatedTimeSlots = generateTimeSlotsNew(workingFrom, workingTo, fetchedSlots, selectedDate);
+      const generatedTimeSlots = generateTimeSlotsNew(workingFrom, workingTo, fetchedSlots, selectedDate, isParent);
       setTimeSlots(generatedTimeSlots);
       setError(null);
     } catch (err) {
@@ -278,6 +302,8 @@ const ClosedSlotsTable: React.FC<ClosedSlotsTableProps> = ({groupId ,fieldId, se
                 const [hourStr] = slot.time24.split(':');
                 const hour = parseInt(hourStr);
                 let isNextDay = hour >= 0 && hour < workingTo;
+                const isDifferentField = closedSlot ? isFromDifferentField(closedSlot) : false;
+                const isFullField = closedSlot ? isFullFieldBooking(closedSlot) && !client : false;
 
 
                 // start and end in the same day
@@ -289,11 +315,17 @@ const ClosedSlotsTable: React.FC<ClosedSlotsTableProps> = ({groupId ,fieldId, se
                   <tr 
                     key={index}
                     className={`
-                      ${!closedSlot ? 'hover:bg-gray-50' : 'hover:bg-red-100'} transition-colors 
-                      ${closedSlot ? 'bg-red-50' : ''} 
-                      ${closedSlot?.status == "pending"? 'bg-yellow-50': ''}
+                      ${!closedSlot ? 'hover:bg-gray-50' : 
+                        isDifferentField ? 'hover:bg-orange-100' : 
+                        isFullField ? 'hover:bg-blue-100' : 
+                        'hover:bg-red-100'} transition-colors 
+                      ${closedSlot ? 
+                        (isDifferentField ? 'bg-orange-50' : 
+                         isFullField ? 'bg-blue-50' : 
+                         'bg-red-50') : ''} 
+                      ${closedSlot?.status == "pending" && !isDifferentField && !isFullField ? 'bg-yellow-50': ''}
                       ${slot.isHalfHour ? 'bg-gray-50' : ''}
-                      cursor-pointer
+                      ${isDifferentField || isFullField ? '' : 'cursor-pointer'}
                     `}
                     onClick={() => handleSlotClick(slot.time24, index, isNextDay, closedSlot)}
                   >
@@ -304,8 +336,23 @@ const ClosedSlotsTable: React.FC<ClosedSlotsTableProps> = ({groupId ,fieldId, se
                     </td>
                     <td className="px-6 py-4 text-right">
                       {closedSlot ? (
-                        <span className={`inline-flex items-center px-3 py-1 rounded-full text-sm font-medium ${closedSlot.status == "pending"? 'bg-yellow-100 text-yellow-800' : 'bg-red-100 text-red-800'}   `}>
-                          {closedSlot.status == "pending"? 'انتظار الدفع' : 'محجوز'}
+                        <span className={`inline-flex items-center px-3 py-1 rounded-full text-sm font-medium ${
+                          isDifferentField 
+                            ? 'bg-orange-100 text-orange-800' 
+                            : isFullField
+                              ? 'bg-blue-100 text-blue-800'
+                              : closedSlot.status == "pending"
+                                ? 'bg-yellow-100 text-yellow-800' 
+                                : 'bg-red-100 text-red-800'
+                        }`}>
+                          {isDifferentField 
+                            ? 'غير متاح' 
+                            : isFullField
+                              ? 'ملعب كامل'
+                              : closedSlot.status == "pending"
+                                ? 'انتظار الدفع' 
+                                : 'محجوز'
+                          }
                         </span>
                       ) : (
                         <span className="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-green-100 text-green-800">
@@ -315,9 +362,10 @@ const ClosedSlotsTable: React.FC<ClosedSlotsTableProps> = ({groupId ,fieldId, se
                     </td>
                     
                     <td className="px-6 py-4 text-right text-gray-700">
-                      {closedSlot && !client || client && closedSlot?.phone == phone ? closedSlot.name : '-'}
-                      {closedSlot && !client && closedSlot?.deposit && depositType == 'some' ? '- عربون': ''}
+                      {closedSlot && !isDifferentField && (!client || client && closedSlot?.phone == phone) ? closedSlot.name : '-'}
+                      {closedSlot && !client && closedSlot?.deposit && depositType == 'some' && !isDifferentField && !isFullField ? '- عربون': ''}
                     </td>
+                    
                   </tr>
                 );
               })}

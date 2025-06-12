@@ -28,7 +28,8 @@ interface fieldsData{
   depoist_wait_duration: number
   deposit_rule: string
   deposit_start_count: number
-  book_type: string
+  book_type: string,
+  is_parent? : boolean
 }
 interface sharedTableData{
     id: number, 
@@ -279,6 +280,7 @@ const FieldSchedule = () => {
                         isPrivate={sharedTableDate.private}
                         primary_color={groupData?.primary_color}
                         secondary_color={groupData?.secondary_color}
+                        isParent ={fieldsData.find(field => field.id == fieldId)?.is_parent || false}
                       />
                     )
                   }

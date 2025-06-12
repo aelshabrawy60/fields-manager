@@ -20,7 +20,8 @@ interface fieldsData{
   workingTo: string
   min_unit: number
   deposit_rule: string
-  book_type: string
+  book_type: string,
+  is_parent?: boolean
 }
 
 // Skeleton components
@@ -69,7 +70,7 @@ const FieldSchedule = () => {
       setIsLoadingFields(true)
       const {data, error} = await supabase
         .from("Fields")
-        .select("id, name, working_from, working_to, min_unit, deposit_rule, book_type")
+        .select("*")
         .eq("group_id", groupId)
         .eq("type", "separate")
         .order('id', { ascending: true }) // Sort by id in ascending order
@@ -85,7 +86,8 @@ const FieldSchedule = () => {
         workingTo: field.working_to,
         min_unit: field.min_unit,
         deposit_rule: field.deposit_rule,
-        book_type: field.book_type
+        book_type: field.book_type,
+        is_parent: field.is_parent
       }))
   
       console.log("mapped data", mappedData)
@@ -248,6 +250,7 @@ const FieldSchedule = () => {
               workingFrom={fieldWorkingHours[0]} 
               workingTo={fieldWorkingHours[1]} 
               depositType={fieldsData.find(field=> field.id == fieldId)?.deposit_rule}
+              isParent={fieldsData.find(field=> field.id == fieldId)?.is_parent || false}
               
             />
           }

@@ -42,6 +42,7 @@ interface DuoClosedSlotsTableProps {
   isPrivate?: boolean;
   primary_color?: string;
   secondary_color?: string;
+  isParent? : boolean
 }
 
 interface TimeSlot {
@@ -74,7 +75,8 @@ const DuoClosedSlotsTable: React.FC<DuoClosedSlotsTableProps> = ({
   client = false,
   isPrivate = false,
   primary_color = null,
-  secondary_color = null
+  secondary_color = null,
+  isParent= false
 }) => {
   const [field1ClosedSlots, setField1ClosedSlots] = useState<ClosedSlot[]>([]);
   const [field2ClosedSlots, setField2ClosedSlots] = useState<ClosedSlot[]>([]);
@@ -125,7 +127,7 @@ const DuoClosedSlotsTable: React.FC<DuoClosedSlotsTableProps> = ({
       setField2ClosedSlots(field2Slots);
       
       // Generate time slots based on working hours
-      const generatedTimeSlots = generateTimeSlotsNew(workingFrom, workingTo, field1Slots, selectedDate);
+      const generatedTimeSlots = generateTimeSlotsNew(workingFrom, workingTo, field1Slots, selectedDate, isParent);
       setTimeSlots(generatedTimeSlots);
       setError(null);
     } catch (err) {

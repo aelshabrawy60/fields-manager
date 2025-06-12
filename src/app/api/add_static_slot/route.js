@@ -40,7 +40,7 @@ export async function POST(request) {
   payload.isAdmin = true
 
   try{
-    const response = await fetch('https://fields-manager-five.vercel.app/api/check', {
+    const response = await fetch(`${process.env.NEXT_PUBLIC_SITE_URL}/api/check`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json'

@@ -17,6 +17,7 @@ interface ClosedSlot {
   phone?: string;
   deposit? : boolean;
   status?: string;
+  is_parent?: boolean 
 }
 
 interface TimeSlot {
@@ -36,6 +37,22 @@ function formatDateToLocal(date: Date) {
   return `${year}-${month}-${day}T${hours}:${minutes}:${seconds}`;
 }
 
+function removeDuplicateSlots(slots: ClosedSlot[]) {
+  const seen = new Set();
+  const uniqueSlots = [];
+
+  for (const slot of slots) {
+    const key = `${slot.from}-${slot.to}`;
+    if (!seen.has(key)) {
+      seen.add(key);
+      uniqueSlots.push(slot);
+    }
+  }
+
+  return uniqueSlots;
+}
+
+
 function compareSlots(a: ClosedSlot, b: ClosedSlot): number {
   // Convert the date strings to timestamps (number of milliseconds)
   const timeA = new Date(a.from).getTime();
@@ -47,13 +64,18 @@ export const generateTimeSlotsNew = (
   from: number,
   to: number,
   closedSlotsList: ClosedSlot[],
-  selectedDate: Date
+  selectedDate: Date,
+  isParent: boolean = false
 ): TimeSlot[] => {
   let slots: TimeSlot[] = [];
+
 
   const fromStr = decimalToTime(from)
   const toStr = decimalToTime(to)
 
+  if(isParent){
+    closedSlotsList = removeDuplicateSlots(closedSlotsList)
+  }
   const sortedClosedSlots = closedSlotsList.sort(compareSlots);
 
 
