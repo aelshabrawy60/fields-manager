@@ -307,7 +307,8 @@ export async function GET(request) {
       manual_deposit: field.manual_deposit,
       manual_deposit_message: field.manual_deposit_message,
       book_type: field.book_type,
-      is_parent: field.is_parent
+      is_parent: field.is_parent,
+      description: field.description
     })) || [];
 
     // Prepare the response

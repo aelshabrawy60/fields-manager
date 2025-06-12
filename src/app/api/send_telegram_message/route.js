@@ -71,7 +71,7 @@ export async function POST(request) {
     const blob = new Blob([imageBuffer], { type: 'image/png' });
     formData.append('photo', blob, 'field_image.png');
     
-    // Send image as a second message
+    /* Send image as a second message
     const sendPhotoResponse = await axios.post(
       `https://api.telegram.org/bot${botToken}/sendPhoto`,
       formData,
@@ -81,11 +81,12 @@ export async function POST(request) {
         }
       }
     );
+    */
 
     return NextResponse.json({
       success: true,
       messageId: sendMessageResponse.data.result.message_id,
-      photoMessageId: sendPhotoResponse.data.result.message_id
+      //photoMessageId: sendPhotoResponse.data.result.message_id
     });
   } catch (error) {
     console.error('Error sending Telegram message:', error.response?.data || error.message);
