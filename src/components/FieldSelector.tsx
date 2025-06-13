@@ -81,7 +81,7 @@ const FieldSelector: React.FC<FieldSelectorProps> = ({ fields, selectedFieldId, 
             backgroundColor: selectedFieldId == field.id ? selectedBg : lightBg,
             color: selectedFieldId == field.id ? '#ffffff' : textColor,
           }}
-          className="px-3 rounded-md py-2 flex-1 text-center cursor-pointer"
+          className="px-3 rounded-md py-2 flex-1 text-center cursor-pointer min-w-fit"
         >
           {field.name}
         </div>
