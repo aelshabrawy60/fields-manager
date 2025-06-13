@@ -378,8 +378,8 @@ const AddNewStaticSlot: React.FC<AppointmentModalProps> = ({
       
       {/* Modal */}
       {isModalOpen && (
-        <div className="fixed inset-0 bg-gray-600 bg-opacity-50 flex justify-center items-center z-50">
-          <div className="bg-white p-6 rounded-lg shadow-lg w-full max-w-2xl h-screen overflow-y-scroll" dir="rtl">
+        <div className="fixed p-2 inset-0 bg-gray-600 bg-opacity-50 flex justify-center items-center z-50">
+          <div className="bg-white p-6 rounded-lg shadow-lg w-full max-w-2xl" dir="rtl">
             <div className="flex justify-between items-center mb-4">
               <h2 className="text-xl font-bold">إضافة موعد جديد</h2>
               <button 
@@ -393,7 +393,7 @@ const AddNewStaticSlot: React.FC<AppointmentModalProps> = ({
             {error && <div className="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded mb-4">{error}</div>}
             {registrationStatus && <div className="bg-blue-100 border border-blue-400 text-blue-700 px-4 py-3 rounded mb-4">{registrationStatus}</div>}
             
-            <form onSubmit={handleSubmit}>
+            <form onSubmit={handleSubmit} className='max-h-[500px] overflow-y-auto'>
               {/* Player selection with PlayerChooser */}
               <div className="mb-4">
                 <PlayerChooser 
