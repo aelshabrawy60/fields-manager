@@ -16,8 +16,8 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "سجل الآن في نظام حجز الملاعب الذكي",
-  description: "ادارة حجوزات الملاعب بشكل تلقائي باستخدام الذكاء الاصطناعي",
+  title: "نظام sync لإدارة الحجوزات",
+  description: "نظام ادارة حجوزات الملاعب باسهل طريقة",
 };
 
 export default function RootLayout({

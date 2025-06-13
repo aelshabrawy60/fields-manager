@@ -23,8 +23,8 @@ const tajawal = Tajawal({
   subsets: ['arabic', 'latin']
 });
 export const metadata: Metadata = {
-  title: "سجل الآن في نظام حجز الملاعب الذكي",
-  description: "ادارة حجوزات الملاعب بشكل تلقائي باستخدام الذكاء الاصطناعي",
+  title: "سجل الآن في نظام سينك لحجز الملاعب",
+  description: "نظام ادارة حجوزات الملاعب باسهل طريقة",
 };
 
 export default function RootLayout({
