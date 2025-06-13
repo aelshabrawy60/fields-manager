@@ -8,6 +8,7 @@ import { convertTo12HourFormat, decimalToTime } from "./Tabel/tableHelpers";
 import axios from 'axios';
 import EditSlotAdmin from "./EditSlot/EditSlotAdmin";
 import PaymentLink from "./PaymentLink";
+import EditSlotClient from "./EditSlot/EditSlotClient";
 
 interface ClosedSlotCardProps {
     name: string
@@ -192,7 +193,11 @@ const ClosedSlotCard: React.FC<ClosedSlotCardProps> = ({
                         </button>
 
                         <div>
+                            {isClient? 
+                            <EditSlotClient minUnit={minUnit} groupId={groupId} initialData={{slotId: slotId, phone: phone, day: extractDay(from), from: extractTime(from), to: extractTime(to), tableId: fieldId.toString()}} />
+                            : 
                             <EditSlotAdmin minUnit={minUnit} groupId={groupId} initialData={{slotId: slotId, phone: phone, day: extractDay(from), from: extractTime(from), to: extractTime(to), tableId: fieldId.toString()}} />
+                            }
                         </div>
                         
                     </div>
