@@ -5,6 +5,7 @@ import { fetchPaymentsOptions } from "@/utils/group/group";
 import { supabaseAdmin } from '@/utils/supabase/service';
 import { Check, Calendar, Clock, Phone, CreditCard, Info, MapPin, User } from 'lucide-react';
 import EditSlotClient from '@/components/EditSlot/EditSlotClient';
+import CopyPageLink from '@/components/CopyPageLink'
 
 // Fetch slot booking data from Supabase
 async function fetchSlotData(id) {
@@ -78,6 +79,9 @@ const ConfirmationReceipt = ({ slotData }) => {
           </div>
         </div>
 
+        <div className='py-4 px-2'>
+          <CopyPageLink/>
+        </div>
         {/* Field details */}
         <div className="p-6 border-b border-gray-200">
           <div className="flex items-center mb-4">
@@ -250,3 +254,7 @@ function extractTime(datetime) {
   const [hours, minutes] = timePart.split(":");
   return `${hours}:${minutes}`;
 }
+
+
+
+

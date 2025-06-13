@@ -6,6 +6,8 @@ import { da } from 'date-fns/locale';
 import { fetchPaymentsOptions } from "@/utils/group/group";
 import { initDepositPayment, initManualDepositPayment } from "@/utils/payments/payments";
 import { link } from 'fs';
+import {isSlotNeedDeposit, fetchSlotNeedDepositData} from './helpers'
+
 
 export async function POST(request) {
 
@@ -78,8 +80,16 @@ export async function POST(request) {
     return NextResponse.json({message: err}, {status: 500});
   }
 
+  const playerAndFieldData = await fetchSlotNeedDepositData(payload.phone, payload.tableId, payload.groupId)
+  const isPlayerBlocked = playerAndFieldData.isPlayerBlocked
+
+  if(isPlayerBlocked){
+    return NextResponse.json({message: 'تم حظرك'}, {status: 400})
+  }
   
-  if(payload.needDeposit && !payload.isManualDeposit){
+  const needDeposit = isSlotNeedDeposit(playerAndFieldData)
+  //
+  if(needDeposit && !payload.isManualDeposit){
 
     const paymentOptions = await fetchPaymentsOptions(payload.groupId)
 
@@ -87,7 +97,7 @@ export async function POST(request) {
       return NextResponse.json({message: 'لم يتم العثور علي بوابة دفع خاصة بالملعب'}, {status: 400})
     }
 
-    const slot = await addSlot(payload.tableId, payload.name, payload.phone, payload.day, payload.from, payload.to, payload.groupId, totalPrice, depositPrice ,payload.needDeposit)
+    const slot = await addSlot(payload.tableId, payload.name, payload.phone, payload.day, payload.from, payload.to, payload.groupId, totalPrice, depositPrice , needDeposit)
 
     
     if(paymentOptions.type == "sync_sha7nawy"){
@@ -136,16 +146,16 @@ export async function POST(request) {
 
       if(paymentOptions.type == "auto"){
         const payment = await initDepositPayment(slotData, paymentOptions.name, paymentOptions)
-        return NextResponse.json({ success: true, data: slotData, link: payment.redirectUrl, duration: payment.valid_duration });
+        return NextResponse.json({ success: true, data: slotData, link: payment.redirectUrl, duration: payment.valid_duration, needDeposit });
       }else{
         const payment = await initManualDepositPayment(slotData)
-        return NextResponse.json({ success: true, data: slotData, link: `${process.env.NEXT_PUBLIC_SITE_URL}/manual_payment/${payment}` });
+        return NextResponse.json({ success: true, data: slotData, link: `${process.env.NEXT_PUBLIC_SITE_URL}/manual_payment/${payment}`, needDeposit });
       }//
     }
     
   }else{
 
-    const slot = await addSlot(payload.tableId, payload.name, payload.phone, payload.day, payload.from, payload.to, payload.groupId, totalPrice, depositPrice ,payload.needDeposit)
+    const slot = await addSlot(payload.tableId, payload.name, payload.phone, payload.day, payload.from, payload.to, payload.groupId, totalPrice, depositPrice , needDeposit)
 
     const slotData = {
         "group_id": payload.groupId,
@@ -157,7 +167,7 @@ export async function POST(request) {
     // deposit with 0$
     const payment = await initManualDepositPayment(slotData)
     
-    return NextResponse.json({ success: true, data: slotData, link: `${process.env.NEXT_PUBLIC_SITE_URL}/booking?paymentId=${payment}` });
+    return NextResponse.json({ success: true, data: slotData, link: `${process.env.NEXT_PUBLIC_SITE_URL}/booking?paymentId=${payment}`, needDeposit });
 
     //return NextResponse.json({ message: `تم اضافة الحجز بنجاح من ${convertTo12HourFormatArabic(payload.from)} الي ${convertTo12HourFormatArabic(payload.to)} يوم ${getDayNameInArabic(payload.day)} ${payload.day}` })
   }

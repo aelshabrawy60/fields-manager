@@ -27,6 +27,11 @@ class KashierRedirect {
     return hash;
   }
 
+  calculateExpireDate(valid_duration){
+    const futureTime = Date.now() + valid_duration * 60 * 1000;
+    return new Date(futureTime).toISOString();
+  }
+
   async createPaymentRedirect(orderDetails) {
     this.validateOrderDetails(orderDetails);
 
@@ -34,7 +39,7 @@ class KashierRedirect {
     const orderId = String(orderDetails.id);
 
     const payload = {
-      expireAt: new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString(),
+      expireAt: this.calculateExpireDate(orderDetails.valid_duration),
       maxFailureAttempts: 3,
       paymentType: "credit",
       amount,

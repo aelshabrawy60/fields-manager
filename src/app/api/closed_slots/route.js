@@ -124,7 +124,7 @@ export async function POST(request) {
                     () => Promise.all([
                         supabase
                             .from('Slots')
-                            .select('from, to, id, name, phone, status, deposit')
+                            .select('from, to, id, name, phone, status, deposit ,deposite_price, total_price, deposits(url)')
                             .eq("field_id", fieldId)
                             .gt("to", fromTimestamp)
                             .lt("from", toTimestamp),

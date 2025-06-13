@@ -330,7 +330,7 @@ const AddSlotClient: React.FC<AppointmentModalProps> = ({
       
       if (response.status === 200) {
         // If deposit is needed, check for payment link in the response
-        if (formData.needDeposit) {
+        if (response.data.needDeposit) {
             setPaymentLink(response.data.link);
             setPaymentDuration(response.data.duration)
             setStep('payment');

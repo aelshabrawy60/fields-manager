@@ -7,6 +7,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { convertTo12HourFormat, decimalToTime } from "./Tabel/tableHelpers";
 import axios from 'axios';
 import EditSlotAdmin from "./EditSlot/EditSlotAdmin";
+import PaymentLink from "./PaymentLink";
 
 interface ClosedSlotCardProps {
     name: string
@@ -76,24 +77,6 @@ const ClosedSlotCard: React.FC<ClosedSlotCardProps> = ({
 
     const handleDelete = () => {
         setIsDeleteModalOpen(true);
-    };
-
-    const handleConfirmPayment = async () => {
-        if (!slotId) return;
-        
-        setIsConfirming(true);
-        try {
-            await axios.post('/api/confirm_slot', { id: slotId });
-            if (onSuccess) {
-                onSuccess();
-            }
-            onClose();
-        } catch (error) {
-            console.error('Error confirming payment:', error);
-            alert('فشل تأكيد الدفع. يرجى المحاولة مرة أخرى.');
-        } finally {
-            setIsConfirming(false);
-        }
     };
 
     return(
@@ -167,6 +150,8 @@ const ClosedSlotCard: React.FC<ClosedSlotCardProps> = ({
                                 <div className="text-gray-600 mt-1">{dayDate}</div>
                             </div>
                         </div>
+
+                        {status == "pending" && isClient ? <PaymentLink slotId={slotId.toString()}/>: null}
                     </div>
                     
                     {/* Action buttons */}

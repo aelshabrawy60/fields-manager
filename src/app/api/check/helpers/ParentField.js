@@ -36,7 +36,7 @@ export async function fetchParentFieldSlots(fieldId, childs) {
     const [slotsRes, staticSlotsRes] = await Promise.all([
         supabase
             .from("Slots")
-            .select("from, to, id, name, phone, status, deposit, field_id")
+            .select("from, to, id, name, phone, status, deposit, field_id, deposite_price, total_price, deposits(url) ")
             .in("field_id", fieldIds),
 
         supabase
@@ -72,7 +72,7 @@ export async function fetchSubFieldSlots(fieldData) {
     const [slotsRes, staticSlotsRes] = await Promise.all([
         supabase
             .from("Slots")
-            .select("from, to, id, name, phone, status, deposit, field_id")
+            .select("from, to, id, name, phone, status, deposit, field_id, deposite_price, total_price, deposits(url)")
             .in("field_id", fieldIds),
 
         supabase

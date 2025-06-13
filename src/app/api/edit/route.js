@@ -71,7 +71,7 @@ export async function POST(request) {
 
         const slotObject = data
 
-        if(! await canEditd(slotObject.field_id, payload.currentDate, slotObject.from)){
+        if(!await canEditd(slotObject.field_id, payload.currentDate, slotObject.from) && !payload.isAdmin){
             return NextResponse.json({message: `لم يعد يمكنك تعديل الحجز`}, {status: 400})
         }
 

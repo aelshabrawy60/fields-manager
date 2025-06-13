@@ -11,6 +11,7 @@ interface PlayerData {
   cancel_count: number;
   book_count: number;
   need_deposit: boolean | null
+  is_blocked: boolean
 }
 
 interface ApiPlayerData {
@@ -20,6 +21,7 @@ interface ApiPlayerData {
   cancel_count: number;
   book_count: number;
   need_deposit: boolean | null
+  is_blocked: boolean
 }
 interface PlayersProps{
   groupId: number 
@@ -52,7 +54,8 @@ const Players: React.FC<PlayersProps> = ({groupId}) => {
         phone: user.phone,
         cancel_count: user.cancel_count,
         book_count: user.book_count,
-        need_deposit: user.need_deposit
+        need_deposit: user.need_deposit,
+        is_blocked: user.is_blocked
       }));
       setPlayers(data);
     } catch (e: any) {
@@ -179,7 +182,7 @@ const Players: React.FC<PlayersProps> = ({groupId}) => {
       ) : (
         <div className="grid gap-4 md:grid-cols-2">
           {filteredPlayers.map((player) => (
-            <Player key={player.id} id={player.id} name={player.name} phone={player.phone} cancel_count={player.cancel_count} book_count={player.book_count} need_deposit={player.need_deposit} onDelete={handleDeletePlayer} />
+            <Player initialBlockStatus={player.is_blocked} key={player.id} id={player.id} name={player.name} phone={player.phone} cancel_count={player.cancel_count} book_count={player.book_count} need_deposit={player.need_deposit} onDelete={handleDeletePlayer} />
           ))}
         </div>
       )}

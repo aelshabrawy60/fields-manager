@@ -86,7 +86,7 @@ async function initDepositPayment(bookData, type, gatewayConfig) {
   }
   
   // Make a copy of the booking data to avoid modifying the original
-  const paymentData = { ...bookData };
+  const paymentData = { ...bookData, valid_duration };
   
   // Format the deposit price to ensure it has 2 decimal places
   paymentData.deposite_price = amount.toFixed(2);
@@ -109,7 +109,7 @@ async function initDepositPayment(bookData, type, gatewayConfig) {
 
 async function initManualDepositPayment(bookData) {
   const paymentId = generatePaymentId(bookData.client_phone, bookData.id)
-  const deposit = await createDeposit(bookData.group_id, bookData.bookable_id, bookData.id, bookData.deposite_price, paymentId, paymentId, "manual")
+  const deposit = await createDeposit(bookData.group_id, bookData.bookable_id, bookData.id, bookData.deposite_price, `${process.env.NEXT_PUBLIC_SITE_URL}/manual_payment/${paymentId}`, paymentId, "manual")
 
   return paymentId
 }

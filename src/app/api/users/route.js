@@ -36,7 +36,7 @@ export async function POST(request){
 }
 
 async function getUsers(groupId) {
-    const {data, error} = await supabase.from("Users").select("name, phone, id, cancel_count, book_count, need_deposit").eq("group_id", groupId)
+    const {data, error} = await supabase.from("Users").select("name, phone, id, cancel_count, book_count, need_deposit, is_blocked").eq("group_id", groupId)
 
     if(error){
         console.log(error)

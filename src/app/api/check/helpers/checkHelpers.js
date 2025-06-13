@@ -167,9 +167,7 @@ export function mergeStaticAndDynamicSlotsForWorkingDayCustom(
     }));
     
     const dayDate = dateStringtoObject(day);
-    console.log("firssssssssstDATE", dayDate)
     const dayNum = dayDate.getDay();
-    console.log("day num", dayNum)
   
     // Convert custom boundaries to minutes
     const customStartMinutes = convertTimeToMinutes(dayStart);
