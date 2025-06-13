@@ -38,20 +38,125 @@ function formatDateToLocal(date: Date) {
 }
 
 function removeDuplicateSlots(slots: ClosedSlot[]) {
-  const seen = new Set();
-  const uniqueSlots = [];
+  const exactDuplicates = new Set<string>();
+  const fromMap = new Map<string, ClosedSlot>();
+  const toMap = new Map<string, ClosedSlot>();
+  const uniqueSlots: ClosedSlot[] = [];
+
+  // Helper function to check if two slots overlap
+  function slotsOverlap(slot1: ClosedSlot, slot2: ClosedSlot): boolean {
+    const start1 = new Date(slot1.from).getTime();
+    const end1 = new Date(slot1.to).getTime();
+    const start2 = new Date(slot2.from).getTime();
+    const end2 = new Date(slot2.to).getTime();
+    
+    // Check if slots overlap: slot1 starts before slot2 ends AND slot2 starts before slot1 ends
+    return start1 < end2 && start2 < end1;
+  }
+
+  // Helper function to get slot duration
+  function getSlotDuration(slot: ClosedSlot): number {
+    return new Date(slot.to).getTime() - new Date(slot.from).getTime();
+  }
 
   for (const slot of slots) {
-    const key = `${slot.from}-${slot.to}`;
-    if (!seen.has(key)) {
-      seen.add(key);
-      uniqueSlots.push(slot);
+    const exactKey = `${slot.from}-${slot.to}`;
+    const difference = getSlotDuration(slot);
+    let shouldAdd = true;
+
+    // Check for exact duplicates (same from && to) - skip if already seen
+    if (exactDuplicates.has(exactKey)) {
+      continue;
+    }
+    exactDuplicates.add(exactKey);
+
+    // Check for duplicate 'from' values
+    if (fromMap.has(slot.from)) {
+      const existingSlot = fromMap.get(slot.from)!;
+      const existingDifference = getSlotDuration(existingSlot);
+      
+      if (difference > existingDifference) {
+        // Remove the existing slot from uniqueSlots and maps
+        const index = uniqueSlots.indexOf(existingSlot);
+        if (index > -1) {
+          uniqueSlots.splice(index, 1);
+        }
+        if (toMap.get(existingSlot.to) === existingSlot) {
+          toMap.delete(existingSlot.to);
+        }
+        fromMap.set(slot.from, slot);
+      } else {
+        shouldAdd = false;
+      }
+    }
+
+    // Check for duplicate 'to' values
+    if (shouldAdd && toMap.has(slot.to)) {
+      const existingSlot = toMap.get(slot.to)!;
+      const existingDifference = getSlotDuration(existingSlot);
+      
+      if (difference > existingDifference) {
+        // Remove the existing slot from uniqueSlots and maps
+        const index = uniqueSlots.indexOf(existingSlot);
+        if (index > -1) {
+          uniqueSlots.splice(index, 1);
+        }
+        if (fromMap.get(existingSlot.from) === existingSlot) {
+          fromMap.delete(existingSlot.from);
+        }
+        toMap.set(slot.to, slot);
+      } else {
+        shouldAdd = false;
+      }
+    }
+
+    // Check for overlapping slots
+    if (shouldAdd) {
+      const overlappingSlots = uniqueSlots.filter(existingSlot => slotsOverlap(slot, existingSlot));
+      
+      if (overlappingSlots.length > 0) {
+        // Find the slot with the maximum duration among overlapping slots
+        const allOverlappingSlots = [...overlappingSlots, slot];
+        const maxDurationSlot = allOverlappingSlots.reduce((max, current) => 
+          getSlotDuration(current) > getSlotDuration(max) ? current : max
+        );
+        
+        // Remove all overlapping slots from uniqueSlots and maps
+        overlappingSlots.forEach(overlappingSlot => {
+          const index = uniqueSlots.indexOf(overlappingSlot);
+          if (index > -1) {
+            uniqueSlots.splice(index, 1);
+          }
+          if (fromMap.get(overlappingSlot.from) === overlappingSlot) {
+            fromMap.delete(overlappingSlot.from);
+          }
+          if (toMap.get(overlappingSlot.to) === overlappingSlot) {
+            toMap.delete(overlappingSlot.to);
+          }
+        });
+        
+        // Add the slot with maximum duration
+        if (maxDurationSlot === slot) {
+          fromMap.set(slot.from, slot);
+          toMap.set(slot.to, slot);
+          uniqueSlots.push(slot);
+        } else {
+          // Re-add the existing slot with max duration
+          fromMap.set(maxDurationSlot.from, maxDurationSlot);
+          toMap.set(maxDurationSlot.to, maxDurationSlot);
+          uniqueSlots.push(maxDurationSlot);
+        }
+      } else {
+        // No overlaps, add the slot normally
+        fromMap.set(slot.from, slot);
+        toMap.set(slot.to, slot);
+        uniqueSlots.push(slot);
+      }
     }
   }
 
   return uniqueSlots;
 }
-
 
 function compareSlots(a: ClosedSlot, b: ClosedSlot): number {
   // Convert the date strings to timestamps (number of milliseconds)
@@ -75,6 +180,7 @@ export const generateTimeSlotsNew = (
 
   if(isParent){
     closedSlotsList = removeDuplicateSlots(closedSlotsList)
+    console.log("clean slots", closedSlotsList)
   }
   const sortedClosedSlots = closedSlotsList.sort(compareSlots);
 

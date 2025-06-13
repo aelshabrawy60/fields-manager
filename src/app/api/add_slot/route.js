@@ -83,11 +83,11 @@ export async function POST(request) {
   const playerAndFieldData = await fetchSlotNeedDepositData(payload.phone, payload.tableId, payload.groupId)
   const isPlayerBlocked = playerAndFieldData.isPlayerBlocked
 
-  if(isPlayerBlocked){
+  if(isPlayerBlocked && !payload.isAdmin){
     return NextResponse.json({message: 'تم حظرك'}, {status: 400})
   }
   
-  const needDeposit = isSlotNeedDeposit(playerAndFieldData)
+  const needDeposit = isSlotNeedDeposit(playerAndFieldData) && !payload.isAdmin
   //
   if(needDeposit && !payload.isManualDeposit){
 
