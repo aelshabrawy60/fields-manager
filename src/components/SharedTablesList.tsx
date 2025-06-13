@@ -46,13 +46,22 @@ const SharedTablesList = () => {
       setLoading(true);
       const response = await fetch(`/api/shared_tables?group_id=${groupId}`);
       const data = await response.json();
-      
+
       if (!response.ok) {
         throw new Error(data.error || 'Failed to fetch tables');
       }
 
-      setTables(Array.isArray(data.tables) ? data.tables : []);
-      setGroupData(data.group)
+      let tablesData: SharedTable[] = Array.isArray(data.tables) ? data.tables : [];
+
+      // Sort: tables with `from` or `to` as null come first
+      tablesData.sort((a, b) => {
+        const aIsIncomplete = !a.from || !a.to;
+        const bIsIncomplete = !b.from || !b.to;
+        return Number(bIsIncomplete) - Number(aIsIncomplete);
+      });
+
+      setTables(tablesData);
+      setGroupData(data.group);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'An error occurred');
       setTables([]);
@@ -60,6 +69,8 @@ const SharedTablesList = () => {
       setLoading(false);
     }
   };
+
+
 
   const handleEdit = (table: SharedTable) => {
     setSelectedTable(table);
@@ -156,8 +167,12 @@ const SharedTablesList = () => {
                 <div className="flex justify-between items-center">
                   <span className="text-sm text-gray-600">التاريخ:</span>
                   <span className="text-sm">
-                    {formatDate(table.from)} - {formatDate(table.to)}
+                    
+                    {table.from == null || table.to == null
+                      ? "غير محدود"
+                      : `${formatDate(table.from)} - ${formatDate(table.to)}`}
                   </span>
+
                 </div>
                 
                 <div className="flex justify-between items-center">
