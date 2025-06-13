@@ -127,6 +127,7 @@ const FieldSchedule = () => {
   
   // Loading simulation when changing filters
   useEffect(() => {
+    console.log("selectedDate", selectedDate)
     setIsLoading(true);
     const timer = setTimeout(() => setIsLoading(false), 50);
     return () => clearTimeout(timer);
@@ -177,7 +178,7 @@ const FieldSchedule = () => {
       <div className="bg-white p-6 rounded-xl shadow-md border border-gray-100 mb-6 transition-all hover:shadow-lg">
         <div className={`grid grid-cols-1 md:grid-cols-3 items-center ${!sharedTableDate.duo && !(fieldsData.length == 1) ? 'gap-4': ''} `} >
           <div className="space-y-2">
-            <DateRangeDropdown onCalcDays={onCalcDays} from={sharedTableDate.from || ''} to={sharedTableDate.to || ''} onDateSelect={handleDateChange} color={groupData?.primary_color}/>
+            <DateRangeDropdown onCalcDays={onCalcDays} from={sharedTableDate.from} to={sharedTableDate.to} onDateSelect={handleDateChange} color={groupData?.primary_color}/>
           </div>
           
           {!sharedTableDate.duo && !(fieldsData.length == 1) && (
