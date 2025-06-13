@@ -5,6 +5,7 @@ import { useAuth } from '@/context/AuthContext'
 import React, { useEffect } from 'react'
 import SignInPage from '@/app/signin/page'
 import Loading from '@/components/Loading'
+import VerifyPhone from '@/components/VerifyPhone'
 
 function page() {
   const {user, groupId, loading} = useAuth()

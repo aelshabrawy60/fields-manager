@@ -7,5 +7,5 @@ export default function checkSubscriptionValid(expirationDate, isFreeTrail) {
     }
   
     return { isvalid: true, warning: null };
-  }
+}
   
