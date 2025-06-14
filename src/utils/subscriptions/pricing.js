@@ -20,20 +20,23 @@ export const Pricing = [
         "id": 2,
         "name": "باقة المؤسسات",
         "price" :[
-            {"duration": 30, "price": 870},
-            {"duration": 365, "price": 8000},
+            {"duration": 30, "price": 5},
+            {"duration": 365, "price": 10},
         ]
     }
 ]
 
 
 export const getPlanPrice = (planId, duration) => {
+  duration = parseInt(duration)
+  console.log("planId", planId, "duration", duration)
   const plan = Pricing.find(p => p.id === planId);
   if (!plan) return null;
 
   const durationPrice = plan.price.find(p => p.duration === duration);
   if (!durationPrice) return null;
 
+  console.log("durationPrice", durationPrice)
   return durationPrice.price;
 };
 

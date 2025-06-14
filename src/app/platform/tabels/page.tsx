@@ -148,11 +148,11 @@ const FieldSchedule = () => {
   }
 
   if(user && !isSubscriptionValid && !loading && !isFreeTrail){
-    router.push('/expire_sub')
+    router.push('/platform/subscription')
   }
 
   if(user && !isSubscriptionValid && !loading && isFreeTrail){
-    router.push('/trail_end')
+    router.push('/platform/subscription')
   }
 
   if(onboardStep == 0){

@@ -33,7 +33,6 @@ export default function RootLayout({
           <div className="lg:mr-[260px]">
             {children}
           </div>
-          
       </AuthProvider>
   );
 }

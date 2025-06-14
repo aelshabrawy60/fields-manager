@@ -1,4 +1,4 @@
-import { supabaseAdmin } from '../../../utils/supabase/service';
+import { supabaseAdmin } from  '../supabase/service';
 
 function getEndDate(baseDate, days) {
   const future = new Date(baseDate.getTime() + days * 24 * 60 * 60 * 1000);
@@ -23,6 +23,7 @@ export async function enableSubscription(paymentId) {
     .from("profiles")
     .select("subscription_end_date")
     .eq("group_id", group_id)
+    .eq("role", "owner")
     .single();
 
   if (profileError || !profileData) {
@@ -76,3 +77,4 @@ async function fetchEnableData(paymentId) {
     }
   };
 }
+

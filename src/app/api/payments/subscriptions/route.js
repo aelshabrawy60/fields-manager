@@ -1,4 +1,4 @@
-import { supabaseAdmin } from '../../../utils/supabase/service';
+import { supabaseAdmin } from '../../../../utils/supabase/service';
 import { NextResponse } from 'next/server'
 import { getPlanPrice } from '../../../../utils/subscriptions/pricing';
 
@@ -27,8 +27,8 @@ export async function POST(request) {
 
     const { subscriptionType, groupId, duration } = body;
 
-    const transaction_id = generatePaymentId(phone, slotId)
-    const payment_amount = (subscriptionType, duration)
+    const transaction_id = generatePaymentId(groupId, subscriptionType)
+    const payment_amount = getPlanPrice(subscriptionType, duration)
 
     
     try {
@@ -59,9 +59,9 @@ async function creatPayment(groupId, subscriptionType, amount, duration, transac
 }
 
 
-function generatePaymentId(phone, slotId) {
+function generatePaymentId(groupId, subscriptionType) {
     const timestamp = Date.now(); // Current timestamp
-    const uniqueString = `${phone}-${slotId.toString()}-${timestamp}`;
+    const uniqueString = `${groupId}-${subscriptionType.toString()}-${timestamp}`;
     
     // Generate a hash for uniqueness
     return btoa(uniqueString).replace(/[^a-zA-Z0-9]/g, '');

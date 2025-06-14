@@ -1,6 +1,6 @@
 // app/api/payment/confirm/route.js
 import { NextResponse } from 'next/server';
-import { supabase } from '@/lib/supabase'
+import { supabaseAdmin } from '@/utils/supabase/service';
 import { enableSubscription } from '../../../../utils/subscriptions/subscriptions';
 const BASE_URL = "https://gate.sha7nawy.com/api";
 const PUBLIC_KEY = "S4Ka2zABSYT0pUnc3JlodWg5XO4Kck2QHc3L6a0yMQ85w9YcdIgYIlV1deGaiDYrKn8oGFFRXnaQICNDPHTZFq8pAEJT4y9lYSl7"
@@ -66,12 +66,14 @@ export async function POST(request) {
 }
 
 async function updateTrackId(id, ref_code, status) {
-  const {data, error} = await supabase.from("subscriptions_deposits").update({"vf_cash_track_id": id, "status": status}).eq("vf_cash_transaction_id", ref_code)
+  const {data, error} = await supabaseAdmin.from("subscriptions_deposits").update({"vf_cash_track_id": id, "status": status}).eq("vf_cash_transaction_id", ref_code).select()
 
   if (error){
     console.log(error)
     return null
   }
+
+  console.log("dtaaa", data)
 
   return true
 }

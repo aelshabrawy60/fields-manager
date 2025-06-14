@@ -36,7 +36,7 @@ export function AuthProvider({ children }) {
           setGroupId(data.group_id)
           setOnboardStep(data.onboarding_step)
           setOnboardTableLink(data.onboarding_table_link)
-          const {isvalid, warning} = checkSubscriptionValid(data.subscription_end_date, data.free_trial)
+          const {isvalid, warning} = checkSubscriptionValid(data.subscription_end_date, data.free_trial, data.group_id)
           setIsSubscriptionValid(isvalid)
           setWarning(warning)
           setIsFreeTrail(data.free_trial)

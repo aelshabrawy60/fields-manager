@@ -1,6 +1,6 @@
 // app/api/payment/create/route.js
 import { NextResponse } from 'next/server';
-import {supabase} from '../../../lib/supabase'
+import {supabaseAdmin} from '../../../../utils/supabase/service'
 import { da } from 'date-fns/locale';
 
 
@@ -53,6 +53,19 @@ export async function POST(request) {
     const data = await response.json();
 
     console.log(data)
+
+    if(data.status == false){
+      return NextResponse.json(
+        {
+          error: data.message, 
+        }
+        ,
+        { 
+          message: data.message
+        },
+        { status: 400 }
+      );
+    }
     const result = await updateVfcashTransactionId(data.data.reference, client)
     
     if (!result){
@@ -83,7 +96,7 @@ export async function POST(request) {
 async function updateVfcashTransactionId(new_id, transactionId){
   console.log(transactionId)
   console.log(new_id)
-  const {data, error} = await supabase.from("subscriptions_deposits").update({"vf_cash_transaction_id": new_id}).eq("transaction_id", transactionId)
+  const {data, error} = await supabaseAdmin.from("subscriptions_deposits").update({"vf_cash_transaction_id": new_id}).eq("transaction_id", transactionId).select('*')
 
   if (error){
     console.log(error)

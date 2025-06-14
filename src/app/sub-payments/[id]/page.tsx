@@ -88,13 +88,14 @@ function Page() {
         }),
       });
 
+      console.log("response", response)
       if (!response.ok) {
         throw new Error(`Payment request failed: ${response.status}`);
       }
 
       const data = await response.json();
       setPaymentSuccess(true);
-      // Refresh payment data after successful payment
+      // Refresh payment data after successful payment //
       fetchPaymentData();
     } catch (err) {
       console.error('Failed to process VFCash payment:', err);
@@ -130,6 +131,11 @@ function Page() {
         
         // Refresh payment data to update status
         fetchPaymentData();
+
+        // Wait 500ms and then redirect
+        setTimeout(() => {
+            window.location.href = `${process.env.NEXT_PUBLIC_SITE_URL}`
+        }, 500);
       } else {
         // Confirmation failed
         setConfirmationFailed(true);

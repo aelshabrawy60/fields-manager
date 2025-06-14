@@ -2,6 +2,7 @@
 import React, { useState, useEffect } from 'react';
 import { CheckCircle, Clock, AlertTriangle, Crown, Zap } from 'lucide-react';
 import {getPlanName} from '../utils/subscriptions/pricing'
+import SubscribeButton from './SubscribeButton';
 
 
 interface SubscriptionData {
@@ -197,7 +198,7 @@ const SubscriptionStatus: React.FC<SubscriptionStatusProps> = ({ groupId }) => {
 
   return (
     <div className="w-full max-w-md mx-auto" dir="rtl">
-      <div className={`${bgColor} border-2 ${borderColor} rounded-2xl p-6 shadow-lg transition-all duration-300 hover:shadow-xl hover:scale-[1.02]`}>
+      <div className={`${bgColor} border-2 ${borderColor} rounded-2xl p-6 shadow-lg transition-all duration-300 `}>
         <div className="flex items-center justify-between mb-4">
           <div className="flex items-center space-x-4 space-x-reverse">
             <div className={`p-3 rounded-full ${iconColor} bg-white shadow-sm`}>
@@ -237,13 +238,9 @@ const SubscriptionStatus: React.FC<SubscriptionStatusProps> = ({ groupId }) => {
         {/* Action button */}
         <div className="mt-6">
           {type === 'expired' || type === 'active' ? (
-            <button className="w-full bg-gradient-to-r from-green-500 to-emerald-600 text-white font-semibold py-3 px-4 rounded-xl hover:from-green-600 hover:to-emerald-700 transition-all duration-200 shadow-md hover:shadow-lg">
-              تجديد الاشتراك
-            </button>
+            <SubscribeButton name={'تجديد الاشتراك'} groupId={groupId} subscriptionType={parseInt(status?.subscription_type || '0')}/>
           ) : (
-            <button className="w-full bg-gradient-to-r from-green-500 to-emerald-600 text-white font-semibold py-3 px-4 rounded-xl hover:from-green-600 hover:to-emerald-700 transition-all duration-200 shadow-md hover:shadow-lg">
-              اشتراك
-            </button>
+            <SubscribeButton name={'اشتراك'} groupId={groupId} subscriptionType={2}/>
           )}
         </div>
       </div>
