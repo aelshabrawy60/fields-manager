@@ -76,19 +76,26 @@ const getSidebarItems = (isAdmin: boolean): SidebarItem[] => {
         icon: <GrMoney size={20}/>
       },
       {
-        title: "بوابات الدفع",
-        path: '/platform/gates',
-        icon: <RiBankCard2Line size={20}/>
-      },
-      {
-        title: "المشرفين",
-        path: '/platform/admins',
-        icon: <RiAdminLine/>
-      },
-      {
         title: "الأعدادات",
         path: '/platform/clube_name',
-        icon: <Settings size={20}/>
+        icon: <Settings size={20}/>,
+        children: [
+          {
+            title: "عامة",
+            path: '/platform/clube_name',
+            icon: <Settings size={20}/>
+          },
+          {
+            title: "بوابات الدفع",
+            path: '/platform/gates',
+            icon: <RiBankCard2Line size={20}/>
+          },
+          {
+            title: "المشرفين",
+            path: '/platform/admins',
+            icon: <RiAdminLine/>
+          }
+        ]
       },
       {
         title: "الأشتراك",
@@ -218,12 +225,21 @@ const Sidebar: React.FC<SidebarProps> = ({
     return pathname === path || (pathname.startsWith(`${path}/`) && path !== '/');
   };
 
+  // Check if any child is active for parent highlighting
+  const hasActiveChild = (item: SidebarItem): boolean => {
+    if (item.children) {
+      return item.children.some(child => isActiveLink(child.path) || hasActiveChild(child));
+    }
+    return false;
+  };
+
   // Render sidebar items
   const renderItems = (items: SidebarItem[], level = 0) => {
     return items.map((item, index) => {
       const isActive = isActiveLink(item.path);
       const hasChildren = item.children && item.children.length > 0;
       const isExpanded = expandedItems[item.title];
+      const childActive = hasActiveChild(item);
       
       return (
         <div key={index} className={`${level > 0 ? 'mr-4' : ''}`}>
@@ -232,7 +248,7 @@ const Sidebar: React.FC<SidebarProps> = ({
               <button
                 onClick={() => toggleNestedItem(item.title)}
                 className={`flex items-center justify-between py-2.5 px-4 rounded-md my-1 transition-colors w-full ${
-                  isActive ? activeItemClassName : itemClassName
+                  isActive || childActive ? activeItemClassName : itemClassName
                 }`}
                 aria-expanded={isExpanded}
               >

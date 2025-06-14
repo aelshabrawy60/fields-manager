@@ -1,11 +1,11 @@
 import { supabaseAdmin } from "@/utils/supabase/service";
 import { enableSubscription } from "@/utils/subscriptions/subscriptions";
-export default function checkSubscriptionValid(expirationDate, isFreeTrail, groupId) {
+export default async function checkSubscriptionValid(expirationDate, isFreeTrail, groupId) {
     const currentDate = new Date();
     expirationDate = new Date(expirationDate);
   
     if (currentDate > expirationDate) {
-      const sub = checkIfUserHasPaiedButNotEnabled(groupId)
+      const sub = await checkIfUserHasPaiedButNotEnabled(groupId)
       if(sub){
         return { isvalid: true, warning: null };
       }
