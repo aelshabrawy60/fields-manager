@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react"
 import { 
      AlertCircle, Edit, Trash2, 
-     X, Clock, User, Phone, Calendar, CheckCircle
+     X, Clock, User, Phone, Calendar, CheckCircle, CreditCard, DollarSign
 } from 'react-feather';
 import { motion, AnimatePresence } from 'framer-motion';
 import { convertTo12HourFormat, decimalToTime } from "./Tabel/tableHelpers";
@@ -25,7 +25,10 @@ interface ClosedSlotCardProps {
     isFullDay?: boolean
     groupId: number,
     fieldId: number,
-    minUnit: number
+    minUnit: number,
+    deposit: boolean,
+    deposit_price: number,
+    total_price: number
 }
 
 const ClosedSlotCard: React.FC<ClosedSlotCardProps> = ({
@@ -35,6 +38,9 @@ const ClosedSlotCard: React.FC<ClosedSlotCardProps> = ({
     to, 
     slotId, 
     status, 
+    deposit, 
+    deposit_price,
+    total_price,
     isClient = false,
     onDelete, 
     onClose, 
@@ -65,6 +71,45 @@ const ClosedSlotCard: React.FC<ClosedSlotCardProps> = ({
         const year = date.getFullYear();
         return `${day}-${month}-${year}`;
     }
+
+    // Calculate payment status
+    const getPaymentStatus = () => {
+        if (!deposit) {
+            return {
+                type: 'unpaid',
+                paidAmount: 0,
+                remainingAmount: total_price,
+                statusText: 'لم يتم الدفع',
+                statusColor: 'red'
+            };
+        } else if (status === 'pending') {
+            return {
+                type: 'pending',
+                paidAmount: 0,
+                remainingAmount: total_price,
+                statusText: 'في انتظار الدفع',
+                statusColor: 'yellow'
+            };
+        } else if (deposit_price < total_price) {
+            return {
+                type: 'partial',
+                paidAmount: deposit_price,
+                remainingAmount: total_price - deposit_price,
+                statusText: 'مدفوع جزئياً',
+                statusColor: 'blue'
+            };
+        } else {
+            return {
+                type: 'paid',
+                paidAmount: total_price,
+                remainingAmount: 0,
+                statusText: 'مدفوع بالكامل',
+                statusColor: 'green'
+            };
+        }
+    };
+
+    const paymentInfo = getPaymentStatus();
 
     useEffect(()=>{
         const fromTime = timeToDecimal(from)
@@ -101,14 +146,17 @@ const ClosedSlotCard: React.FC<ClosedSlotCardProps> = ({
                         </button>
                     </div>
                     
-                    {/* Status badge if status is pending */}
-                    {status === "pending" && (
-                        <div className="mb-4">
-                            <span className="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-yellow-100 text-yellow-800">
-                                في انتظار الدفع
-                            </span>
-                        </div>
-                    )}
+                    {/* Status badge */}
+                    <div className="mb-4">
+                        <span className={`inline-flex items-center px-3 py-1 rounded-full text-sm font-medium ${
+                            paymentInfo.statusColor === 'red' ? 'bg-red-100 text-red-800' :
+                            paymentInfo.statusColor === 'yellow' ? 'bg-yellow-100 text-yellow-800' :
+                            paymentInfo.statusColor === 'blue' ? 'bg-blue-100 text-blue-800' :
+                            'bg-green-100 text-green-800'
+                        }`}>
+                            {paymentInfo.statusText}
+                        </span>
+                    </div>
                     
                     {/* Card content */}
                     <div className="space-y-6">
@@ -140,7 +188,6 @@ const ClosedSlotCard: React.FC<ClosedSlotCardProps> = ({
                             </div>
                         }
                         
-                        
                         {/* Day info section */}
                         <div className="flex items-start space-x-4 rtl:space-x-reverse">
                             <div className="bg-purple-50 rounded-full p-3">
@@ -152,38 +199,53 @@ const ClosedSlotCard: React.FC<ClosedSlotCardProps> = ({
                             </div>
                         </div>
 
+                        {/* Payment Status Section */}
+                        <div className="flex items-start space-x-4 rtl:space-x-reverse">
+                            <div className={`rounded-full p-3 ${
+                                paymentInfo.statusColor === 'red' ? 'bg-red-50' :
+                                paymentInfo.statusColor === 'yellow' ? 'bg-yellow-50' :
+                                paymentInfo.statusColor === 'blue' ? 'bg-blue-50' :
+                                'bg-green-50'
+                            }`}>
+                                <CreditCard size={24} className={
+                                    paymentInfo.statusColor === 'red' ? 'text-red-600' :
+                                    paymentInfo.statusColor === 'yellow' ? 'text-yellow-600' :
+                                    paymentInfo.statusColor === 'blue' ? 'text-blue-600' :
+                                    'text-green-600'
+                                } />
+                            </div>
+                            <div className="flex-1">
+                                <div className="font-semibold text-gray-800">حالة الدفع</div>
+                                <div className="space-y-2 mt-2">
+                                    <div className="flex justify-between items-center">
+                                        <span className="text-sm text-gray-600">السعر الإجمالي:</span>
+                                        <span className="font-medium text-gray-800">{total_price} ج.م</span>
+                                    </div>
+                                    <div className="flex justify-between items-center">
+                                        <span className="text-sm text-gray-600">المدفوع:</span>
+                                        <span className={`font-medium ${
+                                            paymentInfo.paidAmount > 0 ? 'text-green-600' : 'text-gray-500'
+                                        }`}>
+                                            {paymentInfo.paidAmount} ج.م
+                                        </span>
+                                    </div>
+                                    <div className="flex justify-between items-center">
+                                        <span className="text-sm text-gray-600">المتبقي:</span>
+                                        <span className={`font-medium ${
+                                            paymentInfo.remainingAmount > 0 ? 'text-red-600' : 'text-green-600'
+                                        }`}>
+                                            {paymentInfo.remainingAmount} ج.م
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
                         {status == "pending" && isClient ? <PaymentLink slotId={slotId.toString()}/>: null}
                     </div>
                     
                     {/* Action buttons */}
                     <div className="mt-8 flex justify-end gap-3">
-                        {/* Only show confirm payment button if status is pending and user is not a client
-                        
-                        {status === "pending" && !isClient && (
-                            <button 
-                                onClick={handleConfirmPayment}
-                                className="flex items-center bg-green-50 hover:bg-green-100 text-green-600 px-4 py-2 rounded-lg transition-colors"
-                                disabled={isConfirming}
-                            >
-                                {isConfirming ? (
-                                    <span className="flex items-center">
-                                        <svg className="animate-spin -ml-1 mr-2 h-4 w-4 text-green-600" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
-                                            <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
-                                            <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-                                        </svg>
-                                        جاري التأكيد...
-                                    </span>
-                                ) : (
-                                    <>
-                                        <CheckCircle size={18} className="mr-1 rtl:ml-1" />
-                                        <span>تأكيد الدفع</span>
-                                    </>
-                                )}
-                            </button>
-                        )}
-                        
-                        */}
-                        
                         <button 
                             onClick={handleDelete}
                             className="flex items-center bg-red-50 hover:bg-red-100 text-red-600 px-4 py-2 rounded-lg transition-colors"
@@ -199,11 +261,10 @@ const ClosedSlotCard: React.FC<ClosedSlotCardProps> = ({
                             <EditSlotAdmin minUnit={minUnit} groupId={groupId} initialData={{slotId: slotId, phone: phone, day: extractDay(from), from: extractTime(from), to: extractTime(to), tableId: fieldId.toString()}} />
                             }
                         </div>
-                        
                     </div>
                 </motion.div>
 
-                {/* Delete confirmation modal - kept unchanged as requested */}
+                {/* Delete confirmation modal */}
                 {isDeleteModalOpen && (
                     <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
                     <motion.div 
@@ -252,9 +313,6 @@ const ClosedSlotCard: React.FC<ClosedSlotCardProps> = ({
 }
 
 export default ClosedSlotCard
-
-
-
 
 function extractDay(timestamp: string) {
   console.log("dtaa",timestamp.split('T')[0])

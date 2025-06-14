@@ -17,6 +17,9 @@ interface ClosedSlot {
   type: boolean;
   status?: string;
   phone?: string;
+  deposite_price? : number
+  total_price?: number
+  deposit?: boolean
 }
 
 interface ApiResponse {
@@ -429,6 +432,9 @@ const DuoClosedSlotsTable: React.FC<DuoClosedSlotsTableProps> = ({
           phone={slotToDelete?.phone || ""}
           slotId={slotToDelete?.id || 0}
           groupId={groupId}
+          deposit={slotToDelete?.deposit || false}
+          deposit_price={slotToDelete?.deposite_price || 0}
+          total_price={slotToDelete?.total_price || 0}
           fieldId={parseInt(selectedFieldId)}
           onDelete={handleDeleteSlot}
           minUnit={minUnit}

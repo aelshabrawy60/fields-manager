@@ -21,6 +21,8 @@ interface ClosedSlot {
   phone?: string
   is_parent?: boolean
   field_id?: string | number
+  deposite_price? : number
+  total_price?: number
 }
 
 interface ApiResponse {
@@ -427,6 +429,9 @@ const ClosedSlotsTable: React.FC<ClosedSlotsTableProps> = ({groupId ,fieldId, se
           to={slotToDelete?.to || ""} 
           phone={slotToDelete?.phone || ""} 
           slotId={slotToDelete?.id || 0}
+          deposit={slotToDelete?.deposit || false}
+          deposit_price={slotToDelete?.deposite_price || 0}
+          total_price={slotToDelete?.total_price || 0}
           groupId={groupId}
           fieldId={parseInt(fieldId)} 
           status={slotToDelete?.status} 
