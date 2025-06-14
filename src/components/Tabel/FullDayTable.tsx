@@ -17,6 +17,8 @@ interface ClosedSlot {
   status?: string;
   deposit?: boolean;
   phone?: string;
+  deposite_price? : number
+  total_price?: number
 }
 
 interface ApiResponse {
@@ -368,6 +370,9 @@ const FullDayTable: React.FC<ClosedSlotsTableProps> = ({
           groupId={groupId}
           fieldId={parseInt(fieldId)}
           minUnit={minUnit}
+          deposit={dayBookingSlot?.deposit || false}
+          deposit_price={dayBookingSlot?.deposite_price || 0}
+          total_price={dayBookingSlot?.total_price || 0}
           onDelete={handleDeleteBooking} 
           onClose={handleCloseClosedSlotModal} 
           isDeletingSlot={isDeletingSlot}
