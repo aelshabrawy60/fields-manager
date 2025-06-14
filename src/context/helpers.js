@@ -27,12 +27,12 @@ export async function checkIfUserHasPaiedButNotEnabled(groupId){
     .maybeSingle(); // get a single object instead of an array
 
   if(!data){
-    return
+    return false
   }
 
   const transaction_id = data.transaction_id
   const vf_cash_transaction_id = data.vf_cash_transaction_id
-  const result = callPaymentApi(transaction_id)
+  const result = await callPaymentApi(transaction_id)
 
   if(result){
     const { data, error } = await supabaseAdmin
