@@ -354,7 +354,7 @@ const Sidebar: React.FC<SidebarProps> = ({
       <aside
         className={`
           h-screen bg-white fixed top-0 right-0 z-40 flex flex-col transition-all duration-300 overflow-hidden shadow-lg
-          ${isMobile ? (mobileOpen ? 'w-64 top-12' : 'w-0') : expanded ? 'w-64' : 'w-20'}
+          ${isMobile ? (mobileOpen ? 'w-64 pt-12' : 'w-0') : expanded ? 'w-64' : 'w-20'}
           ${className}
         `}
         dir="rtl"
