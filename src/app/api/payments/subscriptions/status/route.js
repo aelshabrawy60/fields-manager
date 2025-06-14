@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { supabaseAdmin } from '../../../../../utils/supabase/service'
 
 // Helper to fetch subscription data
-export async function fetchData(groupId) {
+async function fetchData(groupId) {
   const { data, error } = await supabaseAdmin
     .from("profiles")
     .select("subscription_end_date, free_trial, subscription_type")

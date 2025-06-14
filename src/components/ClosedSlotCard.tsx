@@ -132,7 +132,7 @@ const ClosedSlotCard: React.FC<ClosedSlotCardProps> = ({
                     initial={{ opacity: 0, y: 20 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ duration: 0.3 }}
-                    className="bg-white p-6 rounded-lg shadow-lg w-full max-w-md"
+                    className="bg-white p-6 rounded-lg shadow-lg w-full max-w-md max-h-[90vh] overflow-y-auto"
                 >
                     {/* Header with close button */}
                     <div className="flex justify-between items-center mb-6">

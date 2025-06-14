@@ -393,7 +393,7 @@ const AddNewStaticSlot: React.FC<AppointmentModalProps> = ({
             {error && <div className="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded mb-4">{error}</div>}
             {registrationStatus && <div className="bg-blue-100 border border-blue-400 text-blue-700 px-4 py-3 rounded mb-4">{registrationStatus}</div>}
             
-            <form onSubmit={handleSubmit} className='max-h-[500px] overflow-y-auto'>
+            <form onSubmit={handleSubmit} className='max-h-[90vh] overflow-y-auto'>
               {/* Player selection with PlayerChooser */}
               <div className="mb-4">
                 <PlayerChooser 
