@@ -7,7 +7,7 @@ import { Home, Users, Settings, Calendar, FileText, HelpCircle } from 'react-fea
 import { usePathname } from 'next/navigation';
 import { GrMoney, GrSchedule } from 'react-icons/gr';
 import { RiAdminFill, RiAdminLine, RiBankCard2Fill, RiBankCard2Line, RiRobot2Fill, RiRobot2Line } from 'react-icons/ri';
-import { BanknoteIcon, Share, Table2Icon } from 'lucide-react';
+import { BanknoteIcon, Crown, Share, SubscriptIcon, Table2Icon } from 'lucide-react';
 import MessagesCounter from './MessagesCounter';
 import { useAuth } from '@/context/AuthContext';
 import SignInPage from '@/app/signin/page'
@@ -89,6 +89,11 @@ const getSidebarItems = (isAdmin: boolean): SidebarItem[] => {
         title: "الأعدادات",
         path: '/platform/clube_name',
         icon: <Settings size={20}/>
+      },
+      {
+        title: "الأشتراك",
+        path: '/platform/subscription',
+        icon: <Crown size={20}/>
       }
     ]),
     
