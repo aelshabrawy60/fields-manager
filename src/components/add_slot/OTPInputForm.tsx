@@ -132,10 +132,10 @@ const OTPInputForm: React.FC<OTPInputFormProps> = ({
 
       <div className="mt-6 text-xs text-gray-500 text-center">
         <p>
-          قد تستغرق الرسالة حتى دقيقتين للوصول
+          قد تستغرق الرسالة حتى دقيقة للوصول
         </p>
         <p>
-          تحقق من رسائل SMS أو WhatsApp
+          تحقق من رسائل WhatsApp
         </p>
       </div>
     </div>
