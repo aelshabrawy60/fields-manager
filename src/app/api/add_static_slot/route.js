@@ -17,16 +17,18 @@ export async function POST(request) {
       }, { status: 400 })
   }
 
-  // Validate required parameters
   const requiredParams = ['day', 'currentDate', 'from', 'to', 'tableId', 'name', 'phone', 'groupId']
-  const missingParams = requiredParams.filter(param => !body[param])
+  const missingParams = requiredParams.filter(param => {
+    const value = body[param];
+    // Check for undefined, null, or empty string, but allow 0 and false as valid values
+    return value === undefined || value === null || value === '';
+  });
 
   if (missingParams.length > 0) {
     return NextResponse.json({ 
         error: "Missing required parameters",
         details: `Missing: ${missingParams.join(', ')}`
     }, { status: 400 })
-  
   }
 
   
@@ -63,6 +65,8 @@ export async function POST(request) {
     }
 
   }catch(err){
+
+    console.log("err", err)
     return NextResponse.json({message: err}, {status: 500});
   }
 

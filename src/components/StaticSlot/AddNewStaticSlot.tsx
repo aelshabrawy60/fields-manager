@@ -228,7 +228,7 @@ const AddNewStaticSlot: React.FC<AppointmentModalProps> = ({
     }
   };
   
-  // Validate form before submission
+  // Replace your current validateForm function with this:
   const validateForm = (): boolean => {
     setError(null);
     setPhoneError(null);
@@ -244,7 +244,9 @@ const AddNewStaticSlot: React.FC<AppointmentModalProps> = ({
       return false;
     }
     
-    if (!formData.day) {
+    // Fix: Check for undefined/null instead of falsy values
+    // Since day can be 0 (Sunday), we need to check specifically for undefined/null
+    if (formData.day === undefined || formData.day === null) {
       setError('الرجاء اختيار اليوم');
       return false;
     }
