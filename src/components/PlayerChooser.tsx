@@ -275,6 +275,7 @@ const PlayerChooser: React.FC<PlayerChooserProps> = ({ groupId, onChange }) => {
                         className={`w-full p-3 py-2 border rounded-lg ${isNameLocked ? 'bg-gray-50 text-gray-500' : 'border-gray-300 focus:border-blue-500 focus:ring-2 focus:ring-blue-200'} transition-all duration-200 text-right`}
                         onFocus={() => handleFieldFocus("name")}
                         onBlur={handleFieldBlur}
+                        autoComplete="off"
                     />
                     
                     {choosedPlayer && (
@@ -322,6 +323,7 @@ const PlayerChooser: React.FC<PlayerChooserProps> = ({ groupId, onChange }) => {
                         className={`flex-grow p-3 py-2 border rounded-r-lg ${isPhoneLocked ? 'bg-gray-50 text-gray-500' : 'border-gray-300 focus:border-blue-500 focus:ring-2 focus:ring-blue-200'} transition-all duration-200 text-left placeholder:text-right border-l-0`}
                         onFocus={() => handleFieldFocus("phone")}
                         onBlur={handleFieldBlur}
+                        autoComplete="off"
                     />
 
                     {/* Country code selector */}
