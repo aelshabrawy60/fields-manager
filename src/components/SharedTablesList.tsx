@@ -3,6 +3,7 @@ import React, { useState, useEffect } from 'react';
 import { useAuth } from '@/context/AuthContext';
 import { createClient } from '@/utils/supabase/client';
 import EditSharedTable from './EditSharedTable';
+import QRCodeGenerator from './QrCodeGenerator';
 
 interface SharedTable {
   id: number;
@@ -202,6 +203,11 @@ const SharedTablesList = () => {
                 >
                   نسخ رابط الجدول
                 </button>
+
+                <QRCodeGenerator
+                  link={`${window.location.origin}/public_table/${table.hashed_id}?p=${groupData?.primary_color?.slice(1)}`}
+                  filename={`qr_${table.hashed_id}`}
+                />
               </div>
             </div>
           ))}

@@ -20,8 +20,8 @@ export const Pricing = [
         "id": 2,
         "name": "باقة المؤسسات",
         "price" :[
-            {"duration": 30, "price": 5},
-            {"duration": 365, "price": 10},
+            {"duration": 30, "price": 870},
+            {"duration": 365, "price": 8000},
         ]
     }
 ]
